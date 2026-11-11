@@ -1,0 +1,99 @@
+using System.Collections;
+using Signal.Core;
+using UnityEngine;
+
+namespace Signal.Room
+{
+    public sealed class StationCameraRig : MonoBehaviour
+    {
+        private StationDirector app;
+        private Vector3 targetPosition, targetLook;
+        private float blend = 5;
+        private bool titleView, controlled;
+        private float yaw, pitch;
+        private Vector3 previousMouse;
+        private Vector3 deskPosition = new Vector3(0, 1.63f, -.83f);
+        private Vector3 deskLook = new Vector3(0, 1.53f, 1.55f);
+
+        public void Initialize(StationDirector director) { app = director; }
+        public void TitleView()
+        {
+            titleView = true; controlled = false;
+            Snap(new Vector3(-2.6f, 1.95f, -2.55f), new Vector3(-.8f, 1.57f, 1.5f));
+        }
+        public void ArrivalView()
+        {
+            titleView = false; controlled = true;
+            Snap(new Vector3(-2.15f, 1.78f, -2.5f), new Vector3(.1f, 1.5f, 1.4f));
+        }
+        public void DeskView(bool immediate = false)
+        {
+            titleView = false; controlled = false; yaw = pitch = 0;
+            targetPosition = deskPosition; targetLook = deskLook; blend = 4;
+            if (immediate) Snap(targetPosition, targetLook);
+        }
+        public void Focus(string id)
+        {
+            titleView = false; controlled = false; yaw = pitch = 0; blend = 3;
+            switch (id)
+            {
+                case "map": targetPosition = new Vector3(-.94f, 1.64f, .45f); targetLook = new Vector3(-.94f, 1.6f, 1.4f); break;
+                case "camera": targetPosition = new Vector3(0, 1.64f, .45f); targetLook = new Vector3(0, 1.6f, 1.4f); break;
+                case "radio": targetPosition = new Vector3(-1.16f, 1.6f, -.1f); targetLook = new Vector3(-1.32f, 1.22f, .66f); break;
+                case "journal": targetPosition = new Vector3(.45f, 1.86f, .05f); targetLook = new Vector3(.45f, 1.08f, .55f); break;
+                default: DeskView(); break;
+            }
+        }
+
+        public IEnumerator Arrival(float seconds)
+        {
+            controlled = true;
+            Vector3 start = transform.position;
+            Vector3 middle = new Vector3(-.7f, 1.93f, -1.35f);
+            Vector3 initialLook = new Vector3(.1f, 1.5f, 1.4f);
+            float elapsed = 0;
+            while (elapsed < seconds)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / seconds));
+                var a = Vector3.Lerp(start, middle, t); var b = Vector3.Lerp(middle, deskPosition, t);
+                transform.position = Vector3.Lerp(a, b, t);
+                transform.rotation = Quaternion.LookRotation(Vector3.Lerp(initialLook, deskLook, t) - transform.position);
+                yield return null;
+            }
+            DeskView(true); controlled = false;
+        }
+
+        private void Snap(Vector3 position, Vector3 look)
+        {
+            transform.position = position; transform.rotation = Quaternion.LookRotation(look - position);
+            targetPosition = position; targetLook = look;
+        }
+
+        private void LateUpdate()
+        {
+            if (app == null || controlled) return;
+            if (titleView)
+            {
+                float motion = app.Preferences.ReducedMotion ? 0 : 1;
+                float time = Time.unscaledTime;
+                transform.position = targetPosition + new Vector3(Mathf.Sin(time * .11f) * .055f, Mathf.Sin(time * .17f) * .025f, 0) * motion;
+                transform.rotation = Quaternion.LookRotation(targetLook - transform.position);
+                return;
+            }
+            if (app.Stage != AppStage.Room || app.IsPaused) { previousMouse = Input.mousePosition; return; }
+            if (Input.GetMouseButtonDown(1)) previousMouse = Input.mousePosition;
+            if (Input.GetMouseButton(1))
+            {
+                Vector3 delta = Input.mousePosition - previousMouse;
+                yaw = Mathf.Clamp(yaw + delta.x * .065f * app.Preferences.Sensitivity, -70, 70);
+                pitch = Mathf.Clamp(pitch - delta.y * .065f * app.Preferences.Sensitivity, -27, 28);
+            }
+            previousMouse = Input.mousePosition;
+            var targetRotation = Quaternion.LookRotation(targetLook - targetPosition) * Quaternion.Euler(pitch, yaw, 0);
+            float t = app.Preferences.ReducedMotion ? 1 : 1 - Mathf.Exp(-blend * Time.deltaTime);
+            transform.position = Vector3.Lerp(transform.position, targetPosition, t);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, t);
+        }
+    }
+}

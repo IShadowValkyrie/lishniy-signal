@@ -1,0 +1,163 @@
+using System;
+using System.Collections;
+using Signal.Audio;
+using Signal.Presentation;
+using Signal.Room;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Signal.Core
+{
+    public enum AppStage { Loading, Splash, Title, Arrival, Room }
+
+    public sealed class StationDirector : MonoBehaviour
+    {
+        public static StationDirector Instance { get; private set; }
+        public static void ResetSingleton() { Instance = null; }
+        public AppStage Stage { get; private set; }
+        public bool IsPaused { get; private set; }
+        public bool IsOverlayOpen { get; private set; }
+        public StationSettings Settings { get; private set; }
+        public UserPreferences Preferences { get; private set; }
+        public StationRoom CurrentRoom { get; private set; }
+        public StationAudio Sound { get; private set; }
+        public StationUI UI { get; private set; }
+        public event Action StateChanged;
+        private bool busy;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            Time.timeScale = 1f;
+            Application.targetFrameRate = 60;
+            Settings = Resources.Load<StationSettings>("Settings/Station");
+            if (Settings == null) Settings = ScriptableObject.CreateInstance<StationSettings>();
+            Preferences = new UserPreferences();
+            Preferences.ApplyDisplay();
+            Sound = gameObject.AddComponent<StationAudio>();
+            Sound.Initialize(Preferences);
+            UI = gameObject.AddComponent<StationUI>();
+            UI.Initialize(this);
+        }
+
+        private IEnumerator Start()
+        {
+            if (SceneManager.GetActiveScene().name == "Dispatch")
+            {
+                BindRoom(); CurrentRoom.SnapToDesk();
+                Stage = AppStage.Room; UI.ShowRoom(); UI.SetFade(0);
+                CurrentRoom.PowerOn(); Notify(); yield break;
+            }
+            yield return LoadRoomScene("Title");
+            Stage = AppStage.Splash; UI.ShowSplash(); UI.SetFade(0);
+            yield return new WaitForSecondsRealtime(Settings.splashSeconds);
+            yield return Fade(1, .7f);
+            Stage = AppStage.Title; UI.ShowTitle(); CurrentRoom.SetTitleView();
+            yield return Fade(0, 1.1f);
+            Notify();
+        }
+
+        private IEnumerator LoadRoomScene(string sceneName)
+        {
+            Sound.SetReceiver(false);
+            if (SceneManager.GetActiveScene().name != sceneName)
+            {
+                var operation = SceneManager.LoadSceneAsync(sceneName);
+                if (operation == null) throw new InvalidOperationException("Scene missing from build: " + sceneName);
+                while (!operation.isDone) yield return null;
+            }
+            BindRoom();
+        }
+
+        private void BindRoom()
+        {
+            CurrentRoom = FindAnyObjectByType<StationRoom>();
+            if (CurrentRoom == null) CurrentRoom = new GameObject("Station Room").AddComponent<StationRoom>();
+            CurrentRoom.Initialize(this);
+        }
+
+        public void StartShift()
+        {
+            if (busy || Stage != AppStage.Title) return;
+            StartCoroutine(EnterRoom());
+        }
+
+        private IEnumerator EnterRoom()
+        {
+            busy = true; Stage = AppStage.Arrival; UI.HideScreens(); Sound.PlayConfirm();
+            yield return Fade(1, .65f);
+            yield return LoadRoomScene("Dispatch");
+            CurrentRoom.SetArrivalView();
+            UI.ShowArrival();
+            yield return Fade(0, .85f);
+            yield return CurrentRoom.PlayArrival(Preferences.ReducedMotion ? .8f : Settings.arrivalSeconds);
+            Stage = AppStage.Room; UI.ShowRoom(); busy = false; Notify();
+        }
+
+        public void TogglePause()
+        {
+            if (busy || Stage != AppStage.Room) return;
+            IsPaused = !IsPaused; IsOverlayOpen = IsPaused;
+            Time.timeScale = IsPaused ? 0f : 1f;
+            if (IsPaused) UI.ShowPause(); else UI.ShowRoom();
+            Sound.PlayClick(); Notify();
+        }
+
+        public void ShowSettings()
+        {
+            if (Stage != AppStage.Title && !IsPaused) return;
+            IsOverlayOpen = true; UI.ShowSettings(); Sound.PlayClick();
+        }
+
+        public void CloseSettings()
+        {
+            IsOverlayOpen = IsPaused;
+            if (Stage == AppStage.Title) UI.ShowTitle(); else UI.ShowPause();
+        }
+
+        public void ReturnToTitle()
+        {
+            if (busy) return;
+            StartCoroutine(ReturnRoutine());
+        }
+
+        private IEnumerator ReturnRoutine()
+        {
+            busy = true; IsPaused = false; IsOverlayOpen = false; Time.timeScale = 1;
+            Stage = AppStage.Loading; yield return Fade(1, .6f);
+            yield return LoadRoomScene("Title");
+            Stage = AppStage.Title; CurrentRoom.SetTitleView(); UI.ShowTitle();
+            yield return Fade(0, .8f); busy = false; Notify();
+        }
+
+        public void Quit()
+        {
+            Time.timeScale = 1;
+            Application.Quit();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#endif
+        }
+
+        private IEnumerator Fade(float target, float duration)
+        {
+            float start = UI.Fade, elapsed = 0;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                UI.SetFade(Mathf.Lerp(start, target, Mathf.SmoothStep(0, 1, elapsed / duration)));
+                yield return null;
+            }
+            UI.SetFade(target);
+        }
+
+        private void Notify() { StateChanged?.Invoke(); }
+        private void OnDestroy()
+        {
+            if (Instance != this) return;
+            Time.timeScale = 1; Instance = null;
+        }
+    }
+}

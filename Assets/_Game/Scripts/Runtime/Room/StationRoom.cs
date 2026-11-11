@@ -1,0 +1,112 @@
+using System.Collections;
+using System.Collections.Generic;
+using Signal.Core;
+using UnityEngine;
+
+namespace Signal.Room
+{
+    public sealed class StationRoom : MonoBehaviour
+    {
+        public bool Powered { get; private set; }
+        public Camera WorldCamera { get; private set; }
+        private StationDirector app;
+        private StationCameraRig rig;
+        private bool lampOn = true, monitorsOn, exteriorOn = true, receiverOn;
+        private Light deskLight, exteriorLight;
+        private Light crtLight;
+        private StationToggleVisual[] switches;
+        private readonly List<Renderer> screenTexts = new List<Renderer>();
+        private readonly List<Material> screenMaterials = new List<Material>();
+        private readonly List<Object> ownedAssets = new List<Object>();
+        private StationInteractable hovered;
+        private float powerBlend;
+
+        public void Initialize(StationDirector director)
+        {
+            app = director;
+            if (transform.Find("Architecture") == null) StationRoomFactory.Build(transform, director.Settings, ownedAssets);
+            WorldCamera = GetComponentInChildren<Camera>();
+            rig = WorldCamera.GetComponent<StationCameraRig>();
+            rig.Initialize(director);
+            WorldCamera.fieldOfView = director.Settings.fieldOfView;
+            deskLight = transform.Find("Lighting/Desk lamp light").GetComponent<Light>();
+            exteriorLight = transform.Find("Lighting/Exterior lamp light").GetComponent<Light>();
+            crtLight = transform.Find("Lighting/CRT bounce").GetComponent<Light>();
+            switches = GetComponentsInChildren<StationToggleVisual>();
+            foreach (var label in GetComponentsInChildren<TextMesh>())
+                if (label.name == "Screen heading" || label.name == "Screen footer") screenTexts.Add(label.GetComponent<Renderer>());
+            foreach (var marker in GetComponentsInChildren<MonitorSurface>())
+            {
+                var material = new Material(marker.GetComponent<Renderer>().sharedMaterial);
+                marker.GetComponent<Renderer>().sharedMaterial = material;
+                screenMaterials.Add(material); ownedAssets.Add(material);
+                material.SetFloat("_Power", 0);
+            }
+            if (app.Stage == AppStage.Loading || app.Stage == AppStage.Splash) SetTitleView();
+        }
+
+        public void SetTitleView() { rig.TitleView(); monitorsOn = true; Powered = true; }
+        public void SetArrivalView() { rig.ArrivalView(); monitorsOn = false; Powered = false; powerBlend = 0; }
+        public void SnapToDesk() { rig.DeskView(true); }
+        public void ReturnToDesk() { if (!app.IsPaused) rig.DeskView(); }
+        public void Focus(string id) { if (!app.IsPaused) { rig.Focus(id); app.Sound.PlayClick(); } }
+        public void PowerOn() { monitorsOn = true; Powered = true; app.Sound.PlayPower(); }
+
+        public IEnumerator PlayArrival(float seconds)
+        {
+            StartCoroutine(DelayedPower(seconds * .35f));
+            yield return rig.Arrival(seconds);
+        }
+
+        private IEnumerator DelayedPower(float seconds)
+        {
+            yield return new WaitForSecondsRealtime(seconds); PowerOn();
+        }
+
+        private void Update()
+        {
+            if (app == null) return;
+            powerBlend = Mathf.MoveTowards(powerBlend, monitorsOn ? 1 : 0, Time.deltaTime * 1.2f);
+            foreach (var material in screenMaterials) material.SetFloat("_Power", powerBlend);
+            if (deskLight != null) deskLight.intensity = lampOn ? 3f : 0;
+            if (exteriorLight != null) exteriorLight.intensity = exteriorOn ? 2f : 0;
+            if (crtLight != null) crtLight.intensity = powerBlend * .38f;
+            foreach (var label in screenTexts) label.enabled = powerBlend > .3f;
+            if (switches != null) foreach (var item in switches) item.Show(item.action == RoomAction.ToggleLamp ? lampOn : item.action == RoomAction.ToggleMonitors ? monitorsOn : exteriorOn);
+            if (app.Stage != AppStage.Room || app.IsPaused || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
+            {
+                if (hovered != null) { hovered = null; app.UI.SetTooltip(null, null); }
+                return;
+            }
+            StationInteractable target = null;
+            if (Physics.Raycast(WorldCamera.ScreenPointToRay(Input.mousePosition), out var hit, 8f)) target = hit.collider.GetComponentInParent<StationInteractable>();
+            if (target != hovered)
+            {
+                hovered = target; app.UI.SetTooltip(target == null ? null : target.displayName, target == null ? null : target.prompt);
+            }
+            if (target != null && Input.GetMouseButtonDown(0)) Execute(target.action);
+        }
+
+        private void Execute(RoomAction action)
+        {
+            app.Sound.PlayClick();
+            switch (action)
+            {
+                case RoomAction.FocusMap: Focus("map"); break;
+                case RoomAction.FocusCamera: Focus("camera"); break;
+                case RoomAction.FocusRadio: Focus("radio"); break;
+                case RoomAction.FocusJournal: Focus("journal"); break;
+                case RoomAction.ToggleLamp: lampOn = !lampOn; break;
+                case RoomAction.ToggleMonitors: monitorsOn = !monitorsOn; app.Sound.PlayPower(); break;
+                case RoomAction.ToggleExterior: exteriorOn = !exteriorOn; break;
+                case RoomAction.ToggleReceiver: receiverOn = !receiverOn; app.Sound.SetReceiver(receiverOn); break;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var asset in ownedAssets) if (asset != null) Destroy(asset);
+            ownedAssets.Clear();
+        }
+    }
+}

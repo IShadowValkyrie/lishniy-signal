@@ -1,0 +1,11 @@
+{
+  "name": "Signal.Editor",
+  "rootNamespace": "Signal.Editor",
+  "references": [
+    "Signal.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true
+}

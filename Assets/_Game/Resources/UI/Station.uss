@@ -1,0 +1,39 @@
+#signal-root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; color: rgb(229, 228, 213); font-size: 22px; }
+#screens { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+#fade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: black; }
+#splash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgb(8, 12, 13); align-items: center; justify-content: center; }
+.splash-word { font-size: 58px; -unity-font-style: bold; color: rgb(228, 227, 207); }
+.splash-caption { font-size: 25px; color: rgb(99, 162, 157); margin-top: 14px; }
+.splash-small { font-size: 13px; color: rgb(102, 114, 113); margin-top: 80px; }
+#title-panel { position: absolute; left: 0; top: 0; bottom: 0; width: 740px; padding-left: 100px; padding-right: 85px; padding-top: 120px; background-color: rgba(7, 14, 17, 0.88); }
+.eyebrow { font-size: 16px; letter-spacing: 4px; color: rgb(116, 171, 163); margin-bottom: 42px; }
+.game-title { font-size: 88px; -unity-font-style: bold; letter-spacing: 2px; color: rgb(236, 233, 213); white-space: normal; }
+.tagline { font-size: 21px; color: rgb(161, 175, 171); margin-top: 28px; margin-bottom: 70px; }
+.menu-actions { width: 480px; }
+.menu-button { height: 60px; padding-left: 0; padding-right: 20px; margin: 3px 0; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); color: rgb(172, 185, 179); -unity-text-align: middle-left; font-size: 23px; }
+.menu-button:hover { color: rgb(241, 231, 200); background-color: rgba(67, 94, 93, 0.27); padding-left: 14px; }
+.menu-button:focus { border-left-width: 2px; border-left-color: rgb(104, 194, 180); }
+.primary-button { height: 72px; margin: 0 0 24px 0; padding-left: 24px; padding-right: 24px; border-width: 1px; border-color: rgb(99, 143, 128); border-radius: 0; background-color: rgba(65, 105, 94, 0.26); color: rgb(231, 227, 205); font-size: 23px; -unity-text-align: middle-left; -unity-font-style: bold; }
+.primary-button:hover { background-color: rgb(64, 105, 94); border-color: rgb(139, 205, 178); }
+.primary-button:active { background-color: rgb(39, 67, 61); }
+.title-footer { position: absolute; bottom: 60px; left: 100px; font-size: 13px; letter-spacing: 3px; color: rgb(111, 131, 126); }
+#arrival { position: absolute; left: 100px; bottom: 95px; }
+#arrival .eyebrow { margin-bottom: 8px; }
+.arrival-caption { font-size: 22px; color: rgb(205, 208, 190); }
+#room-header { position: absolute; left: 45px; top: 30px; right: 45px; flex-direction: row; align-items: center; justify-content: space-between; }
+.room-location { font-size: 14px; letter-spacing: 3px; color: rgb(155, 178, 172); }
+#room-header .menu-button { font-size: 18px; height: 44px; padding-left: 20px; background-color: rgba(7, 14, 17, .7); }
+#room-dock { position: absolute; bottom: 24px; left: 45px; right: 45px; flex-direction: row; align-items: center; background-color: rgba(7, 14, 17, .65); padding-left: 10px; padding-right: 15px; }
+#room-dock .menu-button { font-size: 18px; padding-left: 20px; padding-right: 20px; margin-right: 8px; height: 48px; }
+.dock-hint { margin-left: auto; font-size: 14px; color: rgb(145, 160, 155); }
+#tooltip { position: absolute; bottom: 125px; left: 640px; right: 640px; padding: 15px 20px; align-items: center; background-color: rgba(7, 14, 17, .83); border-top-width: 1px; border-top-color: rgb(76, 137, 123); font-size: 18px; }
+.muted { color: rgb(141, 167, 157); font-size: 13px; margin-top: 6px; }
+#modal-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(3, 9, 11, .83); justify-content: center; align-items: center; }
+#modal { width: 660px; padding: 45px 55px; background-color: rgb(17, 28, 30); border-top-width: 2px; border-top-color: rgb(111, 170, 150); }
+#modal .eyebrow { margin-bottom: 16px; }
+.modal-title { font-size: 44px; margin-bottom: 15px; color: rgb(234, 230, 211); }
+.modal-description { font-size: 18px; white-space: normal; color: rgb(157, 180, 170); margin-bottom: 28px; }
+#modal .primary-button { margin-top: 20px; }
+.setting-label { font-size: 18px; margin-top: 20px; margin-bottom: 8px; }
+#modal Slider { height: 35px; margin-bottom: 10px; }
+#modal Toggle { margin-top: 18px; font-size: 18px; color: rgb(210, 218, 201); }
