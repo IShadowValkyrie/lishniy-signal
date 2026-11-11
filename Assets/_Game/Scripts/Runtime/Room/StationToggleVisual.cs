@@ -10,7 +10,7 @@ namespace Signal.Room
         private MaterialPropertyBlock properties;
         public void Show(bool enabled)
         {
-            if (lever != null) lever.localRotation = Quaternion.Euler(enabled ? -22f : 22f, 0, 0);
+            if (lever != null) lever.localRotation = Quaternion.Euler(enabled ? -12f : 12f, 0, 0);
             if (indicator == null) return;
             if (properties == null) properties = new MaterialPropertyBlock();
             var color = enabled ? new Color(.28f,.82f,.58f) : new Color(.07f,.08f,.075f);

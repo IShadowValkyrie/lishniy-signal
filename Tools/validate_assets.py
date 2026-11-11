@@ -18,9 +18,9 @@ for path in (root / "Assets").rglob("*"):
     if path.suffix == ".meta":
         continue
     assert Path(str(path) + ".meta").exists(), f"Missing metadata: {path}"
-    if path.is_file() and path.suffix in {".unity", ".asset", ".prefab"}:
+    if path.is_file() and path.suffix in {".unity", ".asset", ".prefab", ".mat"}:
         for guid in re.findall(r"guid: ([a-f0-9]{32})", path.read_text()):
-            assert guid == "0" * 32 or guid in guids, f"Unresolved GUID {guid}: {path}"
+            assert guid in {"0" * 32, "0000000000000000e000000000000000", "0000000000000000f000000000000000"} or guid in guids, f"Unresolved GUID {guid}: {path}"
 
 scenes = root / "Assets/_Game/Scenes"
 for name in ["Bootstrap", "Title", "Dispatch"]:

@@ -16,6 +16,7 @@ namespace Signal.Core
         public static void ResetSingleton() { Instance = null; }
         public AppStage Stage { get; private set; }
         public bool IsPaused { get; private set; }
+        public bool IsTransitioning => busy;
         public bool IsOverlayOpen { get; private set; }
         public StationSettings Settings { get; private set; }
         public UserPreferences Preferences { get; private set; }

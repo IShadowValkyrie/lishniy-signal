@@ -20,7 +20,8 @@ namespace Signal.Presentation
         public void Initialize(StationDirector director)
         {
             app = director;
-            var settings = ScriptableObject.CreateInstance<PanelSettings>();
+            var template = Resources.Load<PanelSettings>("UI/StationPanel");
+            var settings = template != null ? Instantiate(template) : ScriptableObject.CreateInstance<PanelSettings>();
             settings.name = "Signal Runtime Panel";
             settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             settings.referenceResolution = new Vector2Int(1920, 1080);

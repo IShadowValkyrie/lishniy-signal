@@ -1,0 +1,41 @@
+Shader "Signal/Surface"
+{
+    Properties
+    {
+        _Color ("Paint", Color) = (.3,.35,.3,1)
+        _Metallic ("Metal", Range(0,1)) = 0
+        _Glossiness ("Smoothness", Range(0,1)) = .25
+        [HDR] _EmissionColor ("Emission", Color) = (0,0,0,0)
+        _SurfaceKind ("Grain: 0 paint, 1 wood, 2 paper", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" }
+        LOD 200
+        CGPROGRAM
+        #pragma surface surf Standard fullforwardshadows
+        #pragma target 3.0
+        struct Input { float3 worldPos; };
+        fixed4 _Color; half _Metallic, _Glossiness, _SurfaceKind; half4 _EmissionColor;
+        float hash(float3 p) { p=frac(p*.1031); p+=dot(p,p.yzx+33.33); return frac((p.x+p.y)*p.z); }
+        float noise(float3 p)
+        {
+            float3 i=floor(p), f=frac(p); f=f*f*(3-2*f);
+            return lerp(lerp(lerp(hash(i),hash(i+float3(1,0,0)),f.x),lerp(hash(i+float3(0,1,0)),hash(i+float3(1,1,0)),f.x),f.y),lerp(lerp(hash(i+float3(0,0,1)),hash(i+float3(1,0,1)),f.x),lerp(hash(i+float3(0,1,1)),hash(i+1),f.x),f.y),f.z);
+        }
+        void surf(Input IN, inout SurfaceOutputStandard o)
+        {
+            float3 p=IN.worldPos;
+            float broad=noise(p*6), fine=noise(p*180);
+            float grain=sin(p.z*240+noise(float3(p.x*.8,p.y*3,p.z*12))*15)*.5+.5;
+            float variation=.93+broad*.10+fine*.045;
+            if(_SurfaceKind>.5 && _SurfaceKind<1.5) variation=.78+grain*.12+noise(float3(p.x*1.2,p.y*5,p.z*70))*.19;
+            if(_SurfaceKind>1.5) variation=.93+fine*.07;
+            o.Albedo=_Color.rgb*variation;
+            o.Metallic=_Metallic; o.Smoothness=saturate(_Glossiness+(fine-.5)*.07);
+            o.Emission=_EmissionColor.rgb; o.Alpha=1;
+        }
+        ENDCG
+    }
+    Fallback "Standard"
+}

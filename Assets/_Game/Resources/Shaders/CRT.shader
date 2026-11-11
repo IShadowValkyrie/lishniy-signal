@@ -27,10 +27,10 @@ Shader "Signal/CRT"
                 uv += center * dot(center,center) * .065;
                 float edge=saturate(1-dot(center*1.5,center*1.5));
                 float3 image=tex2D(_MainTex,uv).rgb * _Tint.rgb;
-                float scan=.92+.08*sin(uv.y*920);
+                float scan=.98+.02*sin(uv.y*920);
                 float startup=smoothstep(0,.24,_Power)*smoothstep(0,.08,_Power-abs(center.y)*1.5);
                 float noise=frac(sin(dot(uv+_Time.y*.02,float2(12.1,31.7)))*4375.3);
-                float3 c=(image*scan+noise*.012)*edge*startup;
+                float3 c=(image*scan+noise*.0025)*(.8+.2*edge)*startup;
                 c+=float3(.003,.009,.009);
                 return fixed4(c,1);
             }

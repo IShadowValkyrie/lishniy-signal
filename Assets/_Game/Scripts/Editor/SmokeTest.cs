@@ -24,6 +24,7 @@ namespace Signal.Editor
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play Mode before running the smoke test.");
             ProjectTools.ValidateProject();
+            if (!Application.isBatchMode) EditorApplication.ExecuteMenuItem("Window/General/Game");
             if (!UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Game/Scenes/Bootstrap.unity");
             Directory.CreateDirectory("Builds/SmokeTest");
@@ -70,7 +71,7 @@ namespace Signal.Editor
                     case 5:
                         app.TogglePause(); app.ReturnToTitle(); Advance(6, .5); break;
                     case 6:
-                        if (app.Stage != AppStage.Title) return;
+                        if (app.Stage != AppStage.Title || app.IsTransitioning) return;
                         Require(!app.IsPaused && Time.timeScale == 1, "Return to menu left paused state");
                         app.StartShift(); Advance(7, .5); break;
                     case 7:
@@ -89,7 +90,7 @@ namespace Signal.Editor
         private static void Require(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
         private static void Capture(string name)
         {
-            if (!Application.isBatchMode) ScreenCapture.CaptureScreenshot(Path.GetFullPath("Builds/SmokeTest/" + name + ".png"));
+            ScreenCapture.CaptureScreenshot(Path.GetFullPath("Builds/SmokeTest/" + name + ".png"));
         }
         private static void Finish(bool passed, string message)
         {
