@@ -299,27 +299,13 @@ namespace Signal.Room
         {
             var g=b.Group("Room props");
             var journalGroup=b.Group("Duty notebook",g);
-            var journal=new GameObject("Open journal");journal.transform.SetParent(journalGroup,false);journal.transform.localPosition=new Vector3(.34f,1.14f,.57f);journal.AddComponent<BoxCollider>().size=new Vector3(.72f,.06f,.47f);
-            b.Interactive(journal,RoomAction.FocusJournal,"Журнал дежурного");
             b.Cube("Notebook cover",new Vector3(.34f,1.12f,.57f),new Vector3(.72f,.014f,.47f),b.rubber,journalGroup,false);
             var leftPage=b.Cube("Left paper pages",new Vector3(.165f,1.135f,.57f),new Vector3(.33f,.012f,.43f),b.paper,journalGroup,false);
             var rightPage=b.Cube("Right paper pages",new Vector3(.515f,1.135f,.57f),new Vector3(.33f,.012f,.43f),b.paper,journalGroup,false);
             leftPage.transform.localRotation=Quaternion.Euler(0,0,2);rightPage.transform.localRotation=Quaternion.Euler(0,0,-2);
-            var ink=b.Mat("Pencil on paper",new Color(.19f,.22f,.19f),0,.05f);
-            for(int i=0;i<9;i++)
-            {
-                float z=-.16f+i*.038f;
-                b.Cube("Ruled notebook line",new Vector3(.02f,.007f,z),new Vector3(.23f,.001f,.0012f),ink,leftPage.transform,false);
-                {
-                    b.Cube("Checklist box edge",new Vector3(-.125f,.007f,z-.009f),new Vector3(.018f,.001f,.001f),ink,leftPage.transform,false);
-                    b.Cube("Checklist box edge",new Vector3(-.125f,.007f,z+.009f),new Vector3(.018f,.001f,.001f),ink,leftPage.transform,false);
-                    b.Cube("Checklist box edge",new Vector3(-.134f,.007f,z),new Vector3(.001f,.001f,.018f),ink,leftPage.transform,false);
-                    b.Cube("Checklist box edge",new Vector3(-.116f,.007f,z),new Vector3(.001f,.001f,.018f),ink,leftPage.transform,false);
-                }
-            }
-            Vector3[] sketch={new Vector3(-.12f,.007f,-.06f),new Vector3(-.04f,.007f,.09f),new Vector3(.01f,.007f,.02f),new Vector3(.06f,.007f,.13f),new Vector3(.13f,.007f,-.06f)};
-            for(int i=1;i<sketch.Length;i++)b.Rod("Hand drawn mountain",sketch[i-1],sketch[i],.0015f,ink,rightPage.transform);
-            b.Rod("Mountain sketch ridge",sketch[3],new Vector3(.025f,.007f,-.045f),.0012f,ink,rightPage.transform);
+            var dossier=journalGroup.gameObject.AddComponent<ExpeditionJournal>();dossier.leftPage=leftPage.transform;dossier.rightPage=rightPage.transform;
+            b.Interactive(leftPage,RoomAction.PreviousDossier,"Досье экспедиции","Нажмите: осмотреть / предыдущее досье");
+            b.Interactive(rightPage,RoomAction.NextDossier,"Досье экспедиции","Нажмите: осмотреть / следующее досье");
             for(int ring=0;ring<12;ring++)for(int segment=0;segment<8;segment++)
             {
                 float a=segment*Mathf.PI/8,c=(segment+1)*Mathf.PI/8,z=.39f+ring*.032f;

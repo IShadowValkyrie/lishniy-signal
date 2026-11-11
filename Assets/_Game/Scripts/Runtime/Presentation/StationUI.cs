@@ -94,11 +94,14 @@ namespace Signal.Presentation
             Clear();
             var header = new VisualElement { name = "room-header", pickingMode = PickingMode.Ignore }; screens.Add(header);
             Label(header, "СТАНЦИЯ / ДИСПЕТЧЕРСКАЯ", "room-location");
-            Button(header, "Ⅱ   Пауза", app.TogglePause);
+            var roomActions=new VisualElement();roomActions.style.flexDirection=FlexDirection.Row;header.Add(roomActions);
+            Button(roomActions,"В меню",app.ReturnToTitle);
+            Button(roomActions, "Ⅱ   Пауза", app.TogglePause);
             var dock = new VisualElement { name = "room-dock" }; screens.Add(dock);
             Button(dock, "Карта", () => app.CurrentRoom.Focus("map"));
             Button(dock, "Камера", () => app.CurrentRoom.Focus("camera"));
             Button(dock, "Радио", () => app.CurrentRoom.Focus("radio"));
+            Button(dock, "Досье", () => app.CurrentRoom.Focus("journal"));
             Button(dock, "К пульту", () => app.CurrentRoom.ReturnToDesk());
             Label(dock, "Обзор: удерживайте правую кнопку мыши", "dock-hint");
         }
@@ -119,7 +122,7 @@ namespace Signal.Presentation
             var panel = Modal("Пауза", "Время остановлено. Продолжите, когда будете готовы.");
             Button(panel, "ПРОДОЛЖИТЬ", app.TogglePause, true);
             Button(panel, "Настройки", app.ShowSettings);
-            Button(panel, "В главное меню", app.ReturnToTitle);
+            Button(panel, "В ГЛАВНОЕ МЕНЮ", app.ReturnToTitle, true);
             Button(panel, "Выйти из игры", app.Quit);
         }
 

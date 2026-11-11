@@ -23,6 +23,8 @@ namespace Signal.Room
         private readonly List<Object> ownedAssets = new List<Object>();
         private StationInteractable hovered;
         private float powerBlend;
+        private bool journalFocused;
+        public ExpeditionJournal Journal { get; private set; }
 
         public void Initialize(StationDirector director)
         {
@@ -31,6 +33,7 @@ namespace Signal.Room
             WorldCamera = GetComponentInChildren<Camera>();
             rig = WorldCamera.GetComponent<StationCameraRig>();
             rig.Initialize(director);
+            Journal=GetComponentInChildren<ExpeditionJournal>();Journal.Initialize();
             WorldCamera.fieldOfView = director.Settings.fieldOfView;
             deskLight = transform.Find("Lighting/Desk lamp light").GetComponent<Light>();
             exteriorLight = transform.Find("Lighting/Exterior lamp light").GetComponent<Light>();
@@ -59,8 +62,8 @@ namespace Signal.Room
         public void SetTitleView() { rig.TitleView(); monitorsOn = true; Powered = true; }
         public void SetArrivalView() { rig.ArrivalView(); monitorsOn = false; Powered = false; powerBlend = 0; }
         public void SnapToDesk() { rig.DeskView(true); }
-        public void ReturnToDesk() { if (!app.IsPaused) rig.DeskView(); }
-        public void Focus(string id) { if (!app.IsPaused) rig.Focus(id); }
+        public void ReturnToDesk() { if (!app.IsPaused) {journalFocused=false;rig.DeskView();} }
+        public void Focus(string id) { if (!app.IsPaused) {journalFocused=id=="journal";rig.Focus(id);} }
         public void PowerOn() { monitorsOn = true; Powered = true; app.Sound.PlayPower(); }
 
         public IEnumerator PlayArrival(float seconds)
@@ -119,11 +122,18 @@ namespace Signal.Room
                 case RoomAction.FocusCamera: Focus("camera"); break;
                 case RoomAction.FocusRadio: Focus("radio"); break;
                 case RoomAction.FocusJournal: Focus("journal"); break;
+                case RoomAction.PreviousDossier: OpenOrTurnJournal(-1); break;
+                case RoomAction.NextDossier: OpenOrTurnJournal(1); break;
                 case RoomAction.ToggleLamp: lampOn = !lampOn; break;
                 case RoomAction.ToggleMonitors: monitorsOn = !monitorsOn; app.Sound.PlayPower(); break;
                 case RoomAction.ToggleExterior: exteriorOn = !exteriorOn; break;
                 case RoomAction.ToggleReceiver: receiverOn = !receiverOn; app.Sound.SetReceiver(receiverOn); break;
             }
+        }
+
+        private void OpenOrTurnJournal(int direction)
+        {
+            if(journalFocused)Journal.Turn(direction);else Focus("journal");
         }
 
         private void OnDestroy()
