@@ -46,6 +46,7 @@ namespace Signal.Core
             CheckWorkstation(app);
             yield return Capture("02-room");
             app.TogglePause();
+            Require(app.UI.GetComponent<UIDocument>().rootVisualElement.Query<Button>().ToList().Exists(b=>b.text=="В ГЛАВНОЕ МЕНЮ"),"Pause menu return button missing");
             Require(app.IsPaused && Time.timeScale == 0, "Pause failed");
             app.ShowSettings();
             Require(app.UI.GetComponent<UIDocument>().rootVisualElement.Q<Slider>() != null, "Settings missing");
@@ -58,6 +59,19 @@ namespace Signal.Core
             app.CurrentRoom.Focus("journal");
             yield return new WaitForSecondsRealtime(1.5f);
             yield return Capture("05-journal");
+            var journal=app.CurrentRoom.Journal;
+            Require(journal.PageCount==4,"Journal must contain three dossiers and the secret spread");
+            foreach(var page in new[]{journal.leftPage,journal.rightPage})
+            {
+                var ray=app.CurrentRoom.WorldCamera.ScreenPointToRay(app.CurrentRoom.WorldCamera.WorldToScreenPoint(page.position));
+                Require(Physics.Raycast(ray,out var pageHit,8)&&pageHit.collider.GetComponent<StationInteractable>()!=null,"Journal page cannot be clicked");
+            }
+            journal.Turn(1);Require(journal.CurrentPage==1,"Next dossier failed");yield return Capture("05b-dossier-two");
+            journal.Turn(1);yield return Capture("05c-dossier-three");
+            journal.Turn(1);Require(journal.CurrentPage==3,"Secret spread missing");yield return Capture("05d-secret");
+            journal.Turn(1);Require(journal.CurrentPage==3,"Journal turned beyond last spread");
+            journal.Turn(-1);Require(journal.CurrentPage==2,"Previous dossier failed");
+            journal.Turn(-10);Require(journal.CurrentPage==0,"Journal turned before first spread");
             var camera=app.CurrentRoom.WorldCamera;
             var rig=camera.GetComponent<StationCameraRig>();rig.enabled=false;
             camera.transform.position=new Vector3(1.60f,1.05f,-.65f);
@@ -74,7 +88,7 @@ namespace Signal.Core
             app.StartShift();
             yield return WaitFor(() => app.Stage == AppStage.Room);
             Require(app.CurrentRoom.Powered, "Second start failed");
-            Finish(true, "Player startup, title, room, settings, pause, camera, second start, monitor corner joints, 4:3 screens and switch mouse colliders passed.");
+            Finish(true, "Player startup, title, room, settings, pause, camera, second start, monitor corner joints, 4:3 screens, switch mouse colliders, journal page clicks, three dossiers and secret spread passed.");
         }
 
         private void CheckWorkstation(StationDirector app)
