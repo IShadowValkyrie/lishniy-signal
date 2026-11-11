@@ -1,0 +1,143 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine.Rendering;
+using Signal.Room;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Signal.Editor
+{
+    /// <summary>Only immutable geometry participates in build-time static batching.</summary>
+    public sealed class RoomRenderingOptimizer : IProcessSceneWithReport
+    {
+        public int callbackOrder => 0;
+        public void OnProcessScene(Scene scene, BuildReport report)
+        {
+            if (report == null) return;
+            int prepared = MarkScene(scene);
+            if (prepared > 0) Debug.Log("SIGNAL RENDER: preparing " + prepared + " renderers in " + scene.name);
+            CombineSmallGeometry(scene);
+        }
+
+        public static int MarkScene(Scene scene)
+        {
+            int count = 0;
+            var dynamicRenderers = new HashSet<Renderer>();
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var toggle in root.GetComponentsInChildren<StationToggleVisual>(true))
+            {
+                // Lever and indicator can be siblings of the component, not children.
+                if (toggle.lever != null)
+                    foreach (var renderer in toggle.lever.GetComponentsInChildren<Renderer>(true)) dynamicRenderers.Add(renderer);
+                if (toggle.indicator != null) dynamicRenderers.Add(toggle.indicator);
+            }
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                bool immutable = !dynamicRenderers.Contains(renderer)
+                    && renderer.GetComponentInParent<DynamicRoomGeometry>() == null
+                    && renderer.GetComponent<TextMesh>() == null
+                    && renderer.GetComponentInParent<ExpeditionJournal>() == null
+                    && renderer.GetComponentInParent<StationToggleVisual>() == null
+                    && renderer.GetComponent<MonitorSurface>() == null
+                    && renderer.name != "Power LED" && renderer.name != "Lamp bulb" && renderer.name != "Warm lamp reflector";
+                var flags = GameObjectUtility.GetStaticEditorFlags(renderer.gameObject);
+                flags = immutable ? flags | StaticEditorFlags.BatchingStatic : flags & ~StaticEditorFlags.BatchingStatic;
+                GameObjectUtility.SetStaticEditorFlags(renderer.gameObject, flags);
+                if (immutable) count++;
+            }
+            return count;
+        }
+
+        private static void CombineSmallGeometry(Scene scene)
+        {
+            // Cluster by space and complete render state. Large surfaces retain their own culling bounds.
+            var groups = new Dictionary<(Material, Vector3Int, ShadowCastingMode, bool, int, uint, LightProbeUsage, ReflectionProbeUsage, MotionVectorGenerationMode, int, int), List<MeshRenderer>>();
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!renderer.enabled || !renderer.gameObject.activeInHierarchy
+                    || !GameObjectUtility.AreStaticEditorFlagsSet(renderer.gameObject, StaticEditorFlags.BatchingStatic)
+                    || renderer.sharedMaterials.Length != 1 || renderer.sharedMaterial == null
+                    || renderer.sharedMaterial.renderQueue >= 2500 || renderer.probeAnchor != null
+                    || renderer.localToWorldMatrix.determinant < 0
+                    || renderer.lightmapIndex >= 0 || renderer.bounds.size.sqrMagnitude > 16) continue;
+                var filter = renderer.GetComponent<MeshFilter>();
+                if (filter == null || filter.sharedMesh == null || filter.sharedMesh.subMeshCount != 1 || !filter.sharedMesh.isReadable) continue;
+                Vector3 center = renderer.bounds.center;
+                var cell = new Vector3Int(Mathf.FloorToInt(center.x), Mathf.FloorToInt(center.y), Mathf.FloorToInt(center.z));
+                var key = (renderer.sharedMaterial, cell, renderer.shadowCastingMode, renderer.receiveShadows, renderer.gameObject.layer, renderer.renderingLayerMask, renderer.lightProbeUsage, renderer.reflectionProbeUsage, renderer.motionVectorGenerationMode, renderer.sortingLayerID, renderer.sortingOrder);
+                if (!groups.TryGetValue(key, out var group)) groups.Add(key, group = new List<MeshRenderer>());
+                group.Add(renderer);
+            }
+            int sources = 0, clusters = 0;
+            GameObject container = null;
+            foreach (var group in groups.Values)
+            {
+                if (group.Count < 2) continue;
+                if (container == null)
+                {
+                    container = new GameObject("[Build-only static geometry]");
+                    SceneManager.MoveGameObjectToScene(container, scene);
+                }
+                var combined = new GameObject("Static cluster " + clusters);
+                combined.transform.SetParent(container.transform, false);
+                combined.layer = group[0].gameObject.layer;
+                var instances = new CombineInstance[group.Count];
+                int vertices = 0;
+                for (int i = 0; i < group.Count; i++)
+                {
+                    var mesh = group[i].GetComponent<MeshFilter>().sharedMesh;
+                    vertices += mesh.vertexCount;
+                    instances[i] = new CombineInstance { mesh = mesh, transform = group[i].localToWorldMatrix };
+                }
+                var merged = new Mesh { name = "Static cluster mesh " + clusters, indexFormat = vertices > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                merged.CombineMeshes(instances, true, true, false);
+                combined.AddComponent<MeshFilter>().sharedMesh = merged;
+                var target = combined.AddComponent<MeshRenderer>();
+                var reference = group[0];
+                target.sharedMaterial = reference.sharedMaterial;
+                target.shadowCastingMode = reference.shadowCastingMode; target.receiveShadows = reference.receiveShadows;
+                target.renderingLayerMask = reference.renderingLayerMask;
+                target.lightProbeUsage = reference.lightProbeUsage; target.reflectionProbeUsage = reference.reflectionProbeUsage;
+                target.motionVectorGenerationMode = reference.motionVectorGenerationMode;
+                target.sortingLayerID = reference.sortingLayerID; target.sortingOrder = reference.sortingOrder;
+                GameObjectUtility.SetStaticEditorFlags(combined, StaticEditorFlags.BatchingStatic);
+                foreach (var renderer in group) renderer.enabled = false;
+                sources += group.Count; clusters++;
+            }
+            if (sources > 0) Debug.Log("SIGNAL RENDER: " + scene.name + ": " + sources + " small renderers combined into " + clusters + " spatial/material clusters for this build only.");
+        }
+
+        [MenuItem("Лишний сигнал/Оптимизировать отрисовку существующих сцен")]
+        public static void OptimizeExistingScenes()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play Mode first.");
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            var setup = EditorSceneManager.GetSceneManagerSetup();
+            PlayerSettings.SetStaticBatchingForPlatform(BuildTarget.StandaloneLinux64, true);
+            PlayerSettings.SetStaticBatchingForPlatform(BuildTarget.StandaloneWindows64, true);
+            try
+            {
+                foreach (string name in new[] { "Title", "Dispatch" })
+                {
+                    var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/" + name + ".unity");
+                    int count = MarkScene(scene);
+                    EditorSceneManager.SaveScene(scene);
+                    Debug.Log("SIGNAL: " + name + ": " + count + " immutable renderers prepared for static batching; dynamic props excluded.");
+                }
+                AssetDatabase.SaveAssets();
+            }
+            finally
+            {
+                // A fresh batch-mode editor can start without a restorable loaded scene.
+                if (Array.Exists(setup, entry => entry.isLoaded && !string.IsNullOrEmpty(entry.path)))
+                    EditorSceneManager.RestoreSceneManagerSetup(setup);
+            }
+        }
+    }
+}

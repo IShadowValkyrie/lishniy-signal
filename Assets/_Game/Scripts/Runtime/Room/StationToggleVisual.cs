@@ -8,8 +8,11 @@ namespace Signal.Room
         public Transform lever;
         public Renderer indicator;
         private MaterialPropertyBlock properties;
+        private bool? lastState;
         public void Show(bool enabled)
         {
+            if (lastState == enabled) return;
+            lastState = enabled;
             if (lever != null) lever.localRotation = Quaternion.Euler(enabled ? -12f : 12f, 0, 0);
             if (indicator == null) return;
             if (properties == null) properties = new MaterialPropertyBlock();

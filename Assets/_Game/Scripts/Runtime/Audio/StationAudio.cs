@@ -37,6 +37,16 @@ namespace Signal.Audio
             effects.volume = preferences.Volume;
         }
 
+        private void OnDestroy()
+        {
+            // These clips are created at runtime; imported audio assets are never owned here.
+            if (ambience != null && ambience.clip != null) Destroy(ambience.clip);
+            if (receiver != null && receiver.clip != null) Destroy(receiver.clip);
+            if (click != null) Destroy(click);
+            if (confirm != null) Destroy(confirm);
+            if (power != null) Destroy(power);
+        }
+
         public void SetReceiver(bool enabled) { receiverLevel = enabled ? .055f : 0; }
         public void PlayClick() { effects.PlayOneShot(click); }
         public void PlayConfirm() { effects.PlayOneShot(confirm); }
