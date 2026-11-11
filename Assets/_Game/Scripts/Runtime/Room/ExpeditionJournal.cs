@@ -50,13 +50,17 @@ namespace Signal.Room
             labels[1].color=ink;labels[2].color=ink;
             labels[4].color=labels[7].color=ink;
             marksHeading=Add(rightContent,.151f,.0105f,false);factsHeading=Add(rightContent,-.016f,.0105f,false);
-            marksHeading.fontStyle=factsHeading.fontStyle=FontStyle.Bold;marksHeading.color=factsHeading.color=new Color(.87f,.84f,.73f);
+            marksHeading.fontStyle=factsHeading.fontStyle=FontStyle.Bold;marksHeading.color=factsHeading.color=ink;
+            foreach(var heading in new[]{marksHeading,factsHeading})
+            {
+                heading.font=labels[1].font;heading.GetComponent<Renderer>().sharedMaterial=heading.font.material;
+                heading.characterSize=.0125f*.17f;
+            }
             caseNumber=Add(leftContent,.187f,.0085f,false);caseNumber.transform.localPosition=new Vector3(.102f,.001f,.187f);caseNumber.color=red;
             archiveStamp=Add(rightContent,.187f,.010f,false);archiveStamp.color=red;
             ruleMaterial=new Material(Shader.Find("Unlit/Color")){name="Dossier printed ink",color=new Color(.020f,.034f,.027f)};
             Rule(leftContent,.169f,.0015f);Rule(leftContent,-.093f,.0005f);
             Rule(leftContent,-.173f,.0006f);Rule(rightContent,-.173f,.0006f);
-            Rule(rightContent,.141f,.023f);Rule(rightContent,-.026f,.023f);
             Show();
         }
         private Transform Content(Transform page,string title)
