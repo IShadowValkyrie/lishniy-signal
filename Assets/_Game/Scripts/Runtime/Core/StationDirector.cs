@@ -23,6 +23,7 @@ namespace Signal.Core
         public StationRoom CurrentRoom { get; private set; }
         public StationAudio Sound { get; private set; }
         public StationUI UI { get; private set; }
+        public DiscoveryCollection Discoveries { get; private set; }
         public event Action StateChanged;
         private bool busy;
 
@@ -41,6 +42,8 @@ namespace Signal.Core
             Sound.Initialize(Preferences);
             UI = gameObject.AddComponent<StationUI>();
             UI.Initialize(this);
+            Discoveries=new DiscoveryCollection();
+            Discoveries.Found+=UI.ShowDiscoveryToast;
         }
 
         private IEnumerator Start()
@@ -118,6 +121,16 @@ namespace Signal.Core
             if (Stage == AppStage.Title) UI.ShowTitle(); else UI.ShowPause();
         }
 
+        public void ShowDiscoveries()
+        {
+            if(busy || Stage!=AppStage.Title)return;
+            IsOverlayOpen=true;UI.ShowDiscoveries();
+        }
+        public void CloseDiscoveries()
+        {
+            IsOverlayOpen=false;UI.ShowTitle();
+        }
+
         public void ReturnToTitle()
         {
             if (busy) return;
@@ -130,11 +143,12 @@ namespace Signal.Core
             Stage = AppStage.Loading; yield return Fade(1, .6f);
             yield return LoadRoomScene("Title");
             Stage = AppStage.Title; CurrentRoom.SetTitleView(); UI.ShowTitle();
-            yield return Fade(0, .8f); busy = false; Notify();
+            yield return Fade(0, .8f); busy = false;Discoveries.CompleteSession();Notify();
         }
 
         public void Quit()
         {
+            Discoveries.CompleteSession(false);
             Time.timeScale = 1;
             Application.Quit();
 #if UNITY_EDITOR
@@ -158,6 +172,7 @@ namespace Signal.Core
         private void OnDestroy()
         {
             if (Instance != this) return;
+            if(Discoveries!=null){Discoveries.Found-=UI.ShowDiscoveryToast;Discoveries.Dispose();}
             Time.timeScale = 1; Instance = null;
         }
     }

@@ -11,7 +11,7 @@
 .tagline { font-size: 21px; color: rgb(161, 175, 171); margin-top: 28px; margin-bottom: 70px; }
 .menu-actions { width: 480px; }
 .menu-button { height: 60px; padding-left: 0; padding-right: 20px; margin: 3px 0; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); color: rgb(172, 185, 179); -unity-text-align: middle-left; font-size: 23px; }
-.menu-button:hover { color: rgb(241, 231, 200); background-color: rgba(67, 94, 93, 0.27); padding-left: 14px; }
+.menu-button:hover { color: rgb(241, 231, 200); background-color: rgba(67, 94, 93, 0.27); }
 .menu-button:focus { border-width: 0; }
 .primary-button { height: 72px; margin: 0 0 24px 0; padding-left: 24px; padding-right: 24px; border-width: 1px; border-color: rgb(99, 143, 128); border-radius: 0; background-color: rgba(65, 105, 94, 0.26); color: rgb(231, 227, 205); font-size: 23px; -unity-text-align: middle-left; -unity-font-style: bold; }
 .primary-button:hover { background-color: rgb(64, 105, 94); border-color: rgb(139, 205, 178); }
@@ -37,3 +37,51 @@
 .setting-label { font-size: 18px; margin-top: 20px; margin-bottom: 8px; }
 #modal Slider { height: 35px; margin-bottom: 10px; }
 #modal Toggle { margin-top: 18px; font-size: 18px; color: rgb(210, 218, 201); }
+
+/* Station panels: stable hit areas, quiet borders and warm readable type. */
+.menu-button, .primary-button { flex-shrink: 0; }
+.menu-button.is-pressed { background-color: rgba(102, 139, 127, .30); color: rgb(245, 234, 204); }
+.primary-button.is-pressed { background-color: rgb(44, 75, 65); }
+#modal-veil { background-color: rgba(4, 9, 11, .88); }
+#modal { width: 830px; padding: 32px 48px; background-color: rgb(18, 27, 29); border-width: 1px; border-color: rgb(52, 72, 70); border-top-width: 3px; border-top-color: rgb(115, 151, 139); border-radius: 6px; }
+.panel-code { color: rgb(124, 148, 142); font-size: 11px; letter-spacing: 3px; margin-bottom: 17px; }
+#modal .eyebrow { font-size: 12px; letter-spacing: 2px; color: rgb(116, 152, 141); margin-bottom: 8px; }
+.modal-title { font-size: 38px; -unity-font-style: bold; color: rgb(235, 230, 210); margin-bottom: 10px; }
+.modal-description { font-size: 16px; color: rgb(147, 164, 157); margin-bottom: 22px; }
+#modal .primary-button { height: 55px; font-size: 17px; margin-top: 18px; margin-bottom: 0; border-radius: 3px; }
+#modal .menu-button { height: 48px; font-size: 17px; padding-left: 17px; padding-right: 17px; border-radius: 3px; }
+#modal .menu-button:hover { padding-left: 17px; }
+.panel-divider { height: 1px; flex-shrink: 0; margin-top: 18px; margin-bottom: 16px; background-color: rgb(47, 64, 61); }
+.action-grid { flex-direction: row; margin-top: 10px; }
+.action-grid .menu-button { flex-grow: 1; width: 45%; margin-right: 8px; background-color: rgb(27, 40, 41); }
+#modal .quiet-button { color: rgb(139, 147, 139); }
+.section-caption { font-size: 12px; letter-spacing: 2px; color: rgb(145, 177, 163); margin-bottom: 8px; }
+.setting-group { margin-bottom: 0; }
+.setting-row { flex-direction: row; justify-content: space-between; align-items: center; }
+.setting-label { font-size: 17px; margin-top: 0; margin-bottom: 3px; color: rgb(224, 224, 208); }
+.setting-value { color: rgb(165, 206, 183); font-size: 16px; -unity-font-style: bold; }
+.setting-help { font-size: 12px; color: rgb(129, 149, 141); margin-top: 3px; margin-bottom: 5px; }
+#modal Slider { height: 26px; margin-top: 6px; margin-bottom: 6px; }
+#modal .unity-base-slider__tracker { height: 4px; background-color: rgb(57, 77, 71); border-width: 0; border-radius: 2px; }
+#modal .unity-base-slider__dragger { width: 16px; height: 16px; margin-top: -6px; background-color: rgb(183, 208, 182); border-width: 2px; border-color: rgb(27, 46, 38); border-radius: 8px; }
+#modal Toggle { font-size: 15px; min-height: 30px; margin-top: 6px; margin-bottom: 5px; color: rgb(212, 220, 202); }
+#modal .unity-toggle__checkmark { width: 21px; height: 21px; margin-right: 10px; background-color: rgb(35, 52, 45); border-width: 1px; border-color: rgb(104, 141, 113); border-radius: 3px; }
+#room-header .menu-button { margin-left: 7px; padding-left: 17px; padding-right: 17px; border-radius: 3px; }
+#room-dock { border-radius: 4px; }
+#room-dock .menu-button:hover { padding-left: 20px; }
+.collection-progress { font-size: 12px; letter-spacing: 2px; color: rgb(153, 182, 162); margin-bottom: 17px; }
+.discovery-card { flex-direction: row; padding: 24px; border-width: 1px; border-color: rgb(69, 87, 74); border-radius: 4px; background-color: rgb(26, 38, 37); }
+.discovery-symbol { width: 72px; min-width: 72px; height: 86px; margin-right: 22px; font-size: 45px; -unity-text-align: middle-center; color: rgb(145, 185, 166); border-width: 1px; border-color: rgb(76, 111, 98); border-radius: 4px; }
+.discovery-copy { flex-grow: 1; flex-shrink: 1; }
+.discovery-title { font-size: 23px; color: rgb(230, 225, 201); margin-top: 5px; margin-bottom: 12px; -unity-font-style: bold; }
+.discovery-description { white-space: normal; font-size: 15px; color: rgb(158, 177, 163); margin-bottom: 15px; }
+.discovery-status { font-size: 11px; letter-spacing: 2px; color: rgb(148, 183, 164); }
+#discovery-toast { position: absolute; top: 106px; right: 35px; width: 440px; padding: 20px; flex-direction: row; background-color: rgba(19, 32, 31, .98); border-width: 1px; border-color: rgb(76, 111, 98); border-left-width: 3px; border-left-color: rgb(145, 185, 166); border-radius: 5px; }
+.toast-badge { width: 58px; height: 66px; margin-right: 18px; justify-content: center; align-items: center; border-width: 1px; border-color: rgb(76, 111, 98); border-radius: 4px; }
+.toast-star { font-size: 36px; color: rgb(164, 201, 179); }
+.toast-copy { flex-grow: 1; }
+.toast-eyebrow { font-size: 10px; letter-spacing: 2px; color: rgb(145, 177, 163); margin-bottom: 7px; }
+.toast-title { font-size: 21px; color: rgb(240, 232, 204); -unity-font-style: bold; margin-bottom: 6px; }
+.toast-description { font-size: 12px; color: rgb(150, 176, 156); }
+
+.discovery-portrait { width: 100px; min-width: 100px; height: 120px; margin-right: 22px; flex-shrink: 0; align-self: center; }

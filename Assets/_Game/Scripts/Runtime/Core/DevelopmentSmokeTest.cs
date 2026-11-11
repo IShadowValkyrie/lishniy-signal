@@ -37,41 +37,65 @@ namespace Signal.Core
             yield return Capture("00-splash");
             yield return WaitFor(() => app.Stage == AppStage.Title && app.UI.Fade < .01f);
             yield return Capture("01-title");
-            app.StartShift();
+            yield return Click("Достижения");Require(app.IsOverlayOpen,"Collection did not open on first click");
+            Require(!app.Discoveries.ConsultantFound,"Smoke profile must start locked");yield return Capture("01a-collection-locked");
+            yield return Click("НАЗАД  →");
+            yield return Click("НАЧАТЬ СМЕНУ     →");
             yield return new WaitForSecondsRealtime(2.6f);
             yield return Capture("01b-arrival");
             yield return WaitFor(() => app.Stage == AppStage.Room);
             yield return new WaitForSecondsRealtime(1);
-            Require(app.CurrentRoom.Powered, "Room power missing");
-            CheckWorkstation(app);
+            Require(app.CurrentRoom.Powered, "Room power missing");CheckWorkstation(app);
             yield return Capture("02-room");
-            app.TogglePause();
-            Require(app.UI.GetComponent<UIDocument>().rootVisualElement.Query<Button>().ToList().Exists(b=>b.text=="В ГЛАВНОЕ МЕНЮ"),"Pause menu return button missing");
-            Require(app.IsPaused && Time.timeScale == 0, "Pause failed");
-            app.ShowSettings();
-            Require(app.UI.GetComponent<UIDocument>().rootVisualElement.Q<Slider>() != null, "Settings missing");
+            yield return Click("Ⅱ   Пауза");
+            Require(app.IsPaused && Time.timeScale==0,"Pause failed on first click");yield return Capture("02b-pause");
+            yield return Click("Настройки");
+            var volume=app.UI.GetComponent<UIDocument>().rootVisualElement.Q<Slider>();
+            Require(volume!=null,"Settings missing");float oldVolume=volume.value;volume.value=.37f;
+            Require(Mathf.Abs(app.Preferences.Volume-.37f)<.001f,"Settings slider did not update preferences");volume.value=oldVolume;
             yield return Capture("03-settings");
-            app.CloseSettings(); app.TogglePause();
-            app.CurrentRoom.Focus("map");
-            yield return new WaitForSecondsRealtime(1.5f);
-            Require(app.CurrentRoom.WorldCamera.transform.position.z > 0, "Map focus failed");
-            yield return Capture("04-map");
-            app.CurrentRoom.Focus("journal");
-            yield return new WaitForSecondsRealtime(1.5f);
-            yield return Capture("05-journal");
-            var journal=app.CurrentRoom.Journal;
-            Require(journal.PageCount==4,"Journal must contain three dossiers and the secret spread");
+            yield return Click("ГОТОВО  →");yield return Click("ПРОДОЛЖИТЬ СМЕНУ  →");
+            foreach(string focus in new[]{"Досье","Карта","Радио","Досье"})
+            {
+                yield return Click(focus);yield return new WaitForSecondsRealtime(.3f);
+                int pageBefore=app.CurrentRoom.Journal.CurrentPage;
+                yield return Click("К пульту");yield return new WaitForSecondsRealtime(.85f);
+                Require(app.CurrentRoom.WorldCamera.transform.position.z<0,"Return to desk failed on first click from "+focus);
+                Require(app.CurrentRoom.Journal.CurrentPage==pageBefore,"UI click leaked to the journal");
+            }
+            Screen.SetResolution(1280,720,FullScreenMode.Windowed);yield return new WaitForSecondsRealtime(.5f);
+            yield return Click("Ⅱ   Пауза");yield return Click("Настройки");Debug.Log("SIGNAL UI WINDOW CHECK "+Screen.width+"x"+Screen.height);yield return Capture("03b-settings-small");
+            yield return Click("ГОТОВО  →");yield return Click("ПРОДОЛЖИТЬ СМЕНУ  →");
+            app.Preferences.ApplyDisplay();yield return new WaitForSecondsRealtime(.5f);
+            yield return Click("Карта");yield return new WaitForSecondsRealtime(1.5f);
+            Require(app.CurrentRoom.WorldCamera.transform.position.z>0,"Map focus failed");yield return Capture("04-map");
+            yield return Click("Досье");yield return new WaitForSecondsRealtime(1.5f);yield return Capture("05-journal");
+            var journal=app.CurrentRoom.Journal;Require(journal.PageCount==24,"Journal must have 24 spreads");
             foreach(var page in new[]{journal.leftPage,journal.rightPage})
             {
                 var ray=app.CurrentRoom.WorldCamera.ScreenPointToRay(app.CurrentRoom.WorldCamera.WorldToScreenPoint(page.position));
                 Require(Physics.Raycast(ray,out var pageHit,8)&&pageHit.collider.GetComponent<StationInteractable>()!=null,"Journal page cannot be clicked");
             }
             journal.Turn(1);Require(journal.CurrentPage==1,"Next dossier failed");yield return Capture("05b-dossier-two");
-            journal.Turn(1);yield return Capture("05c-dossier-three");
-            journal.Turn(1);Require(journal.CurrentPage==3,"Secret spread missing");yield return Capture("05d-secret");
-            journal.Turn(1);Require(journal.CurrentPage==3,"Journal turned beyond last spread");
-            journal.Turn(-1);Require(journal.CurrentPage==2,"Previous dossier failed");
-            journal.Turn(-10);Require(journal.CurrentPage==0,"Journal turned before first spread");
+            journal.Turn(1);yield return Capture("05c-dossier-three");journal.Turn(1);
+            Require(!journal.leftPage.Find("Dossier left content/Personnel photograph").gameObject.activeInHierarchy,"Blank spread still displays a portrait");yield return Capture("05d-blank");
+            journal.Turn(-100);Require(journal.CurrentPage==-12,"Left journal boundary failed");yield return Capture("05e-left-boundary");
+            journal.Turn(-1);Require(journal.CurrentPage==-12,"Journal turned past left boundary");journal.Turn(12);Require(journal.CurrentPage==0,"Initial dossier position failed");
+            int notifications=0;app.Discoveries.Found+=()=>notifications++;
+            for(int i=0;i<11;i++)journal.Turn(1);
+            Require(journal.CurrentPage==11&&app.Discoveries.ConsultantPending&&!app.Discoveries.ConsultantFound,"Secret must be pending, not awarded during play");
+            Require(app.UI.GetComponent<UIDocument>().rootVisualElement.Q("discovery-toast").resolvedStyle.display==DisplayStyle.None,"In-session achievement toast is visible");
+            Require(!app.UI.GetComponent<UIDocument>().rootVisualElement.Query<Button>().ToList().Exists(b=>b.text=="Достижения"||b.text=="Пасхалки"),"Achievement menu button leaked into active play");
+            yield return new WaitForSecondsRealtime(.5f);yield return Capture("05f-secret-no-notification");
+            journal.Turn(1);Require(journal.CurrentPage==11,"Journal turned past right boundary");
+            journal.Turn(-1);journal.Turn(1);Require(notifications==0,"Achievement was announced during play");
+            string key="Signal.Test.Reload."+Guid.NewGuid().ToString("N");
+            using(var first=new DiscoveryCollection(key))
+            {
+                Require(first.ObserveConsultant(),"First discovery should be recorded");Require(!first.ConsultantFound,"Achievement awarded before session end");
+                Require(first.CompleteSession(),"Completion should award achievement");
+                using(var reloaded=new DiscoveryCollection(key))Require(reloaded.ConsultantFound,"Achievement did not persist");
+            }
             var camera=app.CurrentRoom.WorldCamera;
             var rig=camera.GetComponent<StationCameraRig>();rig.enabled=false;
             camera.transform.position=new Vector3(1.60f,1.05f,-.65f);
@@ -82,13 +106,34 @@ namespace Signal.Core
             yield return Capture("07-console");
             rig.enabled=true;
             app.CurrentRoom.ReturnToDesk();
-            app.TogglePause(); app.ReturnToTitle();
+            yield return Click("Ⅱ   Пауза");yield return Click("В ГЛАВНОЕ МЕНЮ");
             yield return WaitFor(() => app.Stage == AppStage.Title && !app.IsTransitioning);
             Require(!app.IsPaused && Time.timeScale == 1, "Return to menu left time paused");
-            app.StartShift();
+            Require(app.Discoveries.ConsultantFound&&notifications==1,"Achievement must be awarded once on session completion");
+            yield return new WaitForSecondsRealtime(.5f);yield return Capture("08-achievement-after-session");
+            yield return Click("Достижения");yield return Capture("09-achievements");yield return Click("НАЗАД  →");
+            yield return Click("НАЧАТЬ СМЕНУ     →");
             yield return WaitFor(() => app.Stage == AppStage.Room);
             Require(app.CurrentRoom.Powered, "Second start failed");
-            Finish(true, "Player startup, title, room, settings, pause, camera, second start, monitor corner joints, 4:3 screens, switch mouse colliders, journal page clicks, three dossiers and secret spread passed.");
+            Finish(true, "First-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, pending discovery with no in-session notification, achievement at session end, persistence, collection and restart passed.");
+        }
+
+        private IEnumerator Click(string caption)
+        {
+            yield return new WaitForEndOfFrame();
+            var root=StationDirector.Instance.UI.GetComponent<UIDocument>().rootVisualElement;
+            var button=root.Query<Button>().ToList().Find(b=>b.text==caption);
+            Require(button!=null,"Button missing: "+caption);
+            var origin=RuntimePanelUtils.ScreenToPanel(root.panel,Vector2.zero);
+            var edge=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(Screen.width,Screen.height));
+            Vector2 point=button.worldBound.center;
+            var screen=new Vector2((point.x-origin.x)/(edge.x-origin.x)*Screen.width,(1-(point.y-origin.y)/(edge.y-origin.y))*Screen.height);
+            Require(screen.x>0&&screen.x<Screen.width&&screen.y>0&&screen.y<Screen.height,"Button is outside the viewport: "+caption);
+            Require(StationDirector.Instance.UI.IsPointerOverControl(screen),"Button hit test failed: "+caption);
+            StationDirector.Instance.UI.ProcessPointer(screen,true,false);
+            Require(StationDirector.Instance.UI.InputConsumedThisFrame,"UI did not reserve the pointer: "+caption);
+            StationDirector.Instance.UI.ProcessPointer(screen,false,true);
+            yield return null;
         }
 
         private void CheckWorkstation(StationDirector app)
@@ -131,7 +176,7 @@ namespace Signal.Core
         }
         private void Update()
         {
-            if (!finished && Time.realtimeSinceStartup - started > 70) Finish(false, "Player smoke test timed out");
+            if (!finished && Time.realtimeSinceStartup - started > 110) Finish(false, "Player smoke test timed out");
         }
         private void Finish(bool passed, string message)
         {
