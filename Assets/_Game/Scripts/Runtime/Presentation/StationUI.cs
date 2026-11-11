@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Signal.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -18,8 +17,7 @@ namespace Signal.Presentation
         private Label splashWord;
         private Label splashCaption;
         private Label arrivalLabel;
-        private readonly Dictionary<Button,Action> commands=new Dictionary<Button,Action>();
-        private Button pressedButton;
+        private StationPointerRouter pointer;
         public bool InputConsumedThisFrame { get; private set; }
         private PanelSettings runtimePanel;
         private int viewportWidth,viewportHeight;
@@ -40,6 +38,7 @@ namespace Signal.Presentation
             var document = gameObject.AddComponent<UIDocument>();
             document.panelSettings = settings;
             root = document.rootVisualElement;
+            pointer = new StationPointerRouter(root, app.Sound.PlayClick);
             root.name = "signal-root"; root.pickingMode = PickingMode.Ignore;
             var style = Resources.Load<StyleSheet>("UI/Station");
             if (style != null) root.styleSheets.Add(style);
@@ -55,7 +54,7 @@ namespace Signal.Presentation
         }
 
         public void SetFade(float value) { Fade = Mathf.Clamp01(value); if (fade != null) fade.style.opacity = Fade; }
-        private void Clear() { pressedButton=null;commands.Clear();screens.Clear(); splashMark = null; splashWord = null; splashCaption = null; arrivalLabel = null; SetTooltip(null, null); }
+        private void Clear() { pointer.Clear();screens.Clear(); splashMark = null; splashWord = null; splashCaption = null; arrivalLabel = null; SetTooltip(null, null); }
         public void HideScreens() { Clear();HideToast(); }
 
         private Label Label(VisualElement parent, string text, string className)
@@ -67,7 +66,7 @@ namespace Signal.Presentation
         {
             // One mouse route owns buttons. Native Clickable and world raycasts must not both consume the gesture.
             var button = new Button { text = text, focusable=false };
-            button.clickable=null;commands.Add(button,clicked);
+            button.clickable=null;pointer.Register(button,clicked);
             button.AddToClassList(primary ? "primary-button" : "menu-button");
             parent.Add(button); return button;
         }
@@ -200,35 +199,10 @@ namespace Signal.Presentation
             var copy=new VisualElement {pickingMode=PickingMode.Ignore};copy.AddToClassList("toast-copy");toast.Add(copy);
             Label(copy,"ДОСТИЖЕНИЕ ОТКРЫТО","toast-eyebrow");Label(copy,"Особый консультант","toast-title");Label(copy,"Сохранено в списке достижений","toast-description");
         }
-        private Vector2 PanelPoint(Vector2 screenPosition)
-        {
-            return RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(screenPosition.x,Screen.height-screenPosition.y));
-        }
-        private Button ButtonAt(Vector2 point)
-        {
-            foreach(var pair in commands)
-                if(pair.Key.panel!=null && pair.Key.enabledInHierarchy && pair.Key.resolvedStyle.display!=DisplayStyle.None && pair.Key.worldBound.Contains(point))return pair.Key;
-            return null;
-        }
-        /// <summary>The same pixel-coordinate route is used by the real mouse and regression checks.</summary>
+        /// <summary>The real mouse and regression checks share this pixel-coordinate route.</summary>
         public void ProcessPointer(Vector2 screenPosition,bool down,bool up)
         {
-            if(root?.panel==null)return;
-            var button=ButtonAt(PanelPoint(screenPosition));
-            if(down)
-            {
-                pressedButton=button;
-                if(button!=null){InputConsumedThisFrame=true;button.AddToClassList("is-pressed");}
-            }
-            if(up)
-            {
-                var pressed=pressedButton;pressedButton=null;
-                if(pressed!=null)
-                {
-                    pressed.RemoveFromClassList("is-pressed");InputConsumedThisFrame=true;
-                    if(pressed==button && commands.TryGetValue(pressed,out var action)){app.Sound.PlayClick();action();}
-                }
-            }
+            InputConsumedThisFrame |= pointer != null && pointer.Process(screenPosition,down,up);
         }
 
         public void SetTooltip(string title, string action)
@@ -238,19 +212,7 @@ namespace Signal.Presentation
             tooltipTitle.text = title ?? ""; tooltipAction.text = action ?? "";
         }
 
-        public bool IsPointerOverControl(Vector2 screenPosition)
-        {
-            if (root?.panel == null) return false;
-            var point = PanelPoint(screenPosition);
-            if(ButtonAt(point)!=null)return true;
-            var picked = root.panel.Pick(point);
-            while (picked != null)
-            {
-                if (picked is Button || picked is Slider || picked is Toggle || picked.name == "modal-veil") return true;
-                picked = picked.parent;
-            }
-            return false;
-        }
+        public bool IsPointerOverControl(Vector2 screenPosition) => pointer != null && pointer.IsOverControl(screenPosition);
 
         private void UpdateViewport()
         {
@@ -261,7 +223,15 @@ namespace Signal.Presentation
 
         private void OnApplicationFocus(bool focused)
         {
-            if(!focused && pressedButton!=null){pressedButton.RemoveFromClassList("is-pressed");pressedButton=null;}
+            if(!focused)pointer?.Cancel();
+        }
+
+        private void OnDestroy()
+        {
+            pointer?.Clear();
+            var document = GetComponent<UIDocument>();
+            if (document != null) document.panelSettings = null;
+            if (runtimePanel != null) Destroy(runtimePanel);
         }
 
         private void Update()

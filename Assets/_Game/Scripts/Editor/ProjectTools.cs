@@ -67,6 +67,7 @@ namespace Signal.Editor
             var root = new GameObject("Station Room"); root.AddComponent<StationRoom>();
             var generated = new List<Object>();
             StationRoomFactory.Build(root.transform, config, generated);
+            RoomRenderingOptimizer.MarkScene(SceneManager.GetActiveScene());
             var generatedPaths = new HashSet<string>();
             // Persist dependencies before materials so texture references survive serialization.
             for (int pass = 0; pass < 2; pass++)
@@ -108,6 +109,8 @@ namespace Signal.Editor
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.runInBackground = true;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+            PlayerSettings.SetStaticBatchingForPlatform(BuildTarget.StandaloneLinux64, true);
+            PlayerSettings.SetStaticBatchingForPlatform(BuildTarget.StandaloneWindows64, true);
             QualitySettings.pixelLightCount = 8;
             QualitySettings.antiAliasing = 4; QualitySettings.shadowDistance = 28;
             QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowResolution = ShadowResolution.High;
@@ -119,6 +122,7 @@ namespace Signal.Editor
 
         public static void PrepareAndBuild() { RebuildFoundation(); BuildLinux(); BuildWindows(); }
         public static void PrepareAndBuildPreviews() { RebuildFoundation(); BuildPreviews(); }
+        public static void OptimizeAndBuildPreviews() { RoomRenderingOptimizer.OptimizeExistingScenes(); BuildPreviews(); }
 
         [MenuItem("Лишний сигнал/Собрать чистые версии для просмотра")]
         public static void BuildPreviews()
@@ -136,6 +140,7 @@ namespace Signal.Editor
 
         [MenuItem("Лишний сигнал/Собрать Linux-прототип")]
         public static void BuildLinux() { Build(BuildTarget.StandaloneLinux64, "Builds/Linux/LishniySignal.x86_64"); }
+        public static void BuildOptimizationProbe() { Build(BuildTarget.StandaloneLinux64, "Builds/Linux/LishniySignal.x86_64", BuildOptions.Development | BuildOptions.CleanBuildCache); }
         [MenuItem("Лишний сигнал/Собрать Windows-прототип")]
         public static void BuildWindows() { Build(BuildTarget.StandaloneWindows64, "Builds/Windows/LishniySignal.exe"); }
         private static void Build(BuildTarget target, string output, BuildOptions options = BuildOptions.Development)

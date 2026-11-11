@@ -1,0 +1,15 @@
+Unity 6000.6.8f1 / 2026-11-12
+C# player/editor compilation: PASS (23/26 files)
+GUID and asset reference validation: PASS (228 GUIDs)
+Linux preview player:
+PASS
+Build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, pending discovery with no in-session notification, achievement at session end, persistence, collection and restart passed.
+Unity 6000.6.8f1
+
+Editor Play Mode:
+PASS
+Title, arrival, settings, pause, camera focus, return to menu and second start passed.
+Unity 6000.6.8f1
+
+Windows preview build: succeeded; execution on Windows not tested.
+Known Unity Editor QuickSearch indexing exception still present; runtime smoke completed without application exceptions.

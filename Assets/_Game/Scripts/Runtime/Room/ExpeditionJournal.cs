@@ -18,6 +18,7 @@ namespace Signal.Room
         private Transform leftContent,rightContent;
         private Material portraitMaterial;
         private Mesh portraitMesh;
+        private Texture2D personnelPortraits, secretPortrait;
         private readonly List<TextMesh> labels=new List<TextMesh>();
         private Font font;
         private TextMesh marksHeading,factsHeading,caseNumber,archiveStamp;
@@ -35,7 +36,9 @@ namespace Signal.Room
             leftPage.GetComponent<Renderer>().sharedMaterial=pageMaterial;rightPage.GetComponent<Renderer>().sharedMaterial=pageMaterial;
             leftPage.localRotation=Quaternion.Euler(0,0,.7f);rightPage.localRotation=Quaternion.Euler(0,0,-.7f);
             leftContent=Content(leftPage,"Dossier left content");rightContent=Content(rightPage,"Dossier right content");
-            portraitMaterial=new Material(Shader.Find("Signal/DossierPortrait")){name="Expedition dossier portrait",mainTexture=Resources.Load<Texture2D>("Art/ExpeditionPortraitsCutout")};
+            personnelPortraits=Resources.Load<Texture2D>("Art/ExpeditionPortraitsCutout");
+            secretPortrait=Resources.Load<Texture2D>("Art/SecretPortraitCutout");
+            portraitMaterial=new Material(Shader.Find("Signal/DossierPortrait")){name="Expedition dossier portrait",mainTexture=personnelPortraits};
             portraitMaterial.mainTextureScale=new Vector2(1f/3f,1);
             var photo=new GameObject("Personnel photograph");photo.transform.SetParent(leftContent,false);
             photo.transform.localPosition=new Vector3(0,.0003f,.007f);
@@ -93,11 +96,11 @@ namespace Signal.Room
             if(!filled){labels[4].text=previous;labels[7].text=folio;return;}
             if(CurrentPage==LastSpread)
             {
-                portraitMaterial.mainTexture=Resources.Load<Texture2D>("Art/SecretPortraitCutout");portraitMaterial.mainTextureScale=Vector2.one;portraitMaterial.mainTextureOffset=Vector2.zero;
+                portraitMaterial.mainTexture=secretPortrait;portraitMaterial.mainTextureScale=Vector2.one;portraitMaterial.mainTextureOffset=Vector2.zero;
                 string[] secret={"ВКЛЕЙКА / БЕЗ НОМЕРА","Особый консультант","В списке экспедиции не значится.","Запись на обороте:\n«Совпадение? Вряд ли». ","← НАЗАД К ДОСЬЕ","СОВЕРШЕННО НЕСЕКРЕТНО\n\nЭтот человек знает,\nпочему здесь четыре сигнала.\n\nНо пока ничего не объясняет.","ПРИМЕЧАНИЕ ДЕЖУРНОГО\n\nФотографию не выбрасывать.\n\nНа всякий случай.","КОНЕЦ БЛОКНОТА"};
                 for(int i=0;i<labels.Count;i++)labels[i].text=secret[i];labels[4].text=previous;labels[7].text=folio;FormatSections(true);return;
             }
-            portraitMaterial.mainTexture=Resources.Load<Texture2D>("Art/ExpeditionPortraitsCutout");portraitMaterial.mainTextureScale=new Vector2(1f/3f,1);
+            portraitMaterial.mainTexture=personnelPortraits;portraitMaterial.mainTextureScale=new Vector2(1f/3f,1);
             var person=entries[CurrentPage];
             string[] text={person.id,person.name,person.role,person.bio,"← ПРЕДЫДУЩЕЕ ДОСЬЕ",person.marks,person.facts,(CurrentPage+1)+" / "+entries.Length+"                 ДАЛЕЕ →"};
             for(int i=0;i<labels.Count;i++)labels[i].text=text[i];

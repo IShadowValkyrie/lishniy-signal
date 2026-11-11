@@ -24,6 +24,9 @@ namespace Signal.Room
         private StationInteractable hovered;
         private float powerBlend;
         private bool journalFocused;
+        private bool visualStateDirty = true;
+        private float previousPowerBlend = -1;
+        private static readonly int PowerId = Shader.PropertyToID("_Power");
         public ExpeditionJournal Journal { get; private set; }
 
         public void Initialize(StationDirector director)
@@ -59,12 +62,12 @@ namespace Signal.Room
             if (app.Stage == AppStage.Loading || app.Stage == AppStage.Splash) SetTitleView();
         }
 
-        public void SetTitleView() { rig.TitleView(); monitorsOn = true; Powered = true; }
-        public void SetArrivalView() { rig.ArrivalView(); monitorsOn = false; Powered = false; powerBlend = 0; }
+        public void SetTitleView() { rig.TitleView(); monitorsOn = true; Powered = true; visualStateDirty = true; }
+        public void SetArrivalView() { rig.ArrivalView(); monitorsOn = false; Powered = false; powerBlend = 0; visualStateDirty = true; }
         public void SnapToDesk() { rig.DeskView(true); }
         public void ReturnToDesk() { if (!app.IsOverlayOpen) {journalFocused=false;rig.DeskView();} }
         public void Focus(string id) { if (!app.IsOverlayOpen) {journalFocused=id=="journal";rig.Focus(id);} }
-        public void PowerOn() { monitorsOn = true; Powered = true; app.Sound.PlayPower(); }
+        public void PowerOn() { monitorsOn = true; Powered = true; visualStateDirty = true; app.Sound.PlayPower(); }
 
         public IEnumerator PlayArrival(float seconds)
         {
@@ -81,7 +84,30 @@ namespace Signal.Room
         {
             if (app == null) return;
             powerBlend = Mathf.MoveTowards(powerBlend, monitorsOn ? 1 : 0, Time.unscaledDeltaTime * 1.2f);
-            foreach (var material in screenMaterials) material.SetFloat("_Power", powerBlend);
+            bool powerChanged = !Mathf.Approximately(previousPowerBlend, powerBlend);
+            if (powerChanged || visualStateDirty)
+            {
+                UpdateVisuals(powerChanged);
+                previousPowerBlend = powerBlend;
+                visualStateDirty = false;
+            }
+            if (app.Stage != AppStage.Room || app.IsOverlayOpen || app.UI.InputConsumedThisFrame || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
+            {
+                if (hovered != null) { hovered = null; app.UI.SetTooltip(null, null); }
+                return;
+            }
+            StationInteractable target = null;
+            if (Physics.Raycast(WorldCamera.ScreenPointToRay(Input.mousePosition), out var hit, 8f)) target = hit.collider.GetComponentInParent<StationInteractable>();
+            if (target != hovered)
+            {
+                hovered = target; app.UI.SetTooltip(target == null ? null : target.displayName, target == null ? null : target.prompt);
+            }
+            if (target != null && Input.GetMouseButtonDown(0)) Execute(target.action);
+        }
+
+        private void UpdateVisuals(bool powerChanged)
+        {
+            if (powerChanged) foreach (var material in screenMaterials) material.SetFloat(PowerId, powerBlend);
             if (deskLight != null) deskLight.intensity = lampOn ? 3f : 0;
             if (warmBounce != null) warmBounce.intensity = lampOn ? 1.4f : 0;
             if (exteriorLight != null) exteriorLight.intensity = exteriorOn ? 2f : 0;
@@ -99,18 +125,6 @@ namespace Signal.Room
             ledProperties.SetColor("_EmissionColor", monitorsOn ? new Color(.33f,1.2f,.9f) : Color.black);
             foreach (var led in screenLeds) led.SetPropertyBlock(ledProperties);
             if (switches != null) foreach (var item in switches) item.Show(item.action == RoomAction.ToggleLamp ? lampOn : item.action == RoomAction.ToggleMonitors ? monitorsOn : exteriorOn);
-            if (app.Stage != AppStage.Room || app.IsOverlayOpen || app.UI.InputConsumedThisFrame || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
-            {
-                if (hovered != null) { hovered = null; app.UI.SetTooltip(null, null); }
-                return;
-            }
-            StationInteractable target = null;
-            if (Physics.Raycast(WorldCamera.ScreenPointToRay(Input.mousePosition), out var hit, 8f)) target = hit.collider.GetComponentInParent<StationInteractable>();
-            if (target != hovered)
-            {
-                hovered = target; app.UI.SetTooltip(target == null ? null : target.displayName, target == null ? null : target.prompt);
-            }
-            if (target != null && Input.GetMouseButtonDown(0)) Execute(target.action);
         }
 
         private void Execute(RoomAction action)
@@ -124,9 +138,9 @@ namespace Signal.Room
                 case RoomAction.FocusJournal: Focus("journal"); break;
                 case RoomAction.PreviousDossier: OpenOrTurnJournal(-1); break;
                 case RoomAction.NextDossier: OpenOrTurnJournal(1); break;
-                case RoomAction.ToggleLamp: lampOn = !lampOn; break;
-                case RoomAction.ToggleMonitors: monitorsOn = !monitorsOn; app.Sound.PlayPower(); break;
-                case RoomAction.ToggleExterior: exteriorOn = !exteriorOn; break;
+                case RoomAction.ToggleLamp: lampOn = !lampOn; visualStateDirty = true; break;
+                case RoomAction.ToggleMonitors: monitorsOn = !monitorsOn; visualStateDirty = true; app.Sound.PlayPower(); break;
+                case RoomAction.ToggleExterior: exteriorOn = !exteriorOn; visualStateDirty = true; break;
                 case RoomAction.ToggleReceiver: receiverOn = !receiverOn; app.Sound.SetReceiver(receiverOn); break;
             }
         }

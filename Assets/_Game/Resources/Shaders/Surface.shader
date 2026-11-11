@@ -26,11 +26,15 @@ Shader "Signal/Surface"
         void surf(Input IN, inout SurfaceOutputStandard o)
         {
             float3 p=IN.worldPos;
-            float broad=noise(p*6), fine=noise(p*180);
-            float grain=sin(p.z*240+noise(float3(p.x*.8,p.y*3,p.z*12))*15)*.5+.5;
-            float variation=.93+broad*.10+fine*.045;
-            if(_SurfaceKind>.5 && _SurfaceKind<1.5) variation=.78+grain*.12+noise(float3(p.x*1.2,p.y*5,p.z*70))*.19;
-            if(_SurfaceKind>1.5) variation=.93+fine*.07;
+            float fine=noise(p*180);
+            float variation;
+            if(_SurfaceKind>.5 && _SurfaceKind<1.5)
+            {
+                float grain=sin(p.z*240+noise(float3(p.x*.8,p.y*3,p.z*12))*15)*.5+.5;
+                variation=.78+grain*.12+noise(float3(p.x*1.2,p.y*5,p.z*70))*.19;
+            }
+            else if(_SurfaceKind>1.5) variation=.93+fine*.07;
+            else variation=.93+noise(p*6)*.10+fine*.045;
             o.Albedo=_Color.rgb*variation;
             o.Metallic=_Metallic; o.Smoothness=saturate(_Glossiness+(fine-.5)*.07);
             o.Emission=_EmissionColor.rgb; o.Alpha=1;

@@ -49,6 +49,7 @@ namespace Signal.Core
             yield return new WaitForSecondsRealtime(1);
             Require(app.CurrentRoom.Powered, "Room power missing");CheckWorkstation(app);
             yield return Capture("02-room");
+            yield return CheckPowerVisuals(app);
             yield return CheckQuietPause(app);
             yield return Click("Ⅱ   Пауза");
             Require(app.IsPaused && Time.timeScale==0,"Pause failed on first click");app.ToggleQuietPause();Require(app.PauseState==PauseMode.Menu&&app.IsOverlayOpen,"Middle mouse dismissed modal pause");yield return Capture("02b-pause");
@@ -119,7 +120,42 @@ namespace Signal.Core
             yield return Click("НАЧАТЬ СМЕНУ     →");
             yield return WaitFor(() => app.Stage == AppStage.Room);
             Require(app.CurrentRoom.Powered, "Second start failed");
-            Finish(true, "Quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, pending discovery with no in-session notification, achievement at session end, persistence, collection and restart passed.");
+            Finish(true, "Build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, pending discovery with no in-session notification, achievement at session end, persistence, collection and restart passed.");
+        }
+
+        private IEnumerator CheckPowerVisuals(StationDirector app)
+        {
+            var clusterRoot = GameObject.Find("[Build-only static geometry]");
+            Require(clusterRoot != null && clusterRoot.transform.childCount > 0, "Build-time geometry optimization was not applied");
+            foreach (var toggle in app.CurrentRoom.GetComponentsInChildren<StationToggleVisual>())
+            {
+                var renderer = toggle.lever.GetComponent<Renderer>();
+                Require(!renderer.isPartOfStaticBatch && !toggle.indicator.isPartOfStaticBatch, "A movable switch was statically batched");
+                var rotation = toggle.lever.localRotation;
+                var properties = new MaterialPropertyBlock(); toggle.indicator.GetPropertyBlock(properties);
+                Color initial = properties.GetColor("_Color");
+                app.CurrentRoom.SendMessage("Execute", toggle.action, SendMessageOptions.RequireReceiver);
+                yield return new WaitForSecondsRealtime(1);
+                toggle.indicator.GetPropertyBlock(properties);
+                Require(Quaternion.Angle(rotation, toggle.lever.localRotation) > 10, "Switch lever did not respond after visual caching");
+                Require(properties.GetColor("_Color") != initial, "Switch indicator did not change");
+                if (toggle.action == RoomAction.ToggleMonitors)
+                    foreach (var display in app.CurrentRoom.GetComponentsInChildren<MonitorSurface>())
+                    {
+                        var screen = display.GetComponent<Renderer>();
+                        Require(!screen.isPartOfStaticBatch && screen.sharedMaterial.GetFloat("_Power") < .01f, "Monitor did not power off independently");
+                    }
+                if (toggle.action == RoomAction.ToggleLamp)
+                    Require(app.CurrentRoom.transform.Find("Lighting/Desk lamp light").GetComponent<Light>().intensity == 0, "Desk lamp remained lit");
+                if (toggle.action == RoomAction.ToggleExterior)
+                    Require(app.CurrentRoom.transform.Find("Lighting/Exterior lamp light").GetComponent<Light>().intensity == 0, "Exterior lamp remained lit");
+                app.CurrentRoom.SendMessage("Execute", toggle.action, SendMessageOptions.RequireReceiver);
+                yield return new WaitForSecondsRealtime(1);
+                Require(Quaternion.Angle(rotation, toggle.lever.localRotation) < .01f, "Switch did not return to its initial state");
+            }
+            foreach (var display in app.CurrentRoom.GetComponentsInChildren<MonitorSurface>())
+                Require(display.GetComponent<Renderer>().sharedMaterial.GetFloat("_Power") > .99f, "Monitor power animation failed to restore");
+            Require(!app.CurrentRoom.Journal.leftPage.GetComponent<Renderer>().isPartOfStaticBatch, "Journal pages were statically batched");
         }
 
         private IEnumerator CheckQuietPause(StationDirector app)
