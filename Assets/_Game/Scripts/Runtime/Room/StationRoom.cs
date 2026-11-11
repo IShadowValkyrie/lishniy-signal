@@ -16,6 +16,9 @@ namespace Signal.Room
         private Light crtLight;
         private StationToggleVisual[] switches;
         private readonly List<Renderer> screenTexts = new List<Renderer>();
+        private readonly List<Renderer> screenLeds = new List<Renderer>();
+        private Renderer lampBulb;
+        private MaterialPropertyBlock lampProperties, ledProperties;
         private readonly List<Material> screenMaterials = new List<Material>();
         private readonly List<Object> ownedAssets = new List<Object>();
         private StationInteractable hovered;
@@ -35,6 +38,12 @@ namespace Signal.Room
             switches = GetComponentsInChildren<StationToggleVisual>();
             foreach (var label in GetComponentsInChildren<TextMesh>())
                 if (label.name == "Screen heading" || label.name == "Screen footer") screenTexts.Add(label.GetComponent<Renderer>());
+            foreach (var renderer in GetComponentsInChildren<Renderer>())
+            {
+                if (renderer.name == "Power LED") screenLeds.Add(renderer);
+                if (renderer.name == "Lamp bulb") lampBulb = renderer;
+            }
+            lampProperties = new MaterialPropertyBlock(); ledProperties = new MaterialPropertyBlock();
             foreach (var marker in GetComponentsInChildren<MonitorSurface>())
             {
                 var material = new Material(marker.GetComponent<Renderer>().sharedMaterial);
@@ -49,7 +58,7 @@ namespace Signal.Room
         public void SetArrivalView() { rig.ArrivalView(); monitorsOn = false; Powered = false; powerBlend = 0; }
         public void SnapToDesk() { rig.DeskView(true); }
         public void ReturnToDesk() { if (!app.IsPaused) rig.DeskView(); }
-        public void Focus(string id) { if (!app.IsPaused) { rig.Focus(id); app.Sound.PlayClick(); } }
+        public void Focus(string id) { if (!app.IsPaused) rig.Focus(id); }
         public void PowerOn() { monitorsOn = true; Powered = true; app.Sound.PlayPower(); }
 
         public IEnumerator PlayArrival(float seconds)
@@ -72,6 +81,15 @@ namespace Signal.Room
             if (exteriorLight != null) exteriorLight.intensity = exteriorOn ? 2f : 0;
             if (crtLight != null) crtLight.intensity = powerBlend * .38f;
             foreach (var label in screenTexts) label.enabled = powerBlend > .3f;
+            if (lampBulb != null)
+            {
+                lampProperties.SetColor("_Color", lampOn ? new Color(1,.48f,.11f) : new Color(.15f,.14f,.11f));
+                lampProperties.SetColor("_EmissionColor", lampOn ? new Color(2,.96f,.22f) : Color.black);
+                lampBulb.SetPropertyBlock(lampProperties);
+            }
+            ledProperties.SetColor("_Color", monitorsOn ? new Color(.22f,.8f,.6f) : new Color(.04f,.06f,.05f));
+            ledProperties.SetColor("_EmissionColor", monitorsOn ? new Color(.33f,1.2f,.9f) : Color.black);
+            foreach (var led in screenLeds) led.SetPropertyBlock(ledProperties);
             if (switches != null) foreach (var item in switches) item.Show(item.action == RoomAction.ToggleLamp ? lampOn : item.action == RoomAction.ToggleMonitors ? monitorsOn : exteriorOn);
             if (app.Stage != AppStage.Room || app.IsPaused || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
             {

@@ -102,13 +102,13 @@ namespace Signal.Core
             IsPaused = !IsPaused; IsOverlayOpen = IsPaused;
             Time.timeScale = IsPaused ? 0f : 1f;
             if (IsPaused) UI.ShowPause(); else UI.ShowRoom();
-            Sound.PlayClick(); Notify();
+            Notify();
         }
 
         public void ShowSettings()
         {
             if (Stage != AppStage.Title && !IsPaused) return;
-            IsOverlayOpen = true; UI.ShowSettings(); Sound.PlayClick();
+            IsOverlayOpen = true; UI.ShowSettings();
         }
 
         public void CloseSettings()
