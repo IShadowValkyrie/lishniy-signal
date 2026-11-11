@@ -55,6 +55,18 @@ namespace Signal.Core
             yield return new WaitForSecondsRealtime(1.5f);
             Require(app.CurrentRoom.WorldCamera.transform.position.z > 0, "Map focus failed");
             yield return Capture("04-map");
+            app.CurrentRoom.Focus("journal");
+            yield return new WaitForSecondsRealtime(1.5f);
+            yield return Capture("05-journal");
+            var camera=app.CurrentRoom.WorldCamera;
+            var rig=camera.GetComponent<StationCameraRig>();rig.enabled=false;
+            camera.transform.position=new Vector3(1.60f,1.05f,-.65f);
+            camera.transform.LookAt(new Vector3(2.34f,.29f,.15f));
+            yield return Capture("06-wastebasket");
+            camera.transform.position=new Vector3(.70f,1.47f,.35f);
+            camera.transform.LookAt(new Vector3(.90f,1.21f,1.10f));
+            yield return Capture("07-console");
+            rig.enabled=true;
             app.CurrentRoom.ReturnToDesk();
             app.TogglePause(); app.ReturnToTitle();
             yield return WaitFor(() => app.Stage == AppStage.Title && !app.IsTransitioning);

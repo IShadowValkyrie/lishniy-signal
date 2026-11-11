@@ -272,7 +272,7 @@ namespace Signal.Room
                 b.Cube("Flush ivory rocker face",new Vector3(0,0,-.017f),new Vector3(.067f,.094f,.008f),b.Mat("Ivory rocker "+i,new Color(.56f,.59f,.54f),0,.25f),rocker.transform,false);
                 var indicator=b.Cube("Switch indicator",new Vector3(x,.111f,-.014f),new Vector3(.037f,.008f,.008f),b.cool,panel,false);
                 var visual=socket.AddComponent<StationToggleVisual>();visual.action=action;visual.lever=rocker.transform;visual.indicator=indicator.GetComponent<Renderer>();
-                b.Text("Switch label",new[]{"ЭКРАНЫ","ЛАМПА","СВЕТ"}[i],new Vector3(x,-.106f,-.009f),.014f,new Color(.65f,.69f,.65f),panel);
+                b.Text("Switch label",new[]{"ЭКРАНЫ","ЛАМПА","СВЕТ"}[i],new Vector3(x,-.103f,-.012f),.018f,new Color(.78f,.80f,.72f),panel);
             }
             for(int x=-1;x<=1;x+=2)for(int y=-1;y<=1;y+=2)
             {
@@ -310,7 +310,6 @@ namespace Signal.Room
             {
                 float z=-.16f+i*.038f;
                 b.Cube("Ruled notebook line",new Vector3(.02f,.007f,z),new Vector3(.23f,.001f,.0012f),ink,leftPage.transform,false);
-                if(i<6)
                 {
                     b.Cube("Checklist box edge",new Vector3(-.125f,.007f,z-.009f),new Vector3(.018f,.001f,.001f),ink,leftPage.transform,false);
                     b.Cube("Checklist box edge",new Vector3(-.125f,.007f,z+.009f),new Vector3(.018f,.001f,.001f),ink,leftPage.transform,false);
@@ -374,7 +373,24 @@ namespace Signal.Room
             b.Cube("Wall chart back",new Vector3(3.43f,2.15f,-.3f),new Vector3(.035f,1.15f,1.6f),b.wood,g);
             b.Cube("Wall chart paper",new Vector3(3.405f,2.15f,-.3f),new Vector3(.007f,1.02f,1.47f),b.paper,g,false);
             for(int i=0;i<8;i++)b.Cube("Chart grid",new Vector3(3.395f,1.73f+i*.12f,-.3f),new Vector3(.002f,.004f,1.42f),b.green,g,false);
-            b.Cylinder("Bin",new Vector3(2.34f,.26f,.15f),new Vector3(.43f,.26f,.43f),b.metal,g);
+            var bin=b.Group("Wastepaper basket",g);bin.localPosition=new Vector3(2.34f,.04f,.15f);
+            var basketPaint=b.Mat("Wastebasket worn enamel",new Color(.12f,.155f,.16f),.35f,.22f);
+            b.Lathe("Hollow wastebasket",Vector3.zero,new[]{new Vector2(0,0),new Vector2(.17f,0),new Vector2(.185f,.025f),new Vector2(.217f,.455f),new Vector2(.22f,.473f),new Vector2(.215f,.486f),new Vector2(.202f,.486f),new Vector2(.199f,.466f),new Vector2(.168f,.045f),new Vector2(0,.045f)},basketPaint,bin);
+            b.Lathe("Rolled wastebasket rim",Vector3.zero,new[]{new Vector2(.201f,.469f),new Vector2(.198f,.481f),new Vector2(.203f,.493f),new Vector2(.219f,.493f),new Vector2(.226f,.481f),new Vector2(.222f,.469f),new Vector2(.201f,.469f)},b.metal,bin);
+            b.Lathe("Wastebasket foot ring",Vector3.zero,new[]{new Vector2(.173f,.002f),new Vector2(.183f,.002f),new Vector2(.187f,.024f),new Vector2(.177f,.028f),new Vector2(.173f,.002f)},b.rubber,bin);
+            for(int rib=0;rib<18;rib++)
+            {
+                float a=rib*Mathf.PI*2/18;
+                b.Rod("Pressed basket rib",new Vector3(Mathf.Cos(a)*.188f,.07f,Mathf.Sin(a)*.188f),new Vector3(Mathf.Cos(a)*.215f,.43f,Mathf.Sin(a)*.215f),.008f,basketPaint,bin);
+            }
+            var usedPaper=b.Mat("Discarded paper",new Color(.44f,.43f,.35f),0,.05f);
+            for(int scrap=0;scrap<5;scrap++)
+            {
+                float a=scrap*2.4f;
+                var sheet=b.Cube("Folded discarded note",new Vector3(Mathf.Cos(a)*.07f,.07f+scrap*.025f,Mathf.Sin(a)*.065f),new Vector3(.13f,.024f,.09f),usedPaper,bin,false);
+                sheet.transform.localRotation=Quaternion.Euler(15+scrap*11,scrap*57,12-scrap*9);
+                var crease=b.Cube("Paper fold",new Vector3(.024f,.014f,0),new Vector3(.06f,.006f,.08f),b.paper,sheet.transform,false);crease.transform.localRotation=Quaternion.Euler(0,0,-24);
+            }
         }
 
         private static void PersonalDetails(Builder b)

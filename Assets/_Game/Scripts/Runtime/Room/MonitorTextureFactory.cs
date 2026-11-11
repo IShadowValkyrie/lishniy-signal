@@ -71,7 +71,21 @@ namespace Signal.Room
             // Center the visible 5x7 glyph itself, not a font line box with asymmetric ascenders.
             string[] glyphs={"00100011000010000100001000010001110","01110100010000100010001000100011111","11110000010000101110000010000111110","00010001100101010010111110001000010","11111100001000011110000010000111110","01110100001000011110100011000101110"};
             string glyph=glyphs[digit-1];
-            for(int y=0;y<7;y++)for(int x=0;x<5;x++)if(glyph[y*5+x]=='1')Rect(pixels,width,height,cx-5+x*2,cy+5-y*2,2,2,color);
+            float massX=0,massY=0,count=0;
+            for(int y=0;y<7;y++)for(int x=0;x<5;x++)if(glyph[y*5+x]=='1'){massX+=x*2+.5f;massY+=-y*2+.5f;count++;}
+            // Optical centering: the ink mass of narrow/asymmetric digits sits on the node center.
+            float originX=cx-massX/count,originY=cy-massY/count;
+            for(int py=cy-9;py<=cy+9;py++)for(int px=cx-8;px<=cx+8;px++)
+            {
+                int covered=0;
+                for(int sy=0;sy<4;sy++)for(int sx=0;sx<4;sx++)
+                {
+                    float u=px-.5f+(sx+.5f)/4-originX,v=py-.5f+(sy+.5f)/4-originY;
+                    int gx=Mathf.FloorToInt((u+.5f)/2),gy=Mathf.FloorToInt((1.5f-v)/2);
+                    if(gx>=0&&gx<5&&gy>=0&&gy<7&&glyph[gy*5+gx]=='1')covered++;
+                }
+                if(covered>0&&px>=0&&px<width&&py>=0&&py<height)pixels[py*width+px]=Color.Lerp(pixels[py*width+px],color,covered/16f);
+            }
         }
         private static void Put(Color[] p,int w,int h,int x,int y,Color c){if(x>=0&&x<w&&y>=0&&y<h)p[y*w+x]=c;}
         private static void Rect(Color[] p,int w,int h,int x,int y,int rw,int rh,Color c){for(int j=y;j<y+rh;j++)for(int i=x;i<x+rw;i++)Put(p,w,h,i,j,c);}
