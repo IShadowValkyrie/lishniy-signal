@@ -85,3 +85,5 @@
 .toast-description { font-size: 12px; color: rgb(150, 176, 156); }
 
 .discovery-portrait { width: 100px; min-width: 100px; height: 120px; margin-right: 22px; flex-shrink: 0; align-self: center; }
+
+.quiet-pause { position: absolute; top: 87px; left: 32%; right: 32%; padding: 9px 12px; font-size: 12px; color: rgb(178, 208, 189); background-color: rgba(14, 26, 24, .88); border-width: 1px; border-color: rgb(69, 103, 88); border-radius: 3px; -unity-text-align: middle-center; }

@@ -111,14 +111,15 @@ namespace Signal.Presentation
             Label(header, "СТАНЦИЯ / ДИСПЕТЧЕРСКАЯ", "room-location");
             var roomActions=new VisualElement();roomActions.style.flexDirection=FlexDirection.Row;header.Add(roomActions);
             Button(roomActions,"В меню",app.ReturnToTitle);
-            Button(roomActions, "Ⅱ   Пауза", app.TogglePause);
+            Button(roomActions, app.IsQuietPaused?"▶   Продолжить":"Ⅱ   Пауза", app.TogglePause);
+            if(app.IsQuietPaused)Label(screens,"ВРЕМЯ ОСТАНОВЛЕНО · СКМ — ПРОДОЛЖИТЬ","quiet-pause");
             var dock = new VisualElement { name = "room-dock" }; screens.Add(dock);
             Button(dock, "Карта", () => app.CurrentRoom.Focus("map"));
             Button(dock, "Камера", () => app.CurrentRoom.Focus("camera"));
             Button(dock, "Радио", () => app.CurrentRoom.Focus("radio"));
             Button(dock, "Досье", () => app.CurrentRoom.Focus("journal"));
             Button(dock, "К пульту", () => app.CurrentRoom.ReturnToDesk());
-            Label(dock, "Обзор: удерживайте правую кнопку мыши", "dock-hint");
+            Label(dock, "ПКМ: обзор  ·  СКМ: тихая пауза", "dock-hint");
         }
 
         private VisualElement Modal(string title, string description)
@@ -268,6 +269,7 @@ namespace Signal.Presentation
             UpdateViewport();
             InputConsumedThisFrame=false;
             ProcessPointer(Input.mousePosition,Input.GetMouseButtonDown(0),Input.GetMouseButtonUp(0));
+            if(Input.GetMouseButtonDown(2))app.ToggleQuietPause();
             if(toast!=null && toast.style.display.value!=DisplayStyle.None)
             {
                 float elapsed=Time.unscaledTime-toastStarted;
