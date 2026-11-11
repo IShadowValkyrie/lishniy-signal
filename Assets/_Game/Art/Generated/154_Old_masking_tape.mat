@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: 143_Worn_desk_leather
+  m_Name: 154_Old_masking_tape
   m_Shader: {fileID: 4800000, guid: 82b87193e778420cbeedd2af6ea30a9c, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -25,11 +25,11 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Glossiness: 0.18
+    - _Glossiness: 0.1
     - _Metallic: 0
     - _SurfaceKind: 0
     m_Colors:
-    - _Color: {r: 0.075, g: 0.11, b: 0.1, a: 1}
+    - _Color: {r: 0.51, g: 0.48, b: 0.33, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

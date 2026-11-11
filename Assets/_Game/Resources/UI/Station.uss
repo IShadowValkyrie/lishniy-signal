@@ -12,7 +12,7 @@
 .menu-actions { width: 480px; }
 .menu-button { height: 60px; padding-left: 0; padding-right: 20px; margin: 3px 0; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0); color: rgb(172, 185, 179); -unity-text-align: middle-left; font-size: 23px; }
 .menu-button:hover { color: rgb(241, 231, 200); background-color: rgba(67, 94, 93, 0.27); padding-left: 14px; }
-.menu-button:focus { border-left-width: 2px; border-left-color: rgb(104, 194, 180); }
+.menu-button:focus { border-width: 0; }
 .primary-button { height: 72px; margin: 0 0 24px 0; padding-left: 24px; padding-right: 24px; border-width: 1px; border-color: rgb(99, 143, 128); border-radius: 0; background-color: rgba(65, 105, 94, 0.26); color: rgb(231, 227, 205); font-size: 23px; -unity-text-align: middle-left; -unity-font-style: bold; }
 .primary-button:hover { background-color: rgb(64, 105, 94); border-color: rgb(139, 205, 178); }
 .primary-button:active { background-color: rgb(39, 67, 61); }
