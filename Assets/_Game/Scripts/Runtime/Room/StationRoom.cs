@@ -33,7 +33,7 @@ namespace Signal.Room
             WorldCamera = GetComponentInChildren<Camera>();
             rig = WorldCamera.GetComponent<StationCameraRig>();
             rig.Initialize(director);
-            Journal=GetComponentInChildren<ExpeditionJournal>();Journal.Initialize();
+            Journal=GetComponentInChildren<ExpeditionJournal>();Journal.Initialize();Journal.SecretOpened+=DiscoverConsultant;
             WorldCamera.fieldOfView = director.Settings.fieldOfView;
             deskLight = transform.Find("Lighting/Desk lamp light").GetComponent<Light>();
             exteriorLight = transform.Find("Lighting/Exterior lamp light").GetComponent<Light>();
@@ -99,7 +99,7 @@ namespace Signal.Room
             ledProperties.SetColor("_EmissionColor", monitorsOn ? new Color(.33f,1.2f,.9f) : Color.black);
             foreach (var led in screenLeds) led.SetPropertyBlock(ledProperties);
             if (switches != null) foreach (var item in switches) item.Show(item.action == RoomAction.ToggleLamp ? lampOn : item.action == RoomAction.ToggleMonitors ? monitorsOn : exteriorOn);
-            if (app.Stage != AppStage.Room || app.IsPaused || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
+            if (app.Stage != AppStage.Room || app.IsPaused || app.IsOverlayOpen || app.UI.InputConsumedThisFrame || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
             {
                 if (hovered != null) { hovered = null; app.UI.SetTooltip(null, null); }
                 return;
@@ -136,8 +136,11 @@ namespace Signal.Room
             if(journalFocused)Journal.Turn(direction);else Focus("journal");
         }
 
+        private void DiscoverConsultant(){app.Discoveries.ObserveConsultant();}
+
         private void OnDestroy()
         {
+            if(Journal!=null)Journal.SecretOpened-=DiscoverConsultant;
             foreach (var asset in ownedAssets) if (asset != null) Destroy(asset);
             ownedAssets.Clear();
         }

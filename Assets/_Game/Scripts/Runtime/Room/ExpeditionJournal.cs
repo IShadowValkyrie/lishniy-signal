@@ -11,7 +11,9 @@ namespace Signal.Room
         [Serializable] private sealed class Catalogue { public Dossier[] people=new Dossier[0]; }
         public Transform leftPage,rightPage;
         public int CurrentPage { get; private set; }
-        public int PageCount => entries == null ? 0 : entries.Length+1;
+        public const int FirstSpread=-12,LastSpread=11;
+        public int PageCount => LastSpread-FirstSpread+1;
+        public event Action SecretOpened;
         private Dossier[] entries;
         private Transform leftContent,rightContent;
         private Material portraitMaterial;
@@ -75,21 +77,31 @@ namespace Signal.Room
         }
         public void Turn(int direction)
         {
-            CurrentPage=Mathf.Clamp(CurrentPage+direction,0,entries.Length);Show();
+            int next=Mathf.Clamp(CurrentPage+direction,FirstSpread,LastSpread);
+            if(next==CurrentPage)return;
+            CurrentPage=next;Show();
+            if(CurrentPage==LastSpread)SecretOpened?.Invoke();
         }
         private void Show()
         {
-            if(CurrentPage==entries.Length)
+            bool filled=(CurrentPage>=0&&CurrentPage<entries.Length)||CurrentPage==LastSpread;
+            foreach(Transform child in leftContent)child.gameObject.SetActive(filled||child==labels[4].transform);
+            foreach(Transform child in rightContent)child.gameObject.SetActive(filled||child==labels[7].transform);
+            string previous=CurrentPage==FirstSpread?"НАЧАЛО БЛОКНОТА":"← ПРЕДЫДУЩИЙ РАЗВОРОТ";
+            string next=CurrentPage==LastSpread?"КОНЕЦ БЛОКНОТА":"ДАЛЕЕ →";
+            string folio=(CurrentPage-FirstSpread+1)+" / "+PageCount+"          "+next;
+            if(!filled){labels[4].text=previous;labels[7].text=folio;return;}
+            if(CurrentPage==LastSpread)
             {
                 portraitMaterial.mainTexture=Resources.Load<Texture2D>("Art/SecretPortraitCutout");portraitMaterial.mainTextureScale=Vector2.one;portraitMaterial.mainTextureOffset=Vector2.zero;
                 string[] secret={"ВКЛЕЙКА / БЕЗ НОМЕРА","Особый консультант","В списке экспедиции не значится.","Запись на обороте:\n«Совпадение? Вряд ли». ","← НАЗАД К ДОСЬЕ","СОВЕРШЕННО НЕСЕКРЕТНО\n\nЭтот человек знает,\nпочему здесь четыре сигнала.\n\nНо пока ничего не объясняет.","ПРИМЕЧАНИЕ ДЕЖУРНОГО\n\nФотографию не выбрасывать.\n\nНа всякий случай.","КОНЕЦ БЛОКНОТА"};
-                for(int i=0;i<labels.Count;i++)labels[i].text=secret[i];FormatSections(true);return;
+                for(int i=0;i<labels.Count;i++)labels[i].text=secret[i];labels[4].text=previous;labels[7].text=folio;FormatSections(true);return;
             }
             portraitMaterial.mainTexture=Resources.Load<Texture2D>("Art/ExpeditionPortraitsCutout");portraitMaterial.mainTextureScale=new Vector2(1f/3f,1);
             var person=entries[CurrentPage];
             string[] text={person.id,person.name,person.role,person.bio,"← ПРЕДЫДУЩЕЕ ДОСЬЕ",person.marks,person.facts,(CurrentPage+1)+" / "+entries.Length+"                 ДАЛЕЕ →"};
             for(int i=0;i<labels.Count;i++)labels[i].text=text[i];
-            labels[4].text=CurrentPage==0?"НАЧАЛО КАРТОТЕКИ":"← ПРЕДЫДУЩЕЕ ДОСЬЕ";
+            labels[4].text=previous;labels[7].text=folio;
 
             portraitMaterial.mainTextureOffset=new Vector2(CurrentPage/3f,0);
             FormatSections(false);
