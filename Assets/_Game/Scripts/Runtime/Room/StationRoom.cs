@@ -62,8 +62,8 @@ namespace Signal.Room
         public void SetTitleView() { rig.TitleView(); monitorsOn = true; Powered = true; }
         public void SetArrivalView() { rig.ArrivalView(); monitorsOn = false; Powered = false; powerBlend = 0; }
         public void SnapToDesk() { rig.DeskView(true); }
-        public void ReturnToDesk() { if (!app.IsPaused) {journalFocused=false;rig.DeskView();} }
-        public void Focus(string id) { if (!app.IsPaused) {journalFocused=id=="journal";rig.Focus(id);} }
+        public void ReturnToDesk() { if (!app.IsOverlayOpen) {journalFocused=false;rig.DeskView();} }
+        public void Focus(string id) { if (!app.IsOverlayOpen) {journalFocused=id=="journal";rig.Focus(id);} }
         public void PowerOn() { monitorsOn = true; Powered = true; app.Sound.PlayPower(); }
 
         public IEnumerator PlayArrival(float seconds)
@@ -80,7 +80,7 @@ namespace Signal.Room
         private void Update()
         {
             if (app == null) return;
-            powerBlend = Mathf.MoveTowards(powerBlend, monitorsOn ? 1 : 0, Time.deltaTime * 1.2f);
+            powerBlend = Mathf.MoveTowards(powerBlend, monitorsOn ? 1 : 0, Time.unscaledDeltaTime * 1.2f);
             foreach (var material in screenMaterials) material.SetFloat("_Power", powerBlend);
             if (deskLight != null) deskLight.intensity = lampOn ? 3f : 0;
             if (warmBounce != null) warmBounce.intensity = lampOn ? 1.4f : 0;
@@ -99,7 +99,7 @@ namespace Signal.Room
             ledProperties.SetColor("_EmissionColor", monitorsOn ? new Color(.33f,1.2f,.9f) : Color.black);
             foreach (var led in screenLeds) led.SetPropertyBlock(ledProperties);
             if (switches != null) foreach (var item in switches) item.Show(item.action == RoomAction.ToggleLamp ? lampOn : item.action == RoomAction.ToggleMonitors ? monitorsOn : exteriorOn);
-            if (app.Stage != AppStage.Room || app.IsPaused || app.IsOverlayOpen || app.UI.InputConsumedThisFrame || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
+            if (app.Stage != AppStage.Room || app.IsOverlayOpen || app.UI.InputConsumedThisFrame || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
             {
                 if (hovered != null) { hovered = null; app.UI.SetTooltip(null, null); }
                 return;

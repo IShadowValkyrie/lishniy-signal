@@ -9,13 +9,16 @@ using UnityEngine.SceneManagement;
 namespace Signal.Core
 {
     public enum AppStage { Loading, Splash, Title, Arrival, Room }
+    public enum PauseMode { None, Quiet, Menu }
 
     public sealed class StationDirector : MonoBehaviour
     {
         public static StationDirector Instance { get; private set; }
         public static void ResetSingleton() { Instance = null; }
         public AppStage Stage { get; private set; }
-        public bool IsPaused { get; private set; }
+        public PauseMode PauseState { get; private set; }
+        public bool IsPaused => PauseState!=PauseMode.None;
+        public bool IsQuietPaused => PauseState==PauseMode.Quiet;
         public bool IsTransitioning => busy;
         public bool IsOverlayOpen { get; private set; }
         public StationSettings Settings { get; private set; }
@@ -102,23 +105,31 @@ namespace Signal.Core
 
         public void TogglePause()
         {
-            if (busy || Stage != AppStage.Room) return;
-            IsPaused = !IsPaused; IsOverlayOpen = IsPaused;
-            Time.timeScale = IsPaused ? 0f : 1f;
-            if (IsPaused) UI.ShowPause(); else UI.ShowRoom();
+            if(busy || Stage!=AppStage.Room)return;
+            SetPause(IsPaused?PauseMode.None:PauseMode.Menu);
+        }
+        public void ToggleQuietPause()
+        {
+            // Middle mouse never dismisses a modal or interrupts loading/arrival.
+            if(busy || Stage!=AppStage.Room || IsOverlayOpen)return;
+            SetPause(IsQuietPaused?PauseMode.None:PauseMode.Quiet);
+        }
+        private void SetPause(PauseMode mode)
+        {
+            PauseState=mode;Time.timeScale=IsPaused?0:1;IsOverlayOpen=mode==PauseMode.Menu;
+            if(mode==PauseMode.Menu)UI.ShowPause();else UI.ShowRoom();
             Notify();
         }
-
         public void ShowSettings()
         {
-            if (Stage != AppStage.Title && !IsPaused) return;
-            IsOverlayOpen = true; UI.ShowSettings();
+            if(busy || (Stage!=AppStage.Title&&!IsPaused))return;
+            IsOverlayOpen=true;UI.ShowSettings();
         }
-
         public void CloseSettings()
         {
-            IsOverlayOpen = IsPaused;
-            if (Stage == AppStage.Title) UI.ShowTitle(); else UI.ShowPause();
+            if(Stage==AppStage.Title){IsOverlayOpen=false;UI.ShowTitle();}
+            else if(IsQuietPaused){IsOverlayOpen=false;UI.ShowRoom();}
+            else {IsOverlayOpen=true;UI.ShowPause();}
         }
 
         public void ShowDiscoveries()
@@ -139,7 +150,7 @@ namespace Signal.Core
 
         private IEnumerator ReturnRoutine()
         {
-            busy = true; IsPaused = false; IsOverlayOpen = false; Time.timeScale = 1;
+            busy = true; PauseState=PauseMode.None; IsOverlayOpen = false; Time.timeScale = 1;
             Stage = AppStage.Loading; yield return Fade(1, .6f);
             yield return LoadRoomScene("Title");
             Stage = AppStage.Title; CurrentRoom.SetTitleView(); UI.ShowTitle();

@@ -81,7 +81,7 @@ namespace Signal.Room
                 transform.rotation = Quaternion.LookRotation(targetLook - transform.position);
                 return;
             }
-            if (app.Stage != AppStage.Room || app.IsPaused) { previousMouse = Input.mousePosition; return; }
+            if (app.Stage != AppStage.Room || app.IsOverlayOpen) { previousMouse = Input.mousePosition; return; }
             if (Input.GetMouseButtonDown(1)) previousMouse = Input.mousePosition;
             if (Input.GetMouseButton(1))
             {
@@ -91,7 +91,7 @@ namespace Signal.Room
             }
             previousMouse = Input.mousePosition;
             var targetRotation = Quaternion.LookRotation(targetLook - targetPosition) * Quaternion.Euler(pitch, yaw, 0);
-            float t = app.Preferences.ReducedMotion ? 1 : 1 - Mathf.Exp(-blend * Time.deltaTime);
+            float t = app.Preferences.ReducedMotion ? 1 : 1 - Mathf.Exp(-blend * Time.unscaledDeltaTime);
             transform.position = Vector3.Lerp(transform.position, targetPosition, t);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, t);
         }

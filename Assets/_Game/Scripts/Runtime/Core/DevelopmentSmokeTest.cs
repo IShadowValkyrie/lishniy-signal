@@ -37,19 +37,23 @@ namespace Signal.Core
             yield return Capture("00-splash");
             yield return WaitFor(() => app.Stage == AppStage.Title && app.UI.Fade < .01f);
             yield return Capture("01-title");
+            app.ToggleQuietPause();Require(!app.IsPaused,"Middle mouse must not pause title");
             yield return Click("Достижения");Require(app.IsOverlayOpen,"Collection did not open on first click");
             Require(!app.Discoveries.ConsultantFound,"Smoke profile must start locked");yield return Capture("01a-collection-locked");
             yield return Click("НАЗАД  →");
             yield return Click("НАЧАТЬ СМЕНУ     →");
             yield return new WaitForSecondsRealtime(2.6f);
             yield return Capture("01b-arrival");
+            app.ToggleQuietPause();Require(!app.IsPaused,"Middle mouse must not interrupt arrival");
             yield return WaitFor(() => app.Stage == AppStage.Room);
             yield return new WaitForSecondsRealtime(1);
             Require(app.CurrentRoom.Powered, "Room power missing");CheckWorkstation(app);
             yield return Capture("02-room");
+            yield return CheckQuietPause(app);
             yield return Click("Ⅱ   Пауза");
-            Require(app.IsPaused && Time.timeScale==0,"Pause failed on first click");yield return Capture("02b-pause");
+            Require(app.IsPaused && Time.timeScale==0,"Pause failed on first click");app.ToggleQuietPause();Require(app.PauseState==PauseMode.Menu&&app.IsOverlayOpen,"Middle mouse dismissed modal pause");yield return Capture("02b-pause");
             yield return Click("Настройки");
+            app.ToggleQuietPause();Require(app.PauseState==PauseMode.Menu&&app.IsOverlayOpen,"Middle mouse resumed settings");
             var volume=app.UI.GetComponent<UIDocument>().rootVisualElement.Q<Slider>();
             Require(volume!=null,"Settings missing");float oldVolume=volume.value;volume.value=.37f;
             Require(Mathf.Abs(app.Preferences.Volume-.37f)<.001f,"Settings slider did not update preferences");volume.value=oldVolume;
@@ -106,7 +110,7 @@ namespace Signal.Core
             yield return Capture("07-console");
             rig.enabled=true;
             app.CurrentRoom.ReturnToDesk();
-            yield return Click("Ⅱ   Пауза");yield return Click("В ГЛАВНОЕ МЕНЮ");
+            app.ToggleQuietPause();Require(app.IsQuietPaused,"Quiet pause missing before return to menu");yield return Click("В меню");
             yield return WaitFor(() => app.Stage == AppStage.Title && !app.IsTransitioning);
             Require(!app.IsPaused && Time.timeScale == 1, "Return to menu left time paused");
             Require(app.Discoveries.ConsultantFound&&notifications==1,"Achievement must be awarded once on session completion");
@@ -115,7 +119,36 @@ namespace Signal.Core
             yield return Click("НАЧАТЬ СМЕНУ     →");
             yield return WaitFor(() => app.Stage == AppStage.Room);
             Require(app.CurrentRoom.Powered, "Second start failed");
-            Finish(true, "First-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, pending discovery with no in-session notification, achievement at session end, persistence, collection and restart passed.");
+            Finish(true, "Quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, pending discovery with no in-session notification, achievement at session end, persistence, collection and restart passed.");
+        }
+
+        private IEnumerator CheckQuietPause(StationDirector app)
+        {
+            app.ToggleQuietPause();
+            Require(app.IsQuietPaused&&app.IsPaused&&!app.IsOverlayOpen&&Time.timeScale==0,"Quiet pause state is inconsistent");
+            Require(app.UI.GetComponent<UIDocument>().rootVisualElement.Q("modal-veil")==null,"Quiet pause opened a modal");
+            var snow=app.CurrentRoom.transform.Find("Snow outside the window").GetComponent<ParticleSystem>();
+            yield return null;float snowTime=snow.time,worldTime=Time.time;
+            yield return Click("Досье");yield return new WaitForSecondsRealtime(1.2f);
+            Require(app.CurrentRoom.WorldCamera.transform.position.z>.3f,"Journal camera animation stalled on quiet pause");
+            Require(Mathf.Abs(snow.time-snowTime)<.001f&&Mathf.Abs(Time.time-worldTime)<.001f,"Quiet pause allowed world time to advance");
+            var journal=app.CurrentRoom.Journal;journal.Turn(1);Require(journal.CurrentPage==1,"Quiet pause blocked reading next dossier");journal.Turn(-1);
+            yield return Capture("02a-quiet-journal");
+            yield return Click("К пульту");yield return new WaitForSecondsRealtime(.9f);
+            Require(app.CurrentRoom.WorldCamera.transform.position.z<0&&app.IsQuietPaused,"Inspecting desk changed pause state");
+            yield return Click("▶   Продолжить");
+            Require(!app.IsPaused&&!app.IsOverlayOpen&&Time.timeScale==1,"GUI pause did not simply resume quiet pause");
+            yield return Click("Карта");yield return new WaitForSecondsRealtime(.1f);
+            app.ToggleQuietPause();yield return Click("Досье");yield return new WaitForSecondsRealtime(.2f);
+            yield return Click("К пульту");app.ToggleQuietPause();yield return new WaitForSecondsRealtime(.9f);
+            Require(!app.IsPaused&&app.CurrentRoom.WorldCamera.transform.position.z<0,"Mid-animation quiet pause left a stuck camera");
+            bool reduced=app.Preferences.ReducedMotion;app.Preferences.SetReducedMotion(true);
+            app.ToggleQuietPause();yield return Click("Досье");yield return null;
+            Require(app.IsQuietPaused&&app.CurrentRoom.WorldCamera.transform.position.z>.3f,"Reduced-motion quiet inspection failed");
+            app.ShowSettings();app.ToggleQuietPause();Require(app.IsQuietPaused&&app.IsOverlayOpen,"Middle mouse changed quiet pause under settings");
+            app.CloseSettings();Require(app.IsQuietPaused&&!app.IsOverlayOpen&&Time.timeScale==0,"Closing settings lost prior quiet pause");
+            app.ToggleQuietPause();Require(!app.IsPaused&&Time.timeScale==1,"Second middle click did not resume");
+            app.Preferences.SetReducedMotion(reduced);yield return Click("К пульту");yield return new WaitForSecondsRealtime(.9f);
         }
 
         private IEnumerator Click(string caption)
