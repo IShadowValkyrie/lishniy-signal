@@ -13,11 +13,11 @@ namespace Signal.Room
         private StationCameraRig rig;
         private bool lampOn = true, monitorsOn, exteriorOn = true, receiverOn;
         private Light deskLight, exteriorLight;
-        private Light crtLight;
+        private Light crtLight, warmBounce;
         private StationToggleVisual[] switches;
         private readonly List<Renderer> screenTexts = new List<Renderer>();
         private readonly List<Renderer> screenLeds = new List<Renderer>();
-        private Renderer lampBulb;
+        private Renderer lampBulb, lampLiner;
         private MaterialPropertyBlock lampProperties, ledProperties;
         private readonly List<Material> screenMaterials = new List<Material>();
         private readonly List<Object> ownedAssets = new List<Object>();
@@ -35,13 +35,15 @@ namespace Signal.Room
             deskLight = transform.Find("Lighting/Desk lamp light").GetComponent<Light>();
             exteriorLight = transform.Find("Lighting/Exterior lamp light").GetComponent<Light>();
             crtLight = transform.Find("Lighting/CRT bounce").GetComponent<Light>();
+            warmBounce = transform.Find("Lighting/Warm desk bounce").GetComponent<Light>();
             switches = GetComponentsInChildren<StationToggleVisual>();
             foreach (var label in GetComponentsInChildren<TextMesh>())
-                if (label.name == "Screen heading" || label.name == "Screen footer") screenTexts.Add(label.GetComponent<Renderer>());
+                if (label.name == "Screen heading" || label.name == "Screen footer" || label.name == "Map node number" || label.name == "Channel index") screenTexts.Add(label.GetComponent<Renderer>());
             foreach (var renderer in GetComponentsInChildren<Renderer>())
             {
                 if (renderer.name == "Power LED") screenLeds.Add(renderer);
                 if (renderer.name == "Lamp bulb") lampBulb = renderer;
+                if (renderer.name == "Warm lamp reflector") lampLiner = renderer;
             }
             lampProperties = new MaterialPropertyBlock(); ledProperties = new MaterialPropertyBlock();
             foreach (var marker in GetComponentsInChildren<MonitorSurface>())
@@ -78,14 +80,17 @@ namespace Signal.Room
             powerBlend = Mathf.MoveTowards(powerBlend, monitorsOn ? 1 : 0, Time.deltaTime * 1.2f);
             foreach (var material in screenMaterials) material.SetFloat("_Power", powerBlend);
             if (deskLight != null) deskLight.intensity = lampOn ? 3f : 0;
+            if (warmBounce != null) warmBounce.intensity = lampOn ? 1.4f : 0;
             if (exteriorLight != null) exteriorLight.intensity = exteriorOn ? 2f : 0;
             if (crtLight != null) crtLight.intensity = powerBlend * .38f;
             foreach (var label in screenTexts) label.enabled = powerBlend > .3f;
             if (lampBulb != null)
             {
-                lampProperties.SetColor("_Color", lampOn ? new Color(1,.48f,.11f) : new Color(.15f,.14f,.11f));
-                lampProperties.SetColor("_EmissionColor", lampOn ? new Color(2,.96f,.22f) : Color.black);
+                lampProperties.SetColor("_Color", lampOn ? new Color(.95f,.78f,.5f) : new Color(.15f,.14f,.11f));
+                lampProperties.SetColor("_EmissionColor", lampOn ? new Color(1.15f,.95f,.6f) : Color.black);
                 lampBulb.SetPropertyBlock(lampProperties);
+                lampProperties.SetColor("_EmissionColor", lampOn ? new Color(.35f,.25f,.12f) : Color.black);
+                if (lampLiner != null) lampLiner.SetPropertyBlock(lampProperties);
             }
             ledProperties.SetColor("_Color", monitorsOn ? new Color(.22f,.8f,.6f) : new Color(.04f,.06f,.05f));
             ledProperties.SetColor("_EmissionColor", monitorsOn ? new Color(.33f,1.2f,.9f) : Color.black);

@@ -37,9 +37,9 @@ namespace Signal.Room
             titleView = false; controlled = false; yaw = pitch = 0; blend = 3;
             switch (id)
             {
-                case "map": targetPosition = new Vector3(-.94f, 1.64f, .45f); targetLook = new Vector3(-.94f, 1.6f, 1.4f); break;
+                case "map": targetPosition = new Vector3(-.65f, 1.68f, .48f); targetLook = new Vector3(-1, 1.66f, 1.5f); break;
                 case "camera": targetPosition = new Vector3(0, 1.64f, .45f); targetLook = new Vector3(0, 1.6f, 1.4f); break;
-                case "radio": targetPosition = new Vector3(-1.16f, 1.6f, -.1f); targetLook = new Vector3(-1.32f, 1.22f, .66f); break;
+                case "radio": targetPosition = new Vector3(-.95f, 1.4f, .46f); targetLook = new Vector3(-.95f, 1.23f, .95f); break;
                 case "journal": targetPosition = new Vector3(.45f, 1.86f, .05f); targetLook = new Vector3(.45f, 1.08f, .55f); break;
                 default: DeskView(); break;
             }
