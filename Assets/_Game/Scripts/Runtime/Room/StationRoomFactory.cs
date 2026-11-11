@@ -314,7 +314,7 @@ namespace Signal.Room
             Vector3 journalPivot=new Vector3(.34f,1.1125f,.57f);
             foreach(Transform child in journalGroup)child.localPosition-=journalPivot;
             journalGroup.localPosition=journalPivot;journalGroup.localScale=Vector3.one*.78f;
-            b.Rod("Pencil",new Vector3(.89f,1.14f,.48f),new Vector3(1.01f,1.14f,.84f),.012f,b.brass,g);
+            b.Rod("Pencil",new Vector3(.70f,1.1255f,.36f),new Vector3(.79f,1.1255f,.62f),.012f,b.brass,g);
             var teaGroup=b.Group("Tea and mug",g);teaGroup.localPosition=new Vector3(.42f,0,.15f);
             b.Lathe("Enamel tea mug",new Vector3(-1.5200f,1.11f,.40f),new[]{new Vector2(0,.002f),new Vector2(.074f,.002f),new Vector2(.085f,.015f),new Vector2(.088f,.15f),new Vector2(.083f,.16f),new Vector2(.075f,.158f),new Vector2(.072f,.022f),new Vector2(0,.022f)},b.Mat("Ivory enamel",new Color(.68f,.67f,.57f),0,.48f),teaGroup);
             var teaMaterial=new Material(Shader.Find("Unlit/Color")){name="Amber tea surface",color=new Color(.095f,.043f,.014f)};b.owned.Add(teaMaterial);
@@ -337,7 +337,7 @@ namespace Signal.Room
             var steamMaterial=new Material(Shader.Find("Signal/Snow")){name="Soft tea steam"};b.owned.Add(steamMaterial);steamRenderer.sharedMaterial=steamMaterial;
             Vector3 cupBase=new Vector3(-1.52f,1.11f,.4f);
             foreach(Transform child in teaGroup)child.localPosition-=cupBase;
-            teaGroup.localPosition=new Vector3(-1.14f,1.11f,.62f);teaGroup.localRotation=Quaternion.Euler(0,-35,0);
+            teaGroup.localPosition=new Vector3(-.48f,1.11f,1.00f);teaGroup.localRotation=Quaternion.Euler(0,-35,0);
             // Cabinet, files and shelf give the room a lived-in silhouette from both camera poses.
             b.Cube("Storage cabinet",new Vector3(2.91f,1.05f,2.59f),new Vector3(.91f,2.1f,.65f),b.green,g);
             for(int side=0;side<2;side++)
@@ -369,7 +369,7 @@ namespace Signal.Room
             b.Cube("Desk writing mat",new Vector3(.34f,1.115f,.65f),new Vector3(1.38f,.009f,.67f),leather,g,false);
             for(int i=0;i<4;i++)
             {
-                var paper=b.Cube("Loose form",new Vector3(1.38f,1.125f+i*.003f,.82f),new Vector3(.31f,.002f,.4f),b.paper,g,false);
+                var paper=b.Cube("Loose form",new Vector3(1.65f,1.111f+i*.0025f,.66f),new Vector3(.31f,.002f,.4f),b.paper,g,false);
                 paper.transform.localRotation=Quaternion.Euler(0,-8+i*3,0);
             }
             var note=b.Cube("Routine checklist",new Vector3(0,.5f,-.018f),new Vector3(.23f,.28f,.008f),b.paper,b.root.Find("Room props/Cabinet door"),false);
