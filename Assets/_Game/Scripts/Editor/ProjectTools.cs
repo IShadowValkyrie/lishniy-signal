@@ -41,6 +41,7 @@ namespace Signal.Editor
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             Directory.CreateDirectory(SceneDirectory);
             Directory.CreateDirectory(GeneratedDirectory);
+            AssetDatabase.Refresh();
             var config = AssetDatabase.LoadAssetAtPath<StationSettings>("Assets/_Game/Resources/Settings/Station.asset");
             if (config == null)
             {

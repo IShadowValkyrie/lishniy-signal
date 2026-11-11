@@ -7,6 +7,7 @@ import re
 root = Path(__file__).resolve().parents[1]
 guids = {}
 for meta in (root / "Assets").rglob("*.meta"):
+    assert Path(str(meta)[:-5]).exists(), f"Orphan metadata: {meta}"
     match = re.search(r"^guid: ([a-f0-9]{32})$", meta.read_text(), re.M)
     assert match, f"Invalid metadata: {meta}"
     guid = match[1]
