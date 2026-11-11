@@ -372,10 +372,10 @@ namespace Signal.Room
                 var paper=b.Cube("Loose form",new Vector3(1.38f,1.125f+i*.003f,.82f),new Vector3(.31f,.002f,.4f),b.paper,g,false);
                 paper.transform.localRotation=Quaternion.Euler(0,-8+i*3,0);
             }
-            var note=b.Cube("Routine checklist",new Vector3(1.62f,1.56f,1.273f),new Vector3(.23f,.28f,.008f),b.paper,g,false);
+            var note=b.Cube("Routine checklist",new Vector3(0,.5f,-.018f),new Vector3(.23f,.28f,.008f),b.paper,b.root.Find("Room props/Cabinet door"),false);
             note.transform.localRotation=Quaternion.Euler(0,0,-5);
-            b.Text("Checklist text","ПЕРЕД СМЕНОЙ\n\n01  ПИТАНИЕ\n02  СВЯЗЬ\n03  ЖУРНАЛ",new Vector3(1.62f,1.56f,1.265f),.012f,new Color(.13f,.18f,.16f),g);
-            b.Cube("Checklist tape",new Vector3(1.62f,1.705f,1.262f),new Vector3(.09f,.025f,.003f),b.Mat("Old masking tape",new Color(.51f,.48f,.33f),0,.1f),g,false);
+            b.Text("Checklist text","ПЕРЕД СМЕНОЙ\n\n01  ПИТАНИЕ\n02  СВЯЗЬ\n03  ЖУРНАЛ",new Vector3(0,0,-.005f),.012f,new Color(.13f,.18f,.16f),note.transform);
+            b.Cube("Checklist tape",new Vector3(0,.142f,-.0055f),new Vector3(.09f,.025f,.003f),b.Mat("Old masking tape",new Color(.51f,.48f,.33f),0,.1f),note.transform,false);
             b.Cube("Desk maker plate",new Vector3(.38f,.99f,.188f),new Vector3(.53f,.075f,.005f),b.brass,g,false);
             b.Text("Desk maker engraving","ПОСТ 07 / ДЕЖУРНЫЙ",new Vector3(.38f,.99f,.183f),.012f,new Color(.1f,.13f,.11f),g);
             for(int terminal=0;terminal<3;terminal++)for(int side=-1;side<=1;side+=2)for(int row=0;row<2;row++)
