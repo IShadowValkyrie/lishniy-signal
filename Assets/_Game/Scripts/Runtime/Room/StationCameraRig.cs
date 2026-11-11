@@ -40,7 +40,7 @@ namespace Signal.Room
                 case "map": targetPosition = new Vector3(-.65f, 1.68f, .48f); targetLook = new Vector3(-1, 1.66f, 1.5f); break;
                 case "camera": targetPosition = new Vector3(0, 1.64f, .45f); targetLook = new Vector3(0, 1.6f, 1.4f); break;
                 case "radio": targetPosition = new Vector3(-.95f, 1.4f, .46f); targetLook = new Vector3(-.95f, 1.23f, .95f); break;
-                case "journal": targetPosition = new Vector3(.34f, 1.72f, .22f); targetLook = new Vector3(.34f, 1.12f, .57f); break;
+                case "journal": targetPosition = new Vector3(.34f, 1.70f, .49f); targetLook = new Vector3(.34f, 1.12f, .57f); break;
                 default: DeskView(); break;
             }
         }
