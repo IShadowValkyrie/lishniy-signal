@@ -18,3 +18,7 @@ UserSettings/
 *.log
 MemoryCaptures/
 Recordings/
+
+# Editor crash-recovery copies are not game scenes.
+Assets/_Recovery/
+Assets/_Recovery.meta

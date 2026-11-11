@@ -233,7 +233,7 @@ namespace Signal.Room
             }
             Vector3 receiverBase=new Vector3(-1.35f,1.105f,.67f);
             foreach(Transform child in g)child.localPosition-=receiverBase;
-            g.localPosition=new Vector3(-.95f,1.11f,.90f);g.localScale=Vector3.one*.68f;
+            g.localPosition=new Vector3(-.95f,1.11f,.90f);g.localScale=Vector3.one*.68f;g.localRotation=Quaternion.Euler(0,-15,0);
         }
 
         private static void PowerConsole(Builder b,Transform parent)
@@ -335,6 +335,9 @@ namespace Signal.Room
             var steamShape=steam.shape;steamShape.shapeType=ParticleSystemShapeType.Cone;steamShape.angle=5;steamShape.radius=.02f;steamGo.transform.localRotation=Quaternion.Euler(-90,0,0);
             var steamRenderer=steamGo.GetComponent<ParticleSystemRenderer>();steamRenderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             var steamMaterial=new Material(Shader.Find("Signal/Snow")){name="Soft tea steam"};b.owned.Add(steamMaterial);steamRenderer.sharedMaterial=steamMaterial;
+            Vector3 cupBase=new Vector3(-1.52f,1.11f,.4f);
+            foreach(Transform child in teaGroup)child.localPosition-=cupBase;
+            teaGroup.localPosition=new Vector3(-1.14f,1.11f,.62f);teaGroup.localRotation=Quaternion.Euler(0,-35,0);
             // Cabinet, files and shelf give the room a lived-in silhouette from both camera poses.
             b.Cube("Storage cabinet",new Vector3(2.91f,1.05f,2.59f),new Vector3(.91f,2.1f,.65f),b.green,g);
             for(int side=0;side<2;side++)
