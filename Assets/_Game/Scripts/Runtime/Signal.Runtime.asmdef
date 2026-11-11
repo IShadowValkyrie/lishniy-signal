@@ -1,0 +1,6 @@
+{
+  "name": "Signal.Runtime",
+  "rootNamespace": "Signal",
+  "references": [],
+  "autoReferenced": true
+}

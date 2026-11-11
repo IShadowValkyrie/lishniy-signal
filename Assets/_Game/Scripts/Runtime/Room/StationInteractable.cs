@@ -1,0 +1,13 @@
+using UnityEngine;
+
+namespace Signal.Room
+{
+    public enum RoomAction { FocusMap, FocusCamera, FocusRadio, FocusJournal, ToggleLamp, ToggleMonitors, ToggleExterior, ToggleReceiver }
+
+    public sealed class StationInteractable : MonoBehaviour
+    {
+        public RoomAction action;
+        public string displayName;
+        public string prompt = "Нажмите левую кнопку мыши";
+    }
+}

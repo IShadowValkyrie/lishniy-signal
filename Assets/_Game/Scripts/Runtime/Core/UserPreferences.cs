@@ -1,0 +1,45 @@
+using UnityEngine;
+
+namespace Signal.Core
+{
+    public sealed class UserPreferences
+    {
+        public float Volume { get; private set; }
+        public float Sensitivity { get; private set; }
+        public bool ReducedMotion { get; private set; }
+        public bool Fullscreen { get; private set; }
+
+        public UserPreferences()
+        {
+            Volume = Mathf.Clamp01(PlayerPrefs.GetFloat("signal.volume", .65f));
+            Sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat("signal.sensitivity", .8f), .2f, 2f);
+            ReducedMotion = PlayerPrefs.GetInt("signal.reducedMotion", 0) == 1;
+            Fullscreen = PlayerPrefs.GetInt("signal.fullscreen", 1) == 1;
+        }
+
+        public void SetVolume(float value) { Volume = Mathf.Clamp01(value); Save(); }
+        public void SetSensitivity(float value) { Sensitivity = Mathf.Clamp(value, .2f, 2f); Save(); }
+        public void SetReducedMotion(bool value) { ReducedMotion = value; Save(); }
+        public void SetFullscreen(bool value)
+        {
+            Fullscreen = value;
+            ApplyDisplay();
+            Save();
+        }
+
+        public void ApplyDisplay()
+        {
+            Screen.fullScreenMode = Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+            if (!Fullscreen) Screen.SetResolution(1440, 900, false);
+        }
+
+        private void Save()
+        {
+            PlayerPrefs.SetFloat("signal.volume", Volume);
+            PlayerPrefs.SetFloat("signal.sensitivity", Sensitivity);
+            PlayerPrefs.SetInt("signal.reducedMotion", ReducedMotion ? 1 : 0);
+            PlayerPrefs.SetInt("signal.fullscreen", Fullscreen ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+    }
+}

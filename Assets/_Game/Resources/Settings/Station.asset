@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8306c63c570bec7f793a158b81b15611, type: 3}
+  m_Name: Station
+  m_EditorClassIdentifier: Signal.Runtime::Signal.Core.StationSettings
+  gameTitle: ЛИШНИЙ СИГНАЛ
+  teamName: ЯкудзаGames
+  splashSeconds: 2.6
+  arrivalSeconds: 5.5
+  fieldOfView: 57
+  wall: {r: 0.18, g: 0.22, b: 0.21, a: 1}
+  metal: {r: 0.16, g: 0.19, b: 0.20, a: 1}
+  wood: {r: 0.28, g: 0.15, b: 0.075, a: 1}
+  warmLight: {r: 1, g: 0.65, b: 0.32, a: 1}
+  screenLight: {r: 0.19, g: 0.82, b: 0.75, a: 1}
