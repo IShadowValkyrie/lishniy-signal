@@ -185,16 +185,11 @@ namespace Signal.Room
                 interaction.displayName=new[]{"Карта станции","Камера наблюдения","Приёмный терминал"}[i];interaction.prompt="Нажмите, чтобы осмотреть";
                 b.Text("Screen heading",new[]{"КАРТА","КАМЕРА 02","СВЯЗЬ"}[i],new Vector3(x-.335f,1.93f,1.342f),.028f,new Color(.68f,.81f,.82f),monitor,TextAnchor.MiddleLeft);
                 b.Text("Screen footer",i==0?"СХЕМА УЧАСТКА":i==1?"КАМЕРА ГОТОВА":"ОЖИДАНИЕ СВЯЗИ",new Vector3(x,1.44f,1.342f),.020f,new Color(.25f,.55f,.47f),monitor);
-                if(i==0)for(int n=0;n<MonitorTextureFactory.MapNodes.Length;n++)
-                {
-                    Vector2 point=MonitorTextureFactory.MapNodes[n];
-                    b.Text("Map node number",(n+1).ToString(),new Vector3(x+(point.x-.5f)*.745f,1.69f+(point.y-.5f)*.55875f,1.339f),.013f,new Color(.74f,.86f,.86f),monitor);
-                }
                 if(i==2)for(int n=0;n<4;n++)
                     b.Text("Channel index",(n+1).ToString("00"),new Vector3(x-.302f,1.69f+((63+n*43)/384f-.5f)*.55875f,1.339f),.014f,new Color(.62f,.74f,.75f),monitor);
                 for(int k=0;k<5;k++)b.Cube("Vent slot",new Vector3(x+.34f,1.43f,1.368f+k*.0001f),new Vector3(.006f,.024f,.02f),b.dark,monitor,false).transform.localPosition+=new Vector3(-k*.025f,0,0);
                 b.Cube("Power LED",new Vector3(x-.35f,1.39f,1.368f),new Vector3(.022f,.012f,.01f),b.cool,monitor,false);
-                b.Text("Terminal plate","ПУ-0"+(i+1),new Vector3(x,1.38f,1.368f),.018f,new Color(.54f,.57f,.50f),monitor);
+                b.Text("Terminal plate","ПУ-0"+(i+1),new Vector3(x,1.335f,1.368f),.018f,new Color(.54f,.57f,.50f),monitor);
                 Vector3 pivot=new Vector3(x,1.66f,1.67f);
                 foreach(Transform child in monitor)child.localPosition-=pivot;
                 // Hinge the side fronts against the center front corners: no overlap or artificial gap.
@@ -213,36 +208,56 @@ namespace Signal.Room
             var g=b.Group("Shortwave receiver",parent);g.localPosition=new Vector3(.4f,0,.35f);
             var body=b.Cube("Receiver body",new Vector3(-1.35f,1.25f,.67f),new Vector3(.67f,.29f,.36f),b.metal,g);
             var interaction=g.gameObject.AddComponent<StationInteractable>();interaction.action=RoomAction.FocusRadio;interaction.displayName="Радиоприёмник";interaction.prompt="Нажмите, чтобы осмотреть";
-            b.Cube("Tuning display",new Vector3(-1.40f,1.29f,.478f),new Vector3(.35f,.10f,.012f),b.Mat("Radio scale amber",new Color(.58f,.35f,.12f),0,.15f,.65f),g);
-            for(int k=0;k<15;k++)b.Cube("Tuning scale",new Vector3(-1.55f+k*.023f,1.30f,.467f),new Vector3(.003f,k%3==0?.045f:.025f,.005f),b.dark,g,false);
-            var knob=b.Cylinder("Power and volume",new Vector3(-1.10f,1.24f,.43f),new Vector3(.088f,.04f,.088f),b.rubber,g,true);knob.transform.localRotation=Quaternion.Euler(90,0,0);
+            b.Cube("Receiver inset face",new Vector3(-1.35f,1.25f,.482f),new Vector3(.625f,.245f,.015f),b.dark,g,false);
+            var amber=b.Mat("Radio scale amber",new Color(.58f,.35f,.12f),0,.15f,.65f);
+            b.Cube("Tuning scale surround",new Vector3(-1.35f,1.29f,.468f),new Vector3(.355f,.108f,.018f),b.brass,g,false);
+            b.Cube("Tuning display",new Vector3(-1.35f,1.29f,.456f),new Vector3(.325f,.080f,.008f),amber,g,false);
+            for(int k=0;k<17;k++)b.Cube("Tuning scale",new Vector3(-1.495f+k*.018f,1.30f,.450f),new Vector3(.002f,k%4==0?.033f:.018f,.003f),b.dark,g,false);
+            b.Cube("Tuning needle",new Vector3(-1.32f,1.29f,.447f),new Vector3(.0025f,.069f,.002f),b.Mat("Radio tuning red",new Color(.5f,.10f,.035f)),g,false);
+            for(int k=0;k<9;k++)b.Cube("Receiver speaker grille",new Vector3(-1.605f,1.18f+k*.018f,.469f),new Vector3(.072f,.006f,.008f),b.rubber,g,false);
+            var knob=b.Cylinder("Power and volume",new Vector3(-1.10f,1.24f,.43f),new Vector3(.11f,.04f,.11f),b.rubber,g,true);knob.transform.localRotation=Quaternion.Euler(90,0,0);
             b.Interactive(knob,RoomAction.ToggleReceiver,"Приёмник","Нажмите, чтобы включить или выключить приём");
-            b.Text("Receiver label","ПРИЁМ",new Vector3(-1.1f,1.34f,.46f),.018f,new Color(.6f,.6f,.48f),g);
-            b.Text("Frequency scale","88  94  100  108",new Vector3(-1.40f,1.263f,.462f),.010f,new Color(.14f,.11f,.06f),g);
-            for(int i=0;i<5;i++)b.Cube("Receiver preset key",new Vector3(-1.54f+i*.067f,1.17f,.464f),new Vector3(.044f,.025f,.02f),b.rubber,g);
+            var knobCap=b.Cylinder("Volume dial face",new Vector3(-1.10f,1.24f,.406f),new Vector3(.085f,.006f,.085f),b.metal,g);knobCap.transform.localRotation=Quaternion.Euler(90,0,0);
+            b.Cube("Volume dial mark",new Vector3(-1.10f,1.266f,.401f),new Vector3(.003f,.014f,.003f),b.paper,g,false);
+            b.Text("Receiver label","ПРИЁМ",new Vector3(-1.1f,1.34f,.46f),.014f,new Color(.6f,.6f,.48f),g);
+            b.Text("Frequency scale","88  94  100  108",new Vector3(-1.35f,1.270f,.447f),.009f,new Color(.14f,.11f,.06f),g);
+            for(int i=0;i<5;i++)b.Cube("Receiver preset key",new Vector3(-1.48f+i*.063f,1.17f,.458f),new Vector3(.044f,.025f,.024f),b.rubber,g);
+            for(int side=-1;side<=1;side+=2)
+            {
+                b.Cube("Receiver protective cheek",new Vector3(-1.35f+side*.323f,1.25f,.477f),new Vector3(.018f,.27f,.035f),b.metal,g,false);
+                for(int row=0;row<2;row++)
+                {
+                    var screw=b.Cylinder("Receiver face screw",new Vector3(-1.35f+side*.296f,1.145f+row*.21f,.465f),new Vector3(.009f,.003f,.009f),b.brass,g);screw.transform.localRotation=Quaternion.Euler(90,0,0);
+                }
+            }
+            for(int k=0;k<9;k++)b.Cube("Receiver top ventilation",new Vector3(-1.54f+k*.045f,1.396f,.72f),new Vector3(.016f,.003f,.13f),b.dark,g,false);
 
-            var microphone=b.Group("Handheld radio microphone",g);microphone.localPosition=new Vector3(-.83f,1.142f,.47f);microphone.localRotation=Quaternion.Euler(0,-12,0);microphone.localScale=Vector3.one*.75f;
+            var microphone=b.Group("Handheld radio microphone",g);microphone.localPosition=new Vector3(-.83f,1.142f,.16f);microphone.localRotation=Quaternion.Euler(0,-12,0);microphone.localScale=Vector3.one*.75f;
             b.Cube("Microphone shell",Vector3.zero,new Vector3(.11f,.085f,.17f),b.rubber,microphone);
             for(int k=0;k<5;k++)b.Cube("Mic grille",new Vector3(0,.044f,-.05f+k*.02f),new Vector3(.08f,.003f,.004f),b.metal,microphone,false);
             b.Cube("Push to talk key",new Vector3(.056f,0,0),new Vector3(.012f,.028f,.052f),b.dark,microphone,false);
             Vector3 previous=new Vector3(-1.63f,1.13f,.48f);
             for(int i=1;i<100;i++)
             {
-                float t=i/99f;var point=new Vector3(Mathf.Lerp(-1.63f,-.83f,t),1.13f+Mathf.Sin(t*14*Mathf.PI*2)*.015f,.42f+Mathf.Cos(t*14*Mathf.PI*2)*.018f);
+                float t=i/99f;var point=new Vector3(Mathf.Lerp(-1.63f,-.83f,t),1.123f+Mathf.Sin(t*14*Mathf.PI*2)*.015f,Mathf.Lerp(.42f,.16f,t)+Mathf.Cos(t*14*Mathf.PI*2)*.018f);
                 b.Rod("Coiled microphone cable",previous,point,.006f,b.rubber,g);previous=point;
             }
             Vector3 receiverBase=new Vector3(-1.35f,1.105f,.67f);
             foreach(Transform child in g)child.localPosition-=receiverBase;
             g.localPosition=new Vector3(-.95f,1.11f,.90f);g.localScale=Vector3.one*.68f;g.localRotation=Quaternion.Euler(0,-15,0);
+            var power=b.Group("Receiver mains connection",parent);
+            Vector3[] lead={g.TransformPoint(new Vector3(-.20f,.055f,.18f)),new Vector3(-1.18f,1.118f,1.13f),new Vector3(-1.42f,1.118f,1.30f),new Vector3(-1.69f,1.118f,1.69f),new Vector3(-1.90f,1.118f,1.87f),new Vector3(-2.18f,1.10f,2.05f),new Vector3(-2.20f,.90f,2.30f),new Vector3(-2.20f,.90f,3.20f),new Vector3(-2.20f,1.20f,3.36f)};
+            for(int i=1;i<lead.Length;i++)b.Rod("Receiver power cable",lead[i-1],lead[i],.012f,b.rubber,power);
+            b.Cube("Radio wall socket",new Vector3(-2.20f,1.20f,3.4125f),new Vector3(.12f,.15f,.025f),b.paper,power,false);
+            b.Cube("Radio mains plug",new Vector3(-2.20f,1.20f,3.37f),new Vector3(.055f,.065f,.05f),b.dark,power,false);
         }
 
         private static void PowerConsole(Builder b,Transform parent)
         {
-            var g=b.Group("Power distribution",parent);g.localPosition=new Vector3(1.05f,1.11f,.98f);g.localRotation=Quaternion.Euler(0,18,0);g.localScale=Vector3.one*.9f;
+            var g=b.Group("Power distribution",parent);g.localPosition=new Vector3(.90f,1.11f,1.10f);g.localRotation=Quaternion.Euler(0,18,0);g.localScale=Vector3.one*.72f;
             var body=new GameObject("Wedge console housing");body.transform.SetParent(g,false);
             var mesh=ConsoleHousing.Create();b.owned.Add(mesh);body.AddComponent<MeshFilter>().sharedMesh=mesh;body.AddComponent<MeshRenderer>().sharedMaterial=b.metal;
             body.AddComponent<MeshCollider>().sharedMesh=mesh;
-            b.Cube("Console bottom lip",new Vector3(0,.009f,0),new Vector3(.68f,.018f,.35f),b.dark,g);
             var panel=b.Group("Inclined front panel",g);panel.localPosition=new Vector3(0,.128f,-.111f);panel.localRotation=Quaternion.Euler(Mathf.Atan(.13f/.25f)*Mathf.Rad2Deg,0,0);
             b.Cube("Console front plate",Vector3.zero,new Vector3(.64f,.272f,.014f),b.metal,panel,false);
             for(int i=0;i<3;i++)

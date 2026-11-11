@@ -41,6 +41,7 @@ namespace Signal.Room
                     int x=(int)(p.x*width),y=(int)(p.y*height);
                     Disc(pixels,width,height,x,y,12,new Color(.08f,.16f,.21f));
                     Circle(pixels,width,height,x,y,12,bright);
+                    NodeDigit(pixels,width,height,x,y,System.Array.IndexOf(MapNodes,p)+1,bright);
                 }
             }
             else if(variant == 2)
@@ -64,6 +65,13 @@ namespace Signal.Room
                 }
             }
             texture.SetPixels(pixels);texture.Apply(false,true);return texture;
+        }
+        private static void NodeDigit(Color[] pixels,int width,int height,int cx,int cy,int digit,Color color)
+        {
+            // Center the visible 5x7 glyph itself, not a font line box with asymmetric ascenders.
+            string[] glyphs={"00100011000010000100001000010001110","01110100010000100010001000100011111","11110000010000101110000010000111110","00010001100101010010111110001000010","11111100001000011110000010000111110","01110100001000011110100011000101110"};
+            string glyph=glyphs[digit-1];
+            for(int y=0;y<7;y++)for(int x=0;x<5;x++)if(glyph[y*5+x]=='1')Rect(pixels,width,height,cx-5+x*2,cy+5-y*2,2,2,color);
         }
         private static void Put(Color[] p,int w,int h,int x,int y,Color c){if(x>=0&&x<w&&y>=0&&y<h)p[y*w+x]=c;}
         private static void Rect(Color[] p,int w,int h,int x,int y,int rw,int rh,Color c){for(int j=y;j<y+rh;j++)for(int i=x;i<x+rw;i++)Put(p,w,h,i,j,c);}
