@@ -62,6 +62,7 @@ namespace Signal.Core
             yield return CaptureRoomView("power-rear-connections",new Vector3(-.8f,2.8f,3.12f),new Vector3(-.8f,1.35f,1.66f));
             yield return CaptureRoomView("power-wall-strip",new Vector3(-1.30f,.95f,2.52f),new Vector3(-1.25f,.90f,3.4f));
             yield return CheckPowerVisuals(app);
+            yield return Capture("lighting-restored");
             yield return CheckQuietPause(app);
             yield return Click("Ⅱ   Пауза");
             Require(app.IsPaused && Time.timeScale==0,"Pause failed on first click");app.ToggleQuietPause();Require(app.PauseState==PauseMode.Menu&&app.IsOverlayOpen,"Middle mouse dismissed modal pause");yield return Capture("02b-pause");
@@ -470,7 +471,10 @@ namespace Signal.Core
                         Require(!screen.isPartOfStaticBatch && screen.sharedMaterial.GetFloat("_Power") < .01f, "Monitor did not power off independently");
                     }
                 if (toggle.action == RoomAction.ToggleLamp)
+                {
                     Require(app.CurrentRoom.transform.Find("Lighting/Desk lamp light").GetComponent<Light>().intensity == 0, "Desk lamp remained lit");
+                    yield return Capture("lighting-lamp-off");
+                }
                 if (toggle.action == RoomAction.ToggleExterior)
                     Require(app.CurrentRoom.transform.Find("Lighting/Exterior lamp light").GetComponent<Light>().intensity == 0, "Exterior lamp remained lit");
                 app.CurrentRoom.SendMessage("Execute", toggle.action, SendMessageOptions.RequireReceiver);

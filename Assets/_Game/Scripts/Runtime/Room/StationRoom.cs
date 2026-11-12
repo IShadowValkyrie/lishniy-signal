@@ -15,6 +15,7 @@ namespace Signal.Room
         private bool lampOn = true, monitorsOn, exteriorOn = true, receiverOn = true;
         private Light deskLight, exteriorLight;
         private Light crtLight, warmBounce;
+        private float deskIntensity, exteriorIntensity, crtIntensity, bounceIntensity;
         private StationToggleVisual[] switches;
         private readonly List<Renderer> screenTexts = new List<Renderer>();
         private readonly List<Renderer> screenLeds = new List<Renderer>();
@@ -40,6 +41,7 @@ namespace Signal.Room
         {
             app = director;
             if (transform.Find("Architecture") == null) StationRoomFactory.Build(transform, director.Settings, ownedAssets);
+            else StationLighting.Configure(transform,director.Settings);
             WorldCamera = GetComponentInChildren<Camera>();
             rig = WorldCamera.GetComponent<StationCameraRig>();
             rig.Initialize(director);
@@ -49,6 +51,8 @@ namespace Signal.Room
             exteriorLight = transform.Find("Lighting/Exterior lamp light").GetComponent<Light>();
             crtLight = transform.Find("Lighting/CRT bounce").GetComponent<Light>();
             warmBounce = transform.Find("Lighting/Warm desk bounce").GetComponent<Light>();
+            deskIntensity=deskLight.intensity;exteriorIntensity=exteriorLight.intensity;
+            crtIntensity=crtLight.intensity;bounceIntensity=warmBounce.intensity;
             switches = GetComponentsInChildren<StationToggleVisual>();
             CommunicationsTerminal.Prepare(this);
             RoomInspectionDetails.Prepare(this);
@@ -128,10 +132,10 @@ namespace Signal.Room
         private void UpdateVisuals(bool powerChanged)
         {
             if (powerChanged) foreach (var material in screenMaterials) material.SetFloat(PowerId, powerBlend);
-            if (deskLight != null) deskLight.intensity = lampOn ? 3f : 0;
-            if (warmBounce != null) warmBounce.intensity = lampOn ? 1.4f : 0;
-            if (exteriorLight != null) exteriorLight.intensity = exteriorOn ? 2f : 0;
-            if (crtLight != null) crtLight.intensity = powerBlend * .38f;
+            if (deskLight != null) deskLight.intensity = lampOn ? deskIntensity : 0;
+            if (warmBounce != null) warmBounce.intensity = lampOn ? bounceIntensity : 0;
+            if (exteriorLight != null) exteriorLight.intensity = exteriorOn ? exteriorIntensity : 0;
+            if (crtLight != null) crtLight.intensity = powerBlend * crtIntensity;
             foreach (var label in screenTexts) label.enabled = powerBlend > .3f;
             if (lampBulb != null)
             {
