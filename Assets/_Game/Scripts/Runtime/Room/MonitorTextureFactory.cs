@@ -24,7 +24,7 @@ namespace Signal.Room
                     c = source.GetPixelBilinear((float)x/(width-1),(float)y/(height-1));
                     if(variant == 0) c = Color.Lerp(new Color(.025f,.055f,.08f),c,.62f);
                 }
-                else if(x % 32 == 0 || y % 32 == 0) c = new Color(.04f,.085f,.10f);
+                else if(variant!=2 && (x % 32 == 0 || y % 32 == 0)) c = new Color(.04f,.085f,.10f);
                 pixels[y * width + x] = c;
             }
             var bright = new Color(.72f,.83f,.83f);
@@ -47,7 +47,6 @@ namespace Signal.Room
             else if(variant == 2)
             {
                 Rect(pixels,width,height,26,235,460,82,new Color(.035f,.09f,.11f));
-                for(int x=30;x<480;x+=24)Line(pixels,width,height,x,240,x,310,dim*.6f,1);
                 int lastY=274;
                 for(int x=31;x<481;x++)
                 {

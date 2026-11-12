@@ -39,6 +39,7 @@ namespace Signal.Room
             {
                 case "map": targetPosition = new Vector3(-.65f, 1.68f, .48f); targetLook = new Vector3(-1, 1.66f, 1.5f); break;
                 case "camera": targetPosition = new Vector3(0, 1.64f, .45f); targetLook = new Vector3(0, 1.6f, 1.4f); break;
+                case "communications": targetPosition=new Vector3(.79f,1.68f,.5f); targetLook=new Vector3(.91f,1.66f,1.4f); break;
                 case "radio": targetPosition = new Vector3(-.95f, 1.4f, .46f); targetLook = new Vector3(-.95f, 1.23f, .95f); break;
                 case "journal": targetPosition = new Vector3(.34f, 1.70f, .49f); targetLook = new Vector3(.34f, 1.12f, .57f); break;
                 default: DeskView(); break;
@@ -81,9 +82,10 @@ namespace Signal.Room
                 transform.rotation = Quaternion.LookRotation(targetLook - transform.position);
                 return;
             }
-            if (app.Stage != AppStage.Room || app.IsOverlayOpen) { previousMouse = Input.mousePosition; return; }
-            if (Input.GetMouseButtonDown(1)) previousMouse = Input.mousePosition;
-            if (Input.GetMouseButton(1))
+            if ((app.Stage != AppStage.Room && app.Stage != AppStage.Intro) || app.IsOverlayOpen || app.UI.IsAuditOpen) { previousMouse = Input.mousePosition; return; }
+            if (app.Stage==AppStage.Intro) { yaw=pitch=0; }
+            if (app.Stage==AppStage.Room && Input.GetMouseButtonDown(1)) previousMouse = Input.mousePosition;
+            if (app.Stage==AppStage.Room && Input.GetMouseButton(1))
             {
                 Vector3 delta = Input.mousePosition - previousMouse;
                 yaw = Mathf.Clamp(yaw + delta.x * .065f * app.Preferences.Sensitivity, -70, 70);

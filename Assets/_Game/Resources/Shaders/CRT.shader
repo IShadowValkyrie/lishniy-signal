@@ -6,6 +6,7 @@ Shader "Signal/CRT"
         _Tint ("Tint", Color) = (.3,1,.85,1)
         _Power ("Power", Range(0,1)) = 1
         _SignalMode ("Signal overlay", Float) = 0
+        _Speaking ("Speaking contact", Vector) = (0,0,0,0)
         _Contacts ("Received contacts", Vector) = (0,0,0,0)
         _Contact0 ("Contact 1", Vector) = (.28,.47,0,0)
         _Contact1 ("Contact 2", Vector) = (.5,.68,0,0)
@@ -24,7 +25,7 @@ Shader "Signal/CRT"
             struct appdata { float4 vertex:POSITION; float2 uv:TEXCOORD0; };
             struct v2f { float4 vertex:SV_POSITION; float2 uv:TEXCOORD0; };
             sampler2D _MainTex;
-            float4 _Tint, _Contacts, _Contact0, _Contact1, _Contact2, _Contact3;
+            float4 _Tint, _Contacts, _Speaking, _Contact0, _Contact1, _Contact2, _Contact3;
             float _Power, _SignalMode;
             float marker(float2 uv, float2 p)
             {
@@ -42,19 +43,25 @@ Shader "Signal/CRT"
                 float3 image=tex2D(_MainTex,uv).rgb * _Tint.rgb;
                 float overlay=0;
                 if(_SignalMode>.5 && _SignalMode<1.5)
-                    overlay=marker(uv,_Contact0.xy)*_Contacts.x+marker(uv,_Contact1.xy)*_Contacts.y+marker(uv,_Contact2.xy)*_Contacts.z+marker(uv,_Contact3.xy)*_Contacts.w;
+                    overlay=marker(uv,_Contact0.xy)*_Contacts.x*(.12+.88*_Speaking.x)+marker(uv,_Contact1.xy)*_Contacts.y*(.12+.88*_Speaking.y)+marker(uv,_Contact2.xy)*_Contacts.z*(.12+.88*_Speaking.z)+marker(uv,_Contact3.xy)*_Contacts.w*(.12+.88*_Speaking.w);
                 if(_SignalMode>1.5)
                 {
-                    overlay=marker(uv,float2(103./512.,192./384.))*_Contacts.x+marker(uv,float2(103./512.,149./384.))*_Contacts.y+marker(uv,float2(103./512.,106./384.))*_Contacts.z+marker(uv,float2(103./512.,63./384.))*_Contacts.w;
+                    overlay=marker(uv,float2(103./512.,192./384.))*_Contacts.x*(.12+.88*_Speaking.x)+marker(uv,float2(103./512.,149./384.))*_Contacts.y*(.12+.88*_Speaking.y)+marker(uv,float2(103./512.,106./384.))*_Contacts.z*(.12+.88*_Speaking.z)+marker(uv,float2(103./512.,63./384.))*_Contacts.w*(.12+.88*_Speaking.w);
                     float4 rows=step(abs(uv.y-float4(192,149,106,63)/384.),float4(18,18,18,18)/384.);
                     float row=dot(rows,float4(1,1,1,1));
-                    if(row>.5 && uv.x>.055 && uv.x<.945) image=lerp(tex2D(_MainTex,float2(.02,uv.y)).rgb*_Tint.rgb,image,saturate(dot(rows,_Contacts)));
+                    if(row>.5 && uv.x>.055 && uv.x<.945) image=lerp(tex2D(_MainTex,float2(.02,uv.y)).rgb*_Tint.rgb,image*lerp(.28,1,saturate(dot(rows,_Speaking))),saturate(dot(rows,_Contacts)));
                     if(uv.y>.62 && uv.y<.83)
                     {
-                        float active=saturate(dot(_Contacts,float4(1,1,1,1)));
+                        float active=saturate(dot(_Speaking,float4(1,1,1,1)));
                         float flat=1-smoothstep(.001,.004,abs(uv.y-274./384.));
                         image=lerp(GammaToLinearSpace(float3(.035,.09,.11))+GammaToLinearSpace(float3(.08,.22,.14))*flat,image,active);
                     }
+                    // One continuous grid over the whole glass, independent of the received rows.
+                    float2 gridUv=i.uv*float2(16,12);
+                    float2 distanceToLine=abs(frac(gridUv+.5)-.5);
+                    float2 pixelWidth=max(fwidth(gridUv)*.55,float2(.001,.001));
+                    float2 lines=1-smoothstep(pixelWidth,pixelWidth*2,distanceToLine);
+                    image+=GammaToLinearSpace(float3(.022,.040,.038))*max(lines.x,lines.y);
                 }
                 image+=float3(.16,.73,.48)*overlay;
                 float scan=.98+.02*sin(uv.y*920);
