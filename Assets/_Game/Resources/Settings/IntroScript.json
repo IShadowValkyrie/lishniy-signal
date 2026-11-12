@@ -1,0 +1,274 @@
+{
+  "beats": [
+    {
+      "phase": "departure",
+      "speaker": "ДЕЖУРНЫЙ",
+      "text": "Север-7, проверка связи перед выходом. Кедр?",
+      "kind": "line",
+      "seconds": 3.8,
+      "interference": 0,
+      "signals": 3
+    },
+    {
+      "phase": "departure",
+      "speaker": "КЕДР · ИЛЬЯ МОРОЗОВ",
+      "text": "Слышу нормально. Запасной аккумулятор взял.",
+      "kind": "line",
+      "seconds": 3.5,
+      "interference": 0,
+      "signals": 3
+    },
+    {
+      "phase": "departure",
+      "speaker": "ДЕЖУРНЫЙ",
+      "text": "Сова?",
+      "kind": "line",
+      "seconds": 1.8,
+      "interference": 0,
+      "signals": 3
+    },
+    {
+      "phase": "departure",
+      "speaker": "СОВА · АННА БЕЛОВА",
+      "text": "На связи. Аптечка со мной. Надеюсь, сегодня просто погуляем.",
+      "kind": "line",
+      "seconds": 4.8,
+      "interference": 0,
+      "signals": 3
+    },
+    {
+      "phase": "departure",
+      "speaker": "КРЕМЕНЬ · ВИКТОР ЛЕБЕДЕВ",
+      "text": "С геологом? Даже не рассчитывай.",
+      "kind": "line",
+      "seconds": 3.2,
+      "interference": 0,
+      "signals": 3
+    },
+    {
+      "phase": "departure",
+      "speaker": "ДЕЖУРНЫЙ",
+      "text": "Кремень, тебя тоже слышу. До контрольной точки и обратно. На обратном пути отметьтесь у восточной мачты.",
+      "kind": "line",
+      "seconds": 6.8,
+      "interference": 0,
+      "signals": 3
+    },
+    {
+      "phase": "departure",
+      "speaker": "КЕДР · ИЛЬЯ МОРОЗОВ",
+      "text": "Принял. Ворота прошли.",
+      "kind": "line",
+      "seconds": 2.8,
+      "interference": 0,
+      "signals": 3
+    },
+    {
+      "phase": "departure",
+      "speaker": "СОВА · АННА БЕЛОВА",
+      "text": "И чай мой не выпей.",
+      "kind": "line",
+      "seconds": 2.6,
+      "interference": 0,
+      "signals": 3
+    },
+    {
+      "phase": "departure",
+      "speaker": "ДЕЖУРНЫЙ",
+      "text": "Тогда возвращайтесь, пока горячий.",
+      "kind": "line",
+      "seconds": 3.3,
+      "interference": 0,
+      "signals": 3
+    },
+    {
+      "phase": "jump",
+      "speaker": "",
+      "text": "ДВА ЧАСА СПУСТЯ",
+      "kind": "jump",
+      "seconds": 5.2,
+      "interference": 0,
+      "signals": 3
+    },
+    {
+      "phase": "storm",
+      "speaker": "",
+      "text": "",
+      "kind": "hold",
+      "seconds": 2.8,
+      "interference": 0.05,
+      "signals": 3
+    },
+    {
+      "phase": "storm",
+      "speaker": "КЕДР · ИЛЬЯ МОРОЗОВ",
+      "text": "Север-7, это Кедр. На обратном пути попали в снежный фронт. Видимость почти нулевая.",
+      "kind": "line",
+      "seconds": 6.5,
+      "interference": 0.08,
+      "signals": 3
+    },
+    {
+      "phase": "storm",
+      "speaker": "ДЕЖУРНЫЙ",
+      "text": "Вижу ухудшение. Держитесь вместе. Где вы сейчас?",
+      "kind": "line",
+      "seconds": 4.2,
+      "interference": 0.15,
+      "signals": 3
+    },
+    {
+      "phase": "storm",
+      "speaker": "КЕДР · ИЛЬЯ МОРОЗОВ",
+      "text": "Не дошли до развилки. Виктор был впереди, мы…",
+      "kind": "line",
+      "seconds": 3.9,
+      "interference": 0.3,
+      "signals": 3
+    },
+    {
+      "phase": "storm",
+      "speaker": "СОВА · АННА БЕЛОВА",
+      "text": "Подождите, фонарь справа — это ваш?",
+      "kind": "line",
+      "seconds": 3.3,
+      "interference": 0.45,
+      "signals": 2
+    },
+    {
+      "phase": "storm",
+      "speaker": "КРЕМЕНЬ · ВИКТОР ЛЕБЕДЕВ",
+      "text": "Я слева от… [помехи]",
+      "kind": "line",
+      "seconds": 2.6,
+      "interference": 0.65,
+      "signals": 1
+    },
+    {
+      "phase": "storm",
+      "speaker": "КЕДР · ИЛЬЯ МОРОЗОВ",
+      "text": "Север-7, передай… обход… нижний проход не…",
+      "kind": "line",
+      "seconds": 4.2,
+      "interference": 0.88,
+      "signals": 1
+    },
+    {
+      "phase": "lost",
+      "speaker": "",
+      "text": "",
+      "kind": "hold",
+      "seconds": 2.8,
+      "interference": 1,
+      "signals": 0
+    },
+    {
+      "phase": "lost",
+      "speaker": "ДЕЖУРНЫЙ",
+      "text": "Кедр, повтори последнее.",
+      "kind": "line",
+      "seconds": 3.4,
+      "interference": 0.6,
+      "signals": 0
+    },
+    {
+      "phase": "lost",
+      "speaker": "",
+      "text": "",
+      "kind": "hold",
+      "seconds": 2.5,
+      "interference": 0.18,
+      "signals": 0
+    },
+    {
+      "phase": "lost",
+      "speaker": "ДЕЖУРНЫЙ",
+      "text": "Сова? Кремень? Кто-нибудь, ответьте Северу-7.",
+      "kind": "line",
+      "seconds": 4.2,
+      "interference": 0.5,
+      "signals": 0
+    },
+    {
+      "phase": "lost",
+      "speaker": "",
+      "text": "",
+      "kind": "hold",
+      "seconds": 5,
+      "interference": 0.12,
+      "signals": 0
+    },
+    {
+      "phase": "emergency",
+      "speaker": "",
+      "text": "",
+      "kind": "scan",
+      "seconds": 3.6,
+      "interference": 0.2,
+      "signals": 0
+    },
+    {
+      "phase": "emergency",
+      "speaker": "ГОЛОС",
+      "text": "…вижу огни станции. Кто-нибудь принимает?",
+      "kind": "line",
+      "seconds": 4,
+      "interference": 0.25,
+      "signals": 1
+    },
+    {
+      "phase": "emergency",
+      "speaker": "ГОЛОС",
+      "text": "Не вижу остальных. Передайте маршрут к базе.",
+      "kind": "line",
+      "seconds": 4,
+      "interference": 0.18,
+      "signals": 2
+    },
+    {
+      "phase": "emergency",
+      "speaker": "ГОЛОС",
+      "text": "Север-7, ответьте. Здесь нельзя оставаться.",
+      "kind": "line",
+      "seconds": 4,
+      "interference": 0.12,
+      "signals": 3
+    },
+    {
+      "phase": "emergency",
+      "speaker": "ГОЛОС",
+      "text": "Приём. Мне нужна помощь.",
+      "kind": "line",
+      "seconds": 3.5,
+      "interference": 0.08,
+      "signals": 4
+    },
+    {
+      "phase": "emergency",
+      "speaker": "ДЕЖУРНЫЙ",
+      "text": "Четыре?.. Но из базы вышли трое.",
+      "kind": "line",
+      "seconds": 3.8,
+      "interference": 0.05,
+      "signals": 4
+    },
+    {
+      "phase": "calm",
+      "speaker": "",
+      "text": "",
+      "kind": "hold",
+      "seconds": 2.7,
+      "interference": 0.03,
+      "signals": 4
+    },
+    {
+      "phase": "calm",
+      "speaker": "ДЕЖУРНЫЙ",
+      "text": "Север-7 принимает. Всем оставаться на месте. Буду вызывать по одному.",
+      "kind": "line",
+      "seconds": 5.3,
+      "interference": 0,
+      "signals": 4
+    }
+  ]
+}

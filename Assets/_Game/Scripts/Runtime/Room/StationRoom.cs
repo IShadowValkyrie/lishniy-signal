@@ -28,6 +28,7 @@ namespace Signal.Room
         private float previousPowerBlend = -1;
         private static readonly int PowerId = Shader.PropertyToID("_Power");
         public ExpeditionJournal Journal { get; private set; }
+        public StationRadioDisplay Radio { get; private set; }
 
         public void Initialize(StationDirector director)
         {
@@ -45,6 +46,10 @@ namespace Signal.Room
             switches = GetComponentsInChildren<StationToggleVisual>();
             foreach (var label in GetComponentsInChildren<TextMesh>())
                 if (label.name == "Screen heading" || label.name == "Screen footer" || label.name == "Map node number" || label.name == "Channel index") screenTexts.Add(label.GetComponent<Renderer>());
+            var channelIndices = new List<TextMesh>();
+            foreach(var label in GetComponentsInChildren<TextMesh>())if(label.name=="Channel index")channelIndices.Add(label);
+            channelIndices.Sort((a,b)=>b.transform.localPosition.y.CompareTo(a.transform.localPosition.y));
+            for(int i=0;i<channelIndices.Count;i++)channelIndices[i].text=(i+1).ToString("00");
             foreach (var renderer in GetComponentsInChildren<Renderer>())
             {
                 if (renderer.name == "Power LED") screenLeds.Add(renderer);
@@ -59,6 +64,7 @@ namespace Signal.Room
                 screenMaterials.Add(material); ownedAssets.Add(material);
                 material.SetFloat("_Power", 0);
             }
+            Radio=gameObject.AddComponent<StationRadioDisplay>();Radio.Initialize(this);
             if (app.Stage == AppStage.Loading || app.Stage == AppStage.Splash) SetTitleView();
         }
 

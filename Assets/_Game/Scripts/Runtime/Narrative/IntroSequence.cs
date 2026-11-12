@@ -1,0 +1,103 @@
+using System;
+using System.Collections;
+using Signal.Core;
+using Signal.Room;
+using UnityEngine;
+
+namespace Signal.Narrative
+{
+    [Serializable]
+    public sealed class IntroBeat
+    {
+        public string phase = "departure", speaker = "", text = "", kind = "line";
+        public float seconds = 4, interference;
+        public int signals = 3;
+    }
+    [Serializable] internal sealed class IntroScript { public IntroBeat[] beats = Array.Empty<IntroBeat>(); }
+
+    /// <summary>Presentation-only prologue; future identity simulation belongs to a separate session model.</summary>
+    public sealed class IntroSequence : MonoBehaviour
+    {
+        public event Action Changed;
+        public IntroBeat Beat { get; private set; }
+        public int BeatIndex { get; private set; } = -1;
+        public float BeatElapsed { get; private set; }
+        public float Curtain { get; private set; }
+        public bool Running => routine != null;
+        public int SignalCount => roomPresentation != null ? roomPresentation.SignalCount : 0;
+        public IntroRoomPresentation RoomPresentation => roomPresentation;
+        private StationDirector app;
+        private Coroutine routine;
+        private IntroScript script;
+        private IntroRoomPresentation roomPresentation;
+        private bool next;
+        private readonly int[] arrivalOrder = { 0, 1, 2, 3 };
+        public int CurrentSignalSlot { get; private set; } = -1;
+
+        public void Initialize(StationDirector director)
+        {
+            app = director;
+            script = JsonUtility.FromJson<IntroScript>(Resources.Load<TextAsset>("Settings/IntroScript").text);
+            if (script.beats.Length == 0) throw new InvalidOperationException("Intro script is empty");
+        }
+        public void Begin()
+        {
+            Cancel();
+            roomPresentation = app.CurrentRoom.gameObject.AddComponent<IntroRoomPresentation>();
+            roomPresentation.Initialize(app.CurrentRoom);
+            // Top-to-bottom slots indicate reception order, never a fixed identity.
+            for (int i = 0; i < 4; i++) arrivalOrder[i] = i;
+            routine = StartCoroutine(Play());
+        }
+        private IEnumerator Play()
+        {
+            for (int i = 0; i < script.beats.Length; i++)
+            {
+                BeatIndex = i; BeatElapsed = 0; next = false; Beat = script.beats[i];
+                CurrentSignalSlot = Beat.phase == "emergency" && Beat.signals > 0 ? arrivalOrder[Beat.signals - 1] : -1;
+                roomPresentation.Apply(Beat, arrivalOrder);
+                app.Sound.SetNarrativeMix(Beat.phase == "departure" ? .05f : Beat.phase == "calm" ? .28f : .9f, Beat.interference);
+                if (Beat.kind == "scan") app.Sound.PlayRetune();
+                else if (Beat.kind == "line" && Beat.speaker != "ДЕЖУРНЫЙ") app.Sound.PlayClick();
+                Changed?.Invoke();
+                while (BeatElapsed < Beat.seconds && !next)
+                {
+                    if (!app.IsPaused)
+                    {
+                        BeatElapsed += Time.unscaledDeltaTime;
+                        float target = Beat.kind == "jump" ? 1 : 0;
+                        Curtain = Mathf.MoveTowards(Curtain, target, Time.unscaledDeltaTime / .7f);
+                    }
+                    yield return null;
+                }
+                // A pause arriving on the final frame of a line must also freeze the next beat.
+                while (app.IsPaused) yield return null;
+            }
+            routine = null; Finish();
+        }
+        public void Next()
+        {
+            if (Running && !app.IsPaused && Beat != null && Beat.kind == "line") next = true;
+        }
+        public void Skip()
+        {
+            if (app.Stage != AppStage.Intro) return;
+            if (routine != null) StopCoroutine(routine);
+            routine = null; Finish();
+        }
+        private void Finish()
+        {
+            Curtain = 0; Beat = null;
+            if (roomPresentation != null) roomPresentation.SetFinalState();
+            app.Sound.SetNarrativeMix(.28f, 0);
+            app.CompleteIntro();
+        }
+        public void Cancel()
+        {
+            if (routine != null) StopCoroutine(routine);
+            routine = null; Beat = null; BeatIndex = -1; BeatElapsed = Curtain = 0; CurrentSignalSlot = -1;
+            roomPresentation = null;
+            if (app != null) app.Sound.SetNarrativeMix(0, 0);
+        }
+    }
+}

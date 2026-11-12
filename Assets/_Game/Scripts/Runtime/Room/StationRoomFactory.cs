@@ -186,7 +186,7 @@ namespace Signal.Room
                 b.Text("Screen heading",new[]{"КАРТА","КАМЕРА 02","СВЯЗЬ"}[i],new Vector3(x-.335f,1.93f,1.342f),.028f,new Color(.68f,.81f,.82f),monitor,TextAnchor.MiddleLeft);
                 b.Text("Screen footer",i==0?"СХЕМА УЧАСТКА":i==1?"КАМЕРА ГОТОВА":"ОЖИДАНИЕ СВЯЗИ",new Vector3(x,1.44f,1.342f),.020f,new Color(.25f,.55f,.47f),monitor);
                 if(i==2)for(int n=0;n<4;n++)
-                    b.Text("Channel index",(n+1).ToString("00"),new Vector3(x-.302f,1.69f+((63+n*43)/384f-.5f)*.55875f,1.339f),.014f,new Color(.62f,.74f,.75f),monitor);
+                    b.Text("Channel index",(n+1).ToString("00"),new Vector3(x-.302f,1.69f+((192-n*43)/384f-.5f)*.55875f,1.339f),.014f,new Color(.62f,.74f,.75f),monitor);
                 for(int k=0;k<5;k++)b.Cube("Vent slot",new Vector3(x+.34f,1.43f,1.368f+k*.0001f),new Vector3(.006f,.024f,.02f),b.dark,monitor,false).transform.localPosition+=new Vector3(-k*.025f,0,0);
                 b.Cube("Power LED",new Vector3(x-.35f,1.39f,1.368f),new Vector3(.022f,.012f,.01f),b.cool,monitor,false);
                 b.Text("Terminal plate","ПУ-0"+(i+1),new Vector3(x,1.335f,1.368f),.018f,new Color(.54f,.57f,.50f),monitor);
@@ -212,7 +212,6 @@ namespace Signal.Room
             var amber=b.Mat("Radio scale amber",new Color(.58f,.35f,.12f),0,.15f,.65f);
             b.Cube("Tuning scale surround",new Vector3(-1.35f,1.29f,.468f),new Vector3(.355f,.108f,.018f),b.brass,g,false);
             b.Cube("Tuning display",new Vector3(-1.35f,1.29f,.456f),new Vector3(.325f,.080f,.008f),amber,g,false);
-            for(int k=0;k<17;k++)b.Cube("Tuning scale",new Vector3(-1.495f+k*.018f,1.30f,.450f),new Vector3(.002f,k%4==0?.033f:.018f,.003f),b.dark,g,false);
             b.Cube("Tuning needle",new Vector3(-1.32f,1.29f,.447f),new Vector3(.0025f,.069f,.002f),b.Mat("Radio tuning red",new Color(.5f,.10f,.035f)),g,false);
             for(int k=0;k<9;k++)b.Cube("Receiver speaker grille",new Vector3(-1.605f,1.18f+k*.018f,.469f),new Vector3(.072f,.006f,.008f),b.rubber,g,false);
             var knob=b.Cylinder("Power and volume",new Vector3(-1.10f,1.24f,.43f),new Vector3(.11f,.04f,.11f),b.rubber,g,true);knob.transform.localRotation=Quaternion.Euler(90,0,0);
@@ -220,7 +219,6 @@ namespace Signal.Room
             var knobCap=b.Cylinder("Volume dial face",new Vector3(-1.10f,1.24f,.406f),new Vector3(.085f,.006f,.085f),b.metal,g);knobCap.transform.localRotation=Quaternion.Euler(90,0,0);
             b.Cube("Volume dial mark",new Vector3(-1.10f,1.266f,.401f),new Vector3(.003f,.014f,.003f),b.paper,g,false);
             b.Text("Receiver label","ПРИЁМ",new Vector3(-1.1f,1.34f,.46f),.014f,new Color(.6f,.6f,.48f),g);
-            b.Text("Frequency scale","88  94  100  108",new Vector3(-1.35f,1.270f,.447f),.009f,new Color(.14f,.11f,.06f),g);
             for(int i=0;i<5;i++)b.Cube("Receiver preset key",new Vector3(-1.48f+i*.063f,1.17f,.458f),new Vector3(.044f,.025f,.024f),b.rubber,g);
             for(int side=-1;side<=1;side+=2)
             {
@@ -245,6 +243,7 @@ namespace Signal.Room
             Vector3 receiverBase=new Vector3(-1.35f,1.105f,.67f);
             foreach(Transform child in g)child.localPosition-=receiverBase;
             g.localPosition=new Vector3(-.95f,1.11f,.90f);g.localScale=Vector3.one*.68f;g.localRotation=Quaternion.Euler(0,-15,0);
+            b.owned.Add(StationRadioDisplay.BuildAnalogueScale(g,b.dark,b.font));
             var power=b.Group("Receiver mains connection",parent);
             Vector3[] lead={g.TransformPoint(new Vector3(-.20f,.055f,.18f)),new Vector3(-1.18f,1.118f,1.13f),new Vector3(-1.42f,1.118f,1.30f),new Vector3(-1.69f,1.118f,1.69f),new Vector3(-1.90f,1.118f,1.87f),new Vector3(-2.18f,1.10f,2.05f),new Vector3(-2.20f,.90f,2.30f),new Vector3(-2.20f,.90f,3.20f),new Vector3(-2.20f,1.20f,3.36f)};
             for(int i=1;i<lead.Length;i++)b.Rod("Receiver power cable",lead[i-1],lead[i],.012f,b.rubber,power);

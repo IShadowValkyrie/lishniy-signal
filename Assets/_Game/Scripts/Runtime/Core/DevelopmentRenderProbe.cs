@@ -34,6 +34,7 @@ namespace Signal.Core
             app.StartShift();
             while (app.Stage != AppStage.Room)
             {
+                if (app.Stage == AppStage.Intro) app.Intro.Skip();
                 if (Time.realtimeSinceStartup > deadline) { Application.Quit(1); yield break; }
                 yield return null;
             }

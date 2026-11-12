@@ -3,12 +3,13 @@ using System.Collections;
 using Signal.Audio;
 using Signal.Presentation;
 using Signal.Room;
+using Signal.Narrative;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Signal.Core
 {
-    public enum AppStage { Loading, Splash, Title, Arrival, Room }
+    public enum AppStage { Loading, Splash, Title, Arrival, Intro, Room }
     public enum PauseMode { None, Quiet, Menu }
 
     public sealed class StationDirector : MonoBehaviour
@@ -27,6 +28,8 @@ namespace Signal.Core
         public StationAudio Sound { get; private set; }
         public StationUI UI { get; private set; }
         public DiscoveryCollection Discoveries { get; private set; }
+        public IntroSequence Intro { get; private set; }
+        public bool IntroCompleted { get; private set; }
         public event Action StateChanged;
         private bool busy;
 
@@ -45,6 +48,7 @@ namespace Signal.Core
             Sound.Initialize(Preferences);
             UI = gameObject.AddComponent<StationUI>();
             UI.Initialize(this);
+            Intro = gameObject.AddComponent<IntroSequence>(); Intro.Initialize(this);
             Discoveries=new DiscoveryCollection();
             Discoveries.Found+=UI.ShowDiscoveryToast;
         }
@@ -88,6 +92,7 @@ namespace Signal.Core
         public void StartShift()
         {
             if (busy || Stage != AppStage.Title) return;
+            IntroCompleted = false;
             StartCoroutine(EnterRoom());
         }
 
@@ -100,24 +105,34 @@ namespace Signal.Core
             UI.ShowArrival();
             yield return Fade(0, .85f);
             yield return CurrentRoom.PlayArrival(Preferences.ReducedMotion ? .8f : Settings.arrivalSeconds);
-            Stage = AppStage.Room; UI.ShowRoom(); busy = false; Notify();
+            Stage = AppStage.Intro; busy = false;
+            Intro.Begin(); UI.ShowIntro(); Notify();
         }
+
+        public void CompleteIntro()
+        {
+            if (Stage != AppStage.Intro) return;
+            IntroCompleted = true; PauseState = PauseMode.None; Time.timeScale = 1; IsOverlayOpen = false;
+            Stage = AppStage.Room; CurrentRoom.SnapToDesk(); UI.ShowRoom(); Notify();
+        }
+        private bool CanPause => !busy && (Stage == AppStage.Room || Stage == AppStage.Intro);
+        private void ShowActiveView() { if (Stage == AppStage.Intro) UI.ShowIntro(); else UI.ShowRoom(); }
 
         public void TogglePause()
         {
-            if(busy || Stage!=AppStage.Room)return;
+            if(!CanPause)return;
             SetPause(IsPaused?PauseMode.None:PauseMode.Menu);
         }
         public void ToggleQuietPause()
         {
-            // Middle mouse never dismisses a modal or interrupts loading/arrival.
-            if(busy || Stage!=AppStage.Room || IsOverlayOpen)return;
+            // Middle mouse never dismisses a modal or interrupts scene loading/arrival.
+            if(!CanPause || IsOverlayOpen)return;
             SetPause(IsQuietPaused?PauseMode.None:PauseMode.Quiet);
         }
         private void SetPause(PauseMode mode)
         {
             PauseState=mode;Time.timeScale=IsPaused?0:1;IsOverlayOpen=mode==PauseMode.Menu;
-            if(mode==PauseMode.Menu)UI.ShowPause();else UI.ShowRoom();
+            if(mode==PauseMode.Menu)UI.ShowPause();else ShowActiveView();
             Notify();
         }
         public void ShowSettings()
@@ -128,7 +143,7 @@ namespace Signal.Core
         public void CloseSettings()
         {
             if(Stage==AppStage.Title){IsOverlayOpen=false;UI.ShowTitle();}
-            else if(IsQuietPaused){IsOverlayOpen=false;UI.ShowRoom();}
+            else if(IsQuietPaused){IsOverlayOpen=false;ShowActiveView();}
             else {IsOverlayOpen=true;UI.ShowPause();}
         }
 
@@ -150,6 +165,7 @@ namespace Signal.Core
 
         private IEnumerator ReturnRoutine()
         {
+            Intro.Cancel(); IntroCompleted = false;
             busy = true; PauseState=PauseMode.None; IsOverlayOpen = false; Time.timeScale = 1;
             Stage = AppStage.Loading; yield return Fade(1, .6f);
             yield return LoadRoomScene("Title");
@@ -159,6 +175,7 @@ namespace Signal.Core
 
         public void Quit()
         {
+            Intro.Cancel();
             Discoveries.CompleteSession(false);
             Time.timeScale = 1;
             Application.Quit();
@@ -183,6 +200,7 @@ namespace Signal.Core
         private void OnDestroy()
         {
             if (Instance != this) return;
+            if(Intro!=null)Intro.Cancel();
             if(Discoveries!=null){Discoveries.Found-=UI.ShowDiscoveryToast;Discoveries.Dispose();}
             Time.timeScale = 1; Instance = null;
         }
