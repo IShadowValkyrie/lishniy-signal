@@ -4,6 +4,7 @@ namespace Signal.Core
 {
     public sealed class UserPreferences
     {
+        private bool dirty;
         public float Volume { get; private set; }
         public float Sensitivity { get; private set; }
         public bool ReducedMotion { get; private set; }
@@ -35,13 +36,19 @@ namespace Signal.Core
             else Screen.SetResolution(1440, 900, FullScreenMode.Windowed);
         }
 
+        public void Flush()
+        {
+            if(!dirty)return;
+            PlayerPrefs.Save();dirty=false;
+        }
+
         private void Save()
         {
             PlayerPrefs.SetFloat("signal.volume", Volume);
             PlayerPrefs.SetFloat("signal.sensitivity", Sensitivity);
             PlayerPrefs.SetInt("signal.reducedMotion", ReducedMotion ? 1 : 0);
             PlayerPrefs.SetInt("signal.fullscreen", Fullscreen ? 1 : 0);
-            PlayerPrefs.Save();
+            dirty=true;
         }
     }
 }

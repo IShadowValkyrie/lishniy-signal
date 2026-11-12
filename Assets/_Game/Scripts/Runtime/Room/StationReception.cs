@@ -10,7 +10,6 @@ namespace Signal.Room
         private StationDirector app;
         private Material display;
         private TextMesh footer;
-        private readonly TextMesh[] indices=new TextMesh[4];
         private static readonly int ReceptionId=Shader.PropertyToID("_Reception");
         public void Initialize(StationRoom room,StationDirector app)
         {
@@ -18,8 +17,6 @@ namespace Signal.Room
             var terminal=room.transform.Find("Instruments/Radio terminal");
             display=terminal.GetComponentInChildren<MonitorSurface>().GetComponent<Renderer>().sharedMaterial;
             footer=terminal.Find("Screen footer").GetComponent<TextMesh>();
-            foreach(var label in terminal.GetComponentsInChildren<TextMesh>(true))
-                if(label.name=="Channel index" && int.TryParse(label.text,out int slot) && slot>=1 && slot<=4)indices[slot-1]=label;
             room.Radio.Changed+=Refresh;app.StateChanged+=Refresh;Refresh();
         }
         private void Refresh()
@@ -31,8 +28,6 @@ namespace Signal.Room
             {
                 footer.text=room.Radio.IsEmergency?"АВАРИЙНЫЙ / DW":"РАБОЧИЙ / DW";
                 if(!received)footer.text+=" · ШУМ";
-                var contacts=display.GetVector("_Contacts");
-                for(int i=0;i<4;i++)if(indices[i]!=null)indices[i].gameObject.SetActive(received && contacts[i]>.03f);
                 app.Sound.SetReceiver(room.ReceiverOn);
             }
             app.Sound.SetTuningNoise(manual && !received);

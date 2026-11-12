@@ -9,10 +9,6 @@ Shader "Signal/CRT"
         _Reception ("Tuned reception", Range(0,1)) = 1
         _Speaking ("Speaking contact", Vector) = (0,0,0,0)
         _Contacts ("Received contacts", Vector) = (0,0,0,0)
-        _Contact0 ("Contact 1", Vector) = (.28,.47,0,0)
-        _Contact1 ("Contact 2", Vector) = (.5,.68,0,0)
-        _Contact2 ("Contact 3", Vector) = (.74,.36,0,0)
-        _Contact3 ("Contact 4", Vector) = (.48,.27,0,0)
     }
     SubShader
     {
@@ -26,7 +22,7 @@ Shader "Signal/CRT"
             struct appdata { float4 vertex:POSITION; float2 uv:TEXCOORD0; };
             struct v2f { float4 vertex:SV_POSITION; float2 uv:TEXCOORD0; };
             sampler2D _MainTex;
-            float4 _Tint, _Contacts, _Speaking, _Contact0, _Contact1, _Contact2, _Contact3;
+            float4 _Tint, _Contacts, _Speaking;
             float _Power, _SignalMode, _Reception;
             float marker(float2 uv, float2 p)
             {
@@ -43,8 +39,6 @@ Shader "Signal/CRT"
                 float edge=saturate(1-dot(center*1.5,center*1.5));
                 float3 image=tex2D(_MainTex,uv).rgb * _Tint.rgb;
                 float overlay=0;
-                if(_SignalMode>.5 && _SignalMode<1.5)
-                    overlay=marker(uv,_Contact0.xy)*_Contacts.x*(.12+.88*_Speaking.x)+marker(uv,_Contact1.xy)*_Contacts.y*(.12+.88*_Speaking.y)+marker(uv,_Contact2.xy)*_Contacts.z*(.12+.88*_Speaking.z)+marker(uv,_Contact3.xy)*_Contacts.w*(.12+.88*_Speaking.w);
                 if(_SignalMode>1.5)
                 {
                     float4 received=_Contacts*_Reception, voices=_Speaking*_Reception;

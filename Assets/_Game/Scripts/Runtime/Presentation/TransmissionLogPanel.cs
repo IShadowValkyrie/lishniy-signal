@@ -49,7 +49,7 @@ namespace Signal.Presentation
             counter=AddLabel(footer,"","audit-counter");
             next=AddButton(footer,"Позже →",()=>{state.Page++;Refresh();},register);
             AddLabel(panel,"СКМ — тихая пауза для чтения. Закрытие журнала не меняет состояние паузы.","audit-help");
-            log.Changed+=OnChanged;
+            log.EntriesChanged+=OnChanged;
             if(state.Page<0)state.Page=int.MaxValue;Refresh();
         }
         private void OnChanged()
@@ -85,6 +85,6 @@ namespace Signal.Presentation
             TurnPage(wheel>0?-1:1);return true;
         }
         public void TurnPage(int direction) { state.Page+=Math.Sign(direction);Refresh(); }
-        public void Dispose(){log.Changed-=OnChanged;}
+        public void Dispose(){log.EntriesChanged-=OnChanged;}
     }
 }

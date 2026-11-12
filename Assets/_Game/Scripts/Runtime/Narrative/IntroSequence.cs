@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using Signal.Core;
-using Signal.Communications;
 using Signal.Room;
 using UnityEngine;
 
@@ -106,7 +105,14 @@ namespace Signal.Narrative
         private int SpeakerSlot(IntroBeat beat)
         {
             if(beat.kind!="line" || beat.speaker=="ДЕЖУРНЫЙ")return -1;
-            return beat.phase=="emergency" && beat.signals>0?arrivalOrder[beat.signals-1]:TransmissionLog.KnownCrewSlot(beat.speaker);
+            return beat.phase=="emergency" && beat.signals>0?arrivalOrder[beat.signals-1]:KnownCrewSlot(beat.speaker);
+        }
+        private static int KnownCrewSlot(string speaker)
+        {
+            if(speaker.StartsWith("КЕДР",StringComparison.Ordinal))return 0;
+            if(speaker.StartsWith("СОВА",StringComparison.Ordinal))return 1;
+            if(speaker.StartsWith("КРЕМЕНЬ",StringComparison.Ordinal))return 2;
+            return -1;
         }
         private void Finish()
         {

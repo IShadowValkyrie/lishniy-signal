@@ -45,7 +45,7 @@ namespace Signal.Core
             var names = new[] { "Batches Count", "SetPass Calls Count", "Draw Calls Count", "Triangles Count", "GC Allocated In Frame" };
             var recorders = new ProfilerRecorder[names.Length];
             var totals = new double[names.Length];
-            var frames = new List<float>();
+            var frames = new List<float>(240);
             try
             {
                 for (int i = 0; i < names.Length; i++) recorders[i] = ProfilerRecorder.StartNew(i == 4 ? ProfilerCategory.Memory : ProfilerCategory.Render, names[i], 1);
