@@ -142,8 +142,13 @@ namespace Signal.Room
         private static void Desk(Builder b)
         {
             var g=b.Group("Desk");
-            for(int i=0;i<6;i++)b.Cube("Walnut top plank "+i,new Vector3(0,1.05f,.45f+i*.27f),new Vector3(4.55f,.12f,.265f),b.wood,g);
-            b.Cube("Front edge",new Vector3(0,1.04f,.24f),new Vector3(4.58f,.16f,.08f),b.wood,g);
+            var desktop=b.Mat("Walnut desktop patina",b.settings.wood,0,.28f);
+            desktop.SetFloat("_Wear",.75f);
+            desktop.SetTexture("_WearMap",Resources.Load<Texture2D>("Textures/DesktopWear"));
+            desktop.SetTextureScale("_WearMap",new Vector2(1/4.6f,1/1.8f));
+            desktop.SetTextureOffset("_WearMap",new Vector2(.5f,-.2f/1.8f));
+            for(int i=0;i<6;i++)b.Cube("Walnut top plank "+i,new Vector3(0,1.05f,.45f+i*.27f),new Vector3(4.55f,.12f,.265f),desktop,g);
+            b.Cube("Front edge",new Vector3(0,1.04f,.24f),new Vector3(4.58f,.16f,.08f),desktop,g);
             foreach(float x in new[]{-1.8f,1.8f})
             {
                 b.Cube("Steel pedestal",new Vector3(x,.49f,1.13f),new Vector3(.65f,.95f,1.35f),b.green,g);
