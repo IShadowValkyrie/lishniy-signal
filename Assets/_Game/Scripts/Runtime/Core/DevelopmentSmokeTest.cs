@@ -264,6 +264,12 @@ namespace Signal.Core
             foreach(var label in root.Query<Label>(className:"audit-source").ToList())
                 Require(label.text=="ИСТОЧНИК"||label.text.StartsWith("01"),"Audit source filter leaked another signal");
             yield return Click("Все");
+            var auditBounds=root.Q("audit-panel").worldBound;
+            var scrollPoint=new Vector2(auditBounds.center.x/root.panel.visualTree.worldBound.width*Screen.width,Screen.height-auditBounds.center.y/root.panel.visualTree.worldBound.height*Screen.height);
+            Require(app.UI.ProcessAuditScroll(scrollPoint,1),"Audit wheel did not consume scrolling over panel");
+            Require(root.Query<Label>(className:"audit-counter").First().text.StartsWith("1 /"),"Wheel up did not reach first audit page");
+            Require(app.UI.ProcessAuditScroll(scrollPoint,-1),"Audit wheel down failed");
+            Require(root.Query<Label>(className:"audit-counter").First().text.StartsWith(app.CurrentRoom.Communications.Entries.Count>6?"2 /":"1 /"),"Wheel down did not advance audit page");
             var earlier=root.Query<Button>().ToList().Find(b=>b.text=="← Раньше");
             if(earlier.enabledInHierarchy){yield return Click("← Раньше");yield return Click("Позже →");}
             yield return Click("Закрыть  ×");
@@ -273,11 +279,38 @@ namespace Signal.Core
             var knob=app.CurrentRoom.transform.Find("Instruments/Shortwave receiver/Frequency tuning knob");
             point=app.CurrentRoom.WorldCamera.WorldToScreenPoint(knob.position);
             Require(Physics.Raycast(app.CurrentRoom.WorldCamera.ScreenPointToRay(point),out hit,8)&&hit.collider.GetComponentInParent<StationInteractable>().action==RoomAction.TuneFrequency,"Frequency tuning knob is not clickable");
+            var terminal=app.CurrentRoom.transform.Find("Instruments/Radio terminal");
+            var receptionMaterial=terminal.GetComponentInChildren<MonitorSurface>().GetComponent<Renderer>().sharedMaterial;
+            var receptionFooter=terminal.Find("Screen footer").GetComponent<TextMesh>();
+            int transcriptCount=app.CurrentRoom.Communications.Entries.Count;
             float before=app.CurrentRoom.Radio.FrequencyMhz;
             Require(app.CurrentRoom.Radio.StepFrequency(1)&&app.CurrentRoom.Radio.FrequencyMhz>before,"Manual frequency adjustment failed");
+            Require(receptionMaterial.GetFloat("_Reception")==0 && app.Sound.TuningNoise,"Off-frequency noise/reception did not change");
+            app.ToggleQuietPause();app.CurrentRoom.Radio.Tune(false);
+            Require(receptionFooter.text.StartsWith("РАБОЧИЙ") && receptionMaterial.GetFloat("_Reception")==0,"Working-band footer did not follow tuning on quiet pause");
+            app.CurrentRoom.Radio.Tune(true);
+            Require(receptionFooter.text.StartsWith("АВАРИЙНЫЙ") && receptionMaterial.GetFloat("_Reception")==1 && !app.Sound.TuningNoise,"Emergency reception did not recover");
+            Require(app.CurrentRoom.Communications.Entries.Count==transcriptCount,"Tuning altered transcript history");app.ToggleQuietPause();
             app.CurrentRoom.Radio.Tune(false);Require(app.CurrentRoom.Radio.Frequency==StationRadioDisplay.WorkingFrequency,"Working band preset failed");
             app.CurrentRoom.Radio.Tune(true);Require(app.CurrentRoom.Radio.Frequency==StationRadioDisplay.EmergencyFrequency,"Emergency band preset failed");
             yield return Capture("radio-two-controls");
+            app.CurrentRoom.Radio.Tune(false);yield return Click("Связь");yield return new WaitForSecondsRealtime(1.2f);
+            yield return Capture("comms-working-noise");app.CurrentRoom.Radio.Tune(true);
+            yield return Click("Карта");yield return new WaitForSecondsRealtime(1.2f);
+            Require(app.CurrentRoom.transform.Find("Instruments/Map terminal/Base annotation")!=null,"Station base marker missing");
+            Require(MonitorTextureFactory.MapNodes.Length==7,"Central map junction missing");
+            var mapMaterial=app.CurrentRoom.transform.Find("Instruments/Map terminal").GetComponentInChildren<MonitorSurface>().GetComponent<Renderer>().sharedMaterial;
+            for(int contact=0;contact<4;contact++)Require(mapMaterial.GetVector("_Contact"+contact).x>.75f,"Recovered contact is too close to base");
+            yield return Capture("map-base");
+            yield return Click("К пульту");yield return new WaitForSecondsRealtime(.8f);
+            var note=app.CurrentRoom.transform.Find("Room props/Cabinet door/Routine checklist");
+            point=app.CurrentRoom.WorldCamera.WorldToScreenPoint(note.position);
+            bool noteClickable=Physics.Raycast(app.CurrentRoom.WorldCamera.ScreenPointToRay(point),out hit,8) && hit.collider.GetComponentInParent<StationInteractable>()?.action==RoomAction.FocusChecklist;
+            string noteHit=hit.collider==null?"none":hit.collider.name+" at "+hit.point;
+            Debug.Log("SIGNAL CHECKLIST: note="+note.position+" hit="+noteHit);
+            app.CurrentRoom.SendMessage("Execute",RoomAction.FocusChecklist);yield return new WaitForSecondsRealtime(1.6f);
+            Require(app.CurrentRoom.CurrentFocus=="checklist" && app.CurrentRoom.WorldCamera.transform.position.x>2,"Checklist inspection focus failed");
+            yield return Capture("cabinet-checklist");Require(noteClickable,"Checklist cannot be clicked from desk: "+noteHit);
             yield return Click("К пульту");yield return new WaitForSecondsRealtime(.8f);
         }
 

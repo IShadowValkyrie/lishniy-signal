@@ -14,6 +14,8 @@ namespace Signal.Audio
         private AudioClip click, confirm, power, retune;
         private UserPreferences preferences;
         private float receiverLevel;
+        private bool tuningNoise;
+        public bool TuningNoise => tuningNoise;
 
         public void Initialize(UserPreferences userPreferences)
         {
@@ -44,7 +46,7 @@ namespace Signal.Audio
             }
             wind.volume = preferences.Volume * windLevel * .22f * pause;
             ambience.volume = preferences.Volume * .4f * pause;
-            receiver.volume = preferences.Volume * Mathf.Max(receiverLevel, interferenceLevel * .18f) * pause;
+            receiver.volume = preferences.Volume * Mathf.Max(receiverLevel*(tuningNoise?2.2f:1), interferenceLevel * .18f) * pause;
             effects.volume = preferences.Volume;
         }
 
@@ -59,6 +61,7 @@ namespace Signal.Audio
             windTarget = Mathf.Clamp01(weather); interferenceTarget = Mathf.Clamp01(interference);
         }
 
+        public void SetTuningNoise(bool enabled) { tuningNoise=enabled; }
         public void SetReceiver(bool enabled) { receiverLevel = enabled ? .055f : 0; }
         public void PlayClick() { effects.PlayOneShot(click); }
         public void PlayRetune() { effects.PlayOneShot(retune); }

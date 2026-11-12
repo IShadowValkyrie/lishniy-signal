@@ -6,6 +6,8 @@ namespace Signal.Room
 {
     public sealed class StationRadioDisplay : MonoBehaviour
     {
+        public event System.Action Changed;
+        public bool OnGroupFrequency => IsEmergency && Mathf.Abs(FrequencyMhz-156.8f)<.012f;
         public const string WorkingFrequency = "164.250 MHz", EmergencyFrequency = "156.800 MHz";
         public float FrequencyMhz { get; private set; } = 164.25f;
         public string Frequency => FrequencyMhz.ToString("0.000",CultureInfo.InvariantCulture)+" MHz";
@@ -29,14 +31,14 @@ namespace Signal.Room
         {
             IsEmergency=emergency;IsManual=false;FrequencyMhz=emergency?156.8f:164.25f;
             for(int i=0;i<divisions.Length;i++)if(divisions[i]!=null)divisions[i].text=((emergency?152:162)+i*2).ToString();
-            UpdateTuningPose();
+            UpdateTuningPose();Changed?.Invoke();
         }
         public bool StepFrequency(int direction)
         {
             float minimum=IsEmergency?151:161;
             float next=Mathf.Clamp(FrequencyMhz+Mathf.Sign(direction)*.025f,minimum,minimum+10);
             if(Mathf.Approximately(next,FrequencyMhz))return false;
-            FrequencyMhz=next;IsManual=true;UpdateTuningPose();return true;
+            FrequencyMhz=next;IsManual=true;UpdateTuningPose();Changed?.Invoke();return true;
         }
         private void UpdateTuningPose()
         {
