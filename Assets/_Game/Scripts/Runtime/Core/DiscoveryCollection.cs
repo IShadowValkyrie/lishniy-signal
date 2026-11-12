@@ -10,7 +10,6 @@ namespace Signal.Core
         private readonly string key;
         private readonly bool isolated;
         public bool ConsultantFound { get; private set; }
-        public bool ConsultantPending { get; private set; }
         public event Action Found;
         public DiscoveryCollection(string profileKey=null)
         {
@@ -20,16 +19,12 @@ namespace Signal.Core
         }
         public bool ObserveConsultant()
         {
-            if(ConsultantFound||ConsultantPending)return false;
-            ConsultantPending=true;return true;
-        }
-        public bool CompleteSession(bool notify=true)
-        {
-            if(!ConsultantPending)return false;
-            ConsultantPending=false;
             if(ConsultantFound)return false;
-            ConsultantFound=true;PlayerPrefs.SetInt(key,1);PlayerPrefs.Save();if(notify)Found?.Invoke();return true;
+            ConsultantFound=true;
+            PlayerPrefs.SetInt(key,1);PlayerPrefs.Save();
+            Found?.Invoke();return true;
         }
+
         public void Dispose(){if(isolated){PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();}}
     }
 }
