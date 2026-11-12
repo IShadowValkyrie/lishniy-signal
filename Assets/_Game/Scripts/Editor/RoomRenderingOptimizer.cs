@@ -44,6 +44,8 @@ namespace Signal.Editor
                     && renderer.GetComponentInParent<ExpeditionJournal>() == null
                     && renderer.GetComponentInParent<StationToggleVisual>() == null
                     && renderer.GetComponent<MonitorSurface>() == null
+                    && renderer.name != "Tuning needle"
+                    && renderer.name != "Clock hour hand" && renderer.name != "Clock minute hand"
                     && renderer.name != "Power LED" && renderer.name != "Lamp bulb" && renderer.name != "Warm lamp reflector";
                 var flags = GameObjectUtility.GetStaticEditorFlags(renderer.gameObject);
                 flags = immutable ? flags | StaticEditorFlags.BatchingStatic : flags & ~StaticEditorFlags.BatchingStatic;
@@ -113,6 +115,44 @@ namespace Signal.Editor
             if (sources > 0) Debug.Log("SIGNAL RENDER: " + scene.name + ": " + sources + " small renderers combined into " + clusters + " spatial/material clusters for this build only.");
         }
 
+        private static void UpgradeRadioScale(Scene scene)
+        {
+            foreach(var root in scene.GetRootGameObjects())
+            foreach(var receiver in root.GetComponentsInChildren<Transform>(true))
+            {
+                if(receiver==null || receiver.name!="Shortwave receiver")continue;
+                var dial=receiver.Find("Analogue tuning scale");
+                if(dial!=null)
+                {
+                    for(int i=0;i<5;i++)
+                    {
+                        var label=dial.Find("Dial label "+i)??dial.Find("Frequency scale "+(152+i*4));
+                        if(label!=null){label.name="Dial label "+i;label.GetComponent<TextMesh>().text=(162+i*2).ToString();}
+                    }
+                    continue;
+                }
+                Material ink=null;Font font=Resources.Load<Font>("Fonts/DejaVuSansMono");
+                var remove=new List<GameObject>();
+                foreach(Transform child in receiver)
+                {
+                    if(child.name=="Tuning scale"){ink=child.GetComponent<Renderer>().sharedMaterial;remove.Add(child.gameObject);}
+                    if(child.name=="Frequency scale")remove.Add(child.gameObject);
+                }
+                if(ink==null)throw new InvalidOperationException("Radio scale ink material missing");
+                foreach(var item in remove)UnityEngine.Object.DestroyImmediate(item);
+                var mesh=StationRadioDisplay.BuildAnalogueScale(receiver,ink,font);
+                const string path="Assets/_Game/Art/Generated/RadioAnalogueScale.asset";
+                var existing=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                if(existing==null)AssetDatabase.CreateAsset(mesh,path);
+                else
+                {
+                    EditorUtility.CopySerialized(mesh,existing);
+                    receiver.Find("Analogue tuning scale").GetComponent<MeshFilter>().sharedMesh=existing;
+                    UnityEngine.Object.DestroyImmediate(mesh);
+                }
+            }
+        }
+
         [MenuItem("Лишний сигнал/Оптимизировать отрисовку существующих сцен")]
         public static void OptimizeExistingScenes()
         {
@@ -126,6 +166,7 @@ namespace Signal.Editor
                 foreach (string name in new[] { "Title", "Dispatch" })
                 {
                     var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/" + name + ".unity");
+                    UpgradeRadioScale(scene);
                     int count = MarkScene(scene);
                     EditorSceneManager.SaveScene(scene);
                     Debug.Log("SIGNAL: " + name + ": " + count + " immutable renderers prepared for static batching; dynamic props excluded.");

@@ -56,6 +56,7 @@ namespace Signal.Editor
                     case 1:
                         app.StartShift(); Advance(2, .5); break;
                     case 2:
+                        if (app.Stage == AppStage.Intro) { app.Intro.Skip(); return; }
                         if (app.Stage != AppStage.Room) return;
                         Require(app.CurrentRoom.Powered, "Room did not power on during arrival");
                         Require(Vector3.Distance(app.CurrentRoom.WorldCamera.transform.position, new Vector3(0, 1.63f, -.83f)) < .1f, "Arrival camera missed desk pose");
@@ -75,6 +76,7 @@ namespace Signal.Editor
                         Require(!app.IsPaused && Time.timeScale == 1, "Return to menu left paused state");
                         app.StartShift(); Advance(7, .5); break;
                     case 7:
+                        if (app.Stage == AppStage.Intro) { app.Intro.Skip(); return; }
                         if (app.Stage != AppStage.Room) return;
                         Require(app.CurrentRoom.Powered, "Second start failed");
                         Finish(true, "Title, arrival, settings, pause, camera focus, return to menu and second start passed."); break;

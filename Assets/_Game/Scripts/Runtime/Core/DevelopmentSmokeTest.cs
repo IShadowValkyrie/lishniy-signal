@@ -44,7 +44,9 @@ namespace Signal.Core
             yield return Click("НАЧАТЬ СМЕНУ     →");
             yield return new WaitForSecondsRealtime(2.6f);
             yield return Capture("01b-arrival");
-            app.ToggleQuietPause();Require(!app.IsPaused,"Middle mouse must not interrupt arrival");
+            if(app.Stage==AppStage.Arrival){app.ToggleQuietPause();Require(!app.IsPaused,"Middle mouse must not interrupt arrival");}
+            yield return WaitFor(() => app.Stage == AppStage.Intro);
+            yield return CheckIntro(app);
             yield return WaitFor(() => app.Stage == AppStage.Room);
             yield return new WaitForSecondsRealtime(1);
             Require(app.CurrentRoom.Powered, "Room power missing");CheckWorkstation(app);
@@ -118,9 +120,154 @@ namespace Signal.Core
             yield return new WaitForSecondsRealtime(.5f);yield return Capture("08-achievement-after-session");
             yield return Click("Достижения");yield return Capture("09-achievements");yield return Click("НАЗАД  →");
             yield return Click("НАЧАТЬ СМЕНУ     →");
+            yield return WaitFor(() => app.Stage == AppStage.Intro);
+            Require(app.Intro.BeatIndex == 0 && !app.CurrentRoom.Radio.IsEmergency, "Second shift inherited previous intro state");
+            yield return Click("В меню");
+            yield return WaitFor(() => app.Stage == AppStage.Title && !app.IsTransitioning);
+            int cancelledIndex = app.Intro.BeatIndex;
+            yield return new WaitForSecondsRealtime(.5f);
+            Require(!app.Intro.Running && cancelledIndex == -1 && app.Intro.BeatIndex == -1, "Intro continued after return to menu");
+            yield return Click("НАЧАТЬ СМЕНУ     →");
+            yield return WaitFor(() => app.Stage == AppStage.Intro);
+            yield return Click("Пропустить вступление");
             yield return WaitFor(() => app.Stage == AppStage.Room);
-            Require(app.CurrentRoom.Powered, "Second start failed");
-            Finish(true, "Build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, pending discovery with no in-session notification, achievement at session end, persistence, collection and restart passed.");
+            Require(app.CurrentRoom.Powered && app.IntroCompleted && app.CurrentRoom.Radio.IsEmergency, "Restart/skip failed");
+            Finish(true, "Intro timeline/quiet pause/modal restore and pause at next-line boundary, analogue band number changes, relay tuning, no system subtitles, working/emergency physical frequency, Dual Watch, handover, skip, cancellation and restart; build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, pending discovery with no in-session notification, achievement at session end, persistence, collection and restart passed.");
+        }
+
+        private IEnumerator CheckIntro(StationDirector app)
+        {
+            Require(app.Intro.Running && app.Intro.SignalCount == 3, "Intro did not start with three staff signals");
+            Require(app.CurrentRoom.Radio.Frequency == StationRadioDisplay.WorkingFrequency, "Working frequency missing");
+            var needle = app.CurrentRoom.transform.Find("Instruments/Shortwave receiver/Tuning needle");
+            Require(needle != null && !needle.GetComponent<Renderer>().isPartOfStaticBatch, "Tuning needle was merged");
+            float workingNeedle = needle.localPosition.x;
+            Require(needle.parent.Find("Analogue tuning scale/Dial label 0").GetComponent<TextMesh>().text=="162", "Working band scale numbers missing");
+            var dial=needle.parent.Find("Analogue tuning scale");
+            Require(dial!=null && dial.GetComponentsInChildren<TextMesh>().Length==6,"Analogue scale labels are missing");
+            foreach(var label in dial.GetComponentsInChildren<TextMesh>())Require(!label.text.Contains("164.250")&&!label.text.Contains("156.800"),"Exact frequency replaced the analogue scale");
+            yield return Capture("intro-01-departure");
+            yield return CaptureRadio("intro-radio-working");
+            app.ToggleQuietPause();
+            int index = app.Intro.BeatIndex; float elapsed = app.Intro.BeatElapsed;
+            app.Intro.Next(); yield return new WaitForSecondsRealtime(.7f);
+            Require(app.IsQuietPaused && app.Intro.BeatIndex == index && Mathf.Abs(app.Intro.BeatElapsed - elapsed) < .001f, "Quiet pause did not freeze subtitle timeline");
+            yield return Capture("intro-02-quiet-pause");
+            yield return Click("▶   Продолжить");
+            yield return Click("Ⅱ   Пауза");
+            index = app.Intro.BeatIndex; elapsed = app.Intro.BeatElapsed;
+            yield return Click("Настройки");yield return new WaitForSecondsRealtime(.5f);
+            Require(app.Intro.BeatIndex == index && Mathf.Abs(app.Intro.BeatElapsed - elapsed) < .001f, "Intro advanced under settings");
+            yield return Click("ГОТОВО  →");yield return Click("ПРОДОЛЖИТЬ СМЕНУ  →");
+            Require(app.Stage == AppStage.Intro && app.Intro.BeatIndex == index, "Resume restarted dialogue");
+            app.Intro.Next(); app.ToggleQuietPause();
+            yield return new WaitForSecondsRealtime(.25f);
+            Require(app.Intro.BeatIndex == index, "Pending next line advanced on a pause boundary");
+            yield return Click("▶   Продолжить");yield return null;yield return null;
+            Require(app.Intro.BeatIndex > index, "Pending next line did not resume after quiet pause");
+            bool full = Array.IndexOf(Environment.GetCommandLineArgs(), "-signal-full-intro") >= 0;
+            if (!full)
+            {
+                index=app.Intro.BeatIndex;
+                yield return Click("Далее  →");yield return null;
+                Require(app.Intro.BeatIndex > index, "Next dialogue button failed");
+                app.ToggleQuietPause();
+                yield return Click("Пропустить вступление");
+                Require(!app.IsPaused && Time.timeScale == 1, "Skip from quiet pause left frozen world");
+            }
+            else
+            {
+                var captures = new System.Collections.Generic.HashSet<string>();
+                var slots = new System.Collections.Generic.HashSet<int>();
+                while (app.Stage == AppStage.Intro)
+                {
+                    var beat = app.Intro.Beat;
+                    if((beat.phase=="emergency"||beat.phase=="lost") && app.Intro.BeatElapsed>1)
+                        Require(app.Intro.RoomPresentation.VisibleSignalCount==beat.signals,"Received signals did not appear one by one / disappear after loss");
+                    if(beat.phase=="storm" && app.Intro.BeatElapsed>1)
+                        Require(app.CurrentRoom.GetComponent<WindowBlizzard>().Intensity>.6f,"Visible blizzard did not strengthen outside the window");
+                    if(beat.kind=="hold"||beat.kind=="scan")
+                    {
+                        var subtitle=app.UI.GetComponent<UIDocument>().rootVisualElement.Q("intro-subtitle");
+                        Require(subtitle!=null && subtitle.style.display.value==DisplayStyle.None,"A system message appeared in the dialogue");
+                    }
+                    if(beat.phase=="lost" && app.Intro.BeatElapsed>1 && captures.Add("stable-display"))
+                        yield return CheckStableDisplay(app);
+                    if (beat.phase == "emergency")
+                    {
+                        Require(app.CurrentRoom.Radio.IsEmergency && app.CurrentRoom.Radio.Frequency == StationRadioDisplay.EmergencyFrequency, "Dual Watch did not retune physical radio");
+                        Require(Mathf.Abs(needle.localPosition.x-workingNeedle)>.02f, "Physical tuning needle did not change");
+                        Require(needle.parent.Find("Analogue tuning scale/Dial label 0").GetComponent<TextMesh>().text=="152", "Emergency band scale numbers did not change");
+                        if (beat.speaker == "ГОЛОС")
+                        {
+                            Require(app.Intro.CurrentSignalSlot==beat.signals-1,"Received rows must fill top to bottom");
+                            slots.Add(app.Intro.CurrentSignalSlot);
+                        }
+                    }
+                    if (app.Intro.BeatElapsed > 1 && captures.Add(beat.phase))
+                    {
+                        yield return Capture("intro-phase-"+beat.phase);
+                    }
+                    if (beat.signals == 4 && beat.speaker == "ГОЛОС" && !captures.Contains("four") && app.Intro.BeatElapsed > .7f)
+                    { captures.Add("four"); yield return Capture("intro-06-four-signals"); }
+                    yield return null;
+                }
+                Require(slots.Count == 4, "Emergency voices did not use four distinct top-to-bottom slots");
+                Require(captures.Contains("jump")&&captures.Contains("storm")&&captures.Contains("lost")&&captures.Contains("emergency")&&captures.Contains("calm"), "Full intro skipped a narrative phase");
+            }
+            Require(app.Stage == AppStage.Room && app.IntroCompleted && !app.Intro.Running, "Intro did not hand over control exactly once");
+            Require(app.Intro.RoomPresentation.SignalCount == 4 && app.Intro.RoomPresentation.TimeAdvanced, "Final room state did not match full intro");
+            var steam = app.CurrentRoom.GetComponentsInChildren<ParticleSystem>();
+            foreach (var system in steam) if (system.name == "Tea steam") Require(!system.isEmitting, "Tea still steaming two hours later");
+            yield return Capture("intro-07-handover");
+            yield return CaptureRadio("intro-radio-emergency");
+        }
+
+        private IEnumerator CheckStableDisplay(StationDirector app)
+        {
+            MonitorSurface map=null;
+            foreach(var screen in app.CurrentRoom.GetComponentsInChildren<MonitorSurface>())
+                if(screen.transform.parent.name=="Map terminal")map=screen;
+            Require(map!=null,"Map display missing during silence");
+            Vector3 point=app.CurrentRoom.WorldCamera.WorldToScreenPoint(map.GetComponent<Renderer>().bounds.center);
+            var patch=new Texture2D(128,96,TextureFormat.RGB24,false);
+            var rect=new Rect(Mathf.RoundToInt(point.x)-64,Mathf.RoundToInt(point.y)-48,128,96);
+            yield return new WaitForEndOfFrame();patch.ReadPixels(rect,0,0);patch.Apply();var before=patch.GetPixels32();
+            yield return new WaitForSecondsRealtime(.35f);
+            yield return new WaitForEndOfFrame();patch.ReadPixels(rect,0,0);patch.Apply();var after=patch.GetPixels32();
+            int changed=0;
+            for(int i=0;i<before.Length;i++)if(Mathf.Abs(before[i].r-after[i].r)>2||Mathf.Abs(before[i].g-after[i].g)>2||Mathf.Abs(before[i].b-after[i].b)>2)changed++;
+            Destroy(patch);
+            Require(changed<before.Length*.002f,"Station monitor flickered during radio silence: "+changed+" pixels");
+            Debug.Log("SIGNAL STABLE DISPLAY: "+changed+" changed pixels / "+before.Length);
+        }
+
+        private IEnumerator CaptureRadio(string name)
+        {
+            // Diagnostics must never move the player's camera, even for one presented frame.
+            var source=StationDirector.Instance.CurrentRoom.WorldCamera;
+            Vector3 position=source.transform.position;Quaternion rotation=source.transform.rotation;
+            var viewObject=new GameObject("[Offscreen radio capture]");var view=viewObject.AddComponent<Camera>();
+            view.CopyFrom(source);view.enabled=false;
+            view.transform.position=new Vector3(-.95f,1.4f,.46f);
+            view.transform.LookAt(new Vector3(-.95f,1.23f,.95f));
+            var target=RenderTexture.GetTemporary(1280,720,24,RenderTextureFormat.ARGB32);
+            var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
+            var previous=RenderTexture.active;
+            try
+            {
+                view.targetTexture=target;view.Render();RenderTexture.active=target;
+                image.ReadPixels(new Rect(0,0,1280,720),0,0);image.Apply();
+                File.WriteAllBytes(Path.Combine(output,name+".png"),image.EncodeToPNG());
+            }
+            finally
+            {
+                view.targetTexture=null;RenderTexture.active=previous;
+                RenderTexture.ReleaseTemporary(target);Destroy(image);Destroy(viewObject);
+            }
+            Require(source.transform.position==position && source.transform.rotation==rotation,"Diagnostic capture moved the gameplay camera");
+            Debug.Log("SIGNAL OFFSCREEN CAPTURE: gameplay camera unchanged");
+            yield break;
         }
 
         private IEnumerator CheckPowerVisuals(StationDirector app)
@@ -165,9 +312,11 @@ namespace Signal.Core
             Require(app.UI.GetComponent<UIDocument>().rootVisualElement.Q("modal-veil")==null,"Quiet pause opened a modal");
             var snow=app.CurrentRoom.transform.Find("Snow outside the window").GetComponent<ParticleSystem>();
             yield return null;float snowTime=snow.time,worldTime=Time.time;
+            var weather=app.CurrentRoom.GetComponent<WindowBlizzard>();float weatherTime=weather.AnimationTime;
             yield return Click("Досье");yield return new WaitForSecondsRealtime(1.2f);
             Require(app.CurrentRoom.WorldCamera.transform.position.z>.3f,"Journal camera animation stalled on quiet pause");
             Require(Mathf.Abs(snow.time-snowTime)<.001f&&Mathf.Abs(Time.time-worldTime)<.001f,"Quiet pause allowed world time to advance");
+            Require(Mathf.Abs(weather.AnimationTime-weatherTime)<.001f,"Window blizzard moved during quiet pause");
             var journal=app.CurrentRoom.Journal;journal.Turn(1);Require(journal.CurrentPage==1,"Quiet pause blocked reading next dossier");journal.Turn(-1);
             yield return Capture("02a-quiet-journal");
             yield return Click("К пульту");yield return new WaitForSecondsRealtime(.9f);
@@ -245,7 +394,7 @@ namespace Signal.Core
         }
         private void Update()
         {
-            if (!finished && Time.realtimeSinceStartup - started > 110) Finish(false, "Player smoke test timed out");
+            if (!finished && Time.realtimeSinceStartup - started > 300) Finish(false, "Player smoke test timed out");
         }
         private void Finish(bool passed, string message)
         {

@@ -17,7 +17,7 @@ Shader "Signal/Atmosphere"
                 float3 c = tex2D(_MainTex, uv).rgb;
                 float2 p = uv * 2 - 1;
                 float vignette = 1 - dot(p, p) * .14;
-                float noise = frac(sin(dot(uv + _Time.y * .01, float2(12.9898,78.233))) * 43758.5453) - .5;
+                float noise = frac(sin(dot(uv, float2(12.9898,78.233))) * 43758.5453) - .5;
                 c = c * vignette + noise * .0015;
                 return fixed4(c, 1);
             }

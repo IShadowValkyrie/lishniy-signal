@@ -1,0 +1,18 @@
+Unity 6000.6.8f1 — intro verification, 2026-11-12
+
+FULL TIMELINE
+PASS
+Intro timeline/quiet pause/modal restore and pause at next-line boundary, analogue band number changes, relay tuning, no system subtitles, working/emergency physical frequency, Dual Watch, handover, skip, cancellation and restart; build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, pending discovery with no in-session notification, achievement at session end, persistence, collection and restart passed.
+Unity 6000.6.8f1
+
+OFFSCREEN CAPTURE / FINAL PLAYER
+PASS
+Intro timeline/quiet pause/modal restore and pause at next-line boundary, analogue band number changes, relay tuning, no system subtitles, working/emergency physical frequency, Dual Watch, handover, skip, cancellation and restart; build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, pending discovery with no in-session notification, achievement at session end, persistence, collection and restart passed.
+Unity 6000.6.8f1
+
+Both radio captures: gameplay camera unchanged.
+Full timeline: stable monitor region, 0 changed pixels / 12288 during radio silence.
+Editor Play Mode: PASS (same gameplay revision; final change only affects standalone diagnostics).
+Known editor-only Unity QuickSearch indexing ArgumentOutOfRangeException; no application exception in final player log.
+237 unique GUIDs; C# compilation 28 runtime / 31 including editor, warnings as errors: PASS.
+Linux preview: run and tested. Windows preview: built, not run on Windows.

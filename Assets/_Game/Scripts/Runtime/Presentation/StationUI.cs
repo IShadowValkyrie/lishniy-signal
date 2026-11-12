@@ -18,6 +18,7 @@ namespace Signal.Presentation
         private Label splashCaption;
         private Label arrivalLabel;
         private StationPointerRouter pointer;
+        private IntroPanel introPanel;
         public bool InputConsumedThisFrame { get; private set; }
         private PanelSettings runtimePanel;
         private int viewportWidth,viewportHeight;
@@ -54,7 +55,7 @@ namespace Signal.Presentation
         }
 
         public void SetFade(float value) { Fade = Mathf.Clamp01(value); if (fade != null) fade.style.opacity = Fade; }
-        private void Clear() { pointer.Clear();screens.Clear(); splashMark = null; splashWord = null; splashCaption = null; arrivalLabel = null; SetTooltip(null, null); }
+        private void Clear() { introPanel?.Dispose();introPanel=null;pointer.Clear();screens.Clear(); splashMark = null; splashWord = null; splashCaption = null; arrivalLabel = null; SetTooltip(null, null); }
         public void HideScreens() { Clear();HideToast(); }
 
         private Label Label(VisualElement parent, string text, string className)
@@ -103,6 +104,12 @@ namespace Signal.Presentation
             arrivalLabel = Label(arrival, "Подготовка рабочего места", "arrival-caption");
         }
 
+        public void ShowIntro()
+        {
+            Clear(); HideToast();
+            introPanel = new IntroPanel(app, screens, pointer.Register);
+        }
+
         public void ShowRoom()
         {
             Clear();HideToast();
@@ -112,6 +119,7 @@ namespace Signal.Presentation
             Button(roomActions,"В меню",app.ReturnToTitle);
             Button(roomActions, app.IsQuietPaused?"▶   Продолжить":"Ⅱ   Пауза", app.TogglePause);
             if(app.IsQuietPaused)Label(screens,"ВРЕМЯ ОСТАНОВЛЕНО · СКМ — ПРОДОЛЖИТЬ","quiet-pause");
+            if(app.IntroCompleted)Label(screens,"Установить личности людей на связи","room-objective");
             var dock = new VisualElement { name = "room-dock" }; screens.Add(dock);
             Button(dock, "Карта", () => app.CurrentRoom.Focus("map"));
             Button(dock, "Камера", () => app.CurrentRoom.Focus("camera"));
@@ -228,6 +236,7 @@ namespace Signal.Presentation
 
         private void OnDestroy()
         {
+            introPanel?.Dispose();
             pointer?.Clear();
             var document = GetComponent<UIDocument>();
             if (document != null) document.panelSettings = null;
@@ -237,6 +246,7 @@ namespace Signal.Presentation
         private void Update()
         {
             UpdateViewport();
+            introPanel?.Tick();
             InputConsumedThisFrame=false;
             ProcessPointer(Input.mousePosition,Input.GetMouseButtonDown(0),Input.GetMouseButtonUp(0));
             if(Input.GetMouseButtonDown(2))app.ToggleQuietPause();
