@@ -1,14 +1,14 @@
 Unity 6000.6.8f1 · Linux · 12 November 2026
-PASS: wiring-skip-smoke/result.txt (standalone preview).
+PASS: ordered-wiring-smoke/result.txt (standalone preview).
 PASS: partial and immediate skip retain every scripted line in order, no extra/missing entries.
 PASS: all four signal filters have records after skip; final timestamp includes midnight/two-hour jump.
 PASS: repeated skip after completion does not duplicate entries; new shift does not inherit old log.
 PASS: intro inspection controls absent, audit cannot open and physical tuning command ignored during intro.
 PASS: quiet/modal pause, skip from quiet pause, cancellation and restart, room input regressions.
 PASS: headings share font, font size, character size and baseline height; visual review comms-terminal.png.
-PASS: four physical device leads, wall power strip/outlet; exactly two geometry meshes.
+PASS: five physical device leads, one horizontal power strip and one aligned wall outlet; old radio socket removed; exactly two geometry meshes.
 Visual review: power-lamp-feed.png, power-rear-connections.png, power-wall-strip.png.
-PASS: playmode-wiring-skip.log (Editor Play Mode).
+PASS: playmode-ordered-wiring.log (Editor Play Mode).
 PASS: C# compilation with warnings as errors, 35 runtime / 38 incl. editor; 249 unique asset GUIDs and references; diff whitespace check.
-PASS: Linux and Windows previews built (build-wiring-skip.log); Windows not executed.
+PASS: Linux and Windows previews built (build-ordered-wiring.log); Windows not executed.
 Known editor-only QuickSearch indexing exception persists; standalone has no runtime application exception.

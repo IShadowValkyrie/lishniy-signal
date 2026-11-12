@@ -56,7 +56,7 @@ namespace Signal.Core
             yield return CheckCommunications(app);
             yield return CaptureRoomView("power-lamp-feed",new Vector3(-2.54f,1.90f,.15f),new Vector3(-1.87f,1.22f,1.52f));
             yield return CaptureRoomView("power-rear-connections",new Vector3(-.8f,2.8f,3.12f),new Vector3(-.8f,1.35f,1.66f));
-            yield return CaptureRoomView("power-wall-strip",new Vector3(-2.6f,1.30f,2.5f),new Vector3(-2.65f,1.25f,3.4f));
+            yield return CaptureRoomView("power-wall-strip",new Vector3(-1.30f,.95f,2.52f),new Vector3(-1.25f,.90f,3.4f));
             yield return CheckPowerVisuals(app);
             yield return CheckQuietPause(app);
             yield return Click("Ⅱ   Пауза");
@@ -503,6 +503,9 @@ namespace Signal.Core
         {
             var wires=app.CurrentRoom.transform.Find("Power wiring");
             Require(wires!=null && wires.Find("Lamp feed")!=null,"Lamp mains lead missing");
+            Require(wires.Find("Radio feed")!=null && app.CurrentRoom.transform.Find("Instruments/Receiver mains connection")==null,"Radio still uses a separate scattered socket");
+            var stripBounds=wires.Find("Power strip and outlet").GetComponent<MeshFilter>().sharedMesh.bounds.size;
+            Require(stripBounds.x>stripBounds.y*4,"Mains sockets are not aligned horizontally");
             for(int i=0;i<3;i++)Require(wires.Find("Monitor feed "+i)!=null,"Monitor mains lead missing");
             Require(wires.GetComponentsInChildren<MeshFilter>().Length==2,"Wiring must use two meshes rather than per-segment renderers");
             var instruments=app.CurrentRoom.transform.Find("Instruments");

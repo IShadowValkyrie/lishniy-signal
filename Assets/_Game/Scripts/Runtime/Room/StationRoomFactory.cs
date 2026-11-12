@@ -244,11 +244,7 @@ namespace Signal.Room
             foreach(Transform child in g)child.localPosition-=receiverBase;
             g.localPosition=new Vector3(-.95f,1.11f,.90f);g.localScale=Vector3.one*.68f;g.localRotation=Quaternion.Euler(0,-15,0);
             b.owned.Add(StationRadioDisplay.BuildAnalogueScale(g,b.dark,b.font));
-            var power=b.Group("Receiver mains connection",parent);
-            Vector3[] lead={g.TransformPoint(new Vector3(-.20f,.055f,.18f)),new Vector3(-1.18f,1.118f,1.13f),new Vector3(-1.42f,1.118f,1.30f),new Vector3(-1.69f,1.118f,1.69f),new Vector3(-1.90f,1.118f,1.87f),new Vector3(-2.18f,1.10f,2.05f),new Vector3(-2.20f,.90f,2.30f),new Vector3(-2.20f,.90f,3.20f),new Vector3(-2.20f,1.20f,3.36f)};
-            for(int i=1;i<lead.Length;i++)b.Rod("Receiver power cable",lead[i-1],lead[i],.012f,b.rubber,power);
-            b.Cube("Radio wall socket",new Vector3(-2.20f,1.20f,3.4125f),new Vector3(.12f,.15f,.025f),b.paper,power,false);
-            b.Cube("Radio mains plug",new Vector3(-2.20f,1.20f,3.37f),new Vector3(.055f,.065f,.05f),b.dark,power,false);
+
         }
 
         private static void PowerConsole(Builder b,Transform parent)

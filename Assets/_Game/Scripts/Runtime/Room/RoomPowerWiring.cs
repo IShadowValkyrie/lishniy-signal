@@ -8,34 +8,46 @@ namespace Signal.Room
     {
         public static void Prepare(Transform room,List<Object> owned)
         {
-            if(room.Find("Power wiring")!=null)return;
+            var previous=room.Find("Power wiring");
+            if(previous!=null && previous.Find("Grouped power layout")!=null)return;
+            if(previous!=null)Remove(previous.gameObject);
+            var obsolete=room.Find("Instruments/Receiver mains connection");if(obsolete!=null)Remove(obsolete.gameObject);
             var root=new GameObject("Power wiring").transform;root.SetParent(room,false);
+            var version=new GameObject("Grouped power layout").transform;version.SetParent(root,false);
             var rubber=room.Find("Instruments/Desk lamp/Lamp base").GetComponent<Renderer>().sharedMaterial;
-            var ivory=room.Find("Instruments/Receiver mains connection/Radio wall socket").GetComponent<Renderer>().sharedMaterial;
+            var ivory=room.Find("Room props/Cabinet door/Routine checklist").GetComponent<Renderer>().sharedMaterial;
             var dark=new Geometry();var light=new Geometry();
-            light.Box(new Vector3(-2.65f,1.30f,3.38f),new Vector3(.19f,.58f,.05f),Quaternion.identity);
-            light.Box(new Vector3(-2.65f,.76f,3.4125f),new Vector3(.13f,.16f,.025f),Quaternion.identity);
-            dark.Box(new Vector3(-2.65f,.76f,3.365f),new Vector3(.06f,.07f,.07f),Quaternion.identity);
-            dark.Tube(new[]{new Vector3(-2.65f,1.01f,3.38f),new Vector3(-2.66f,.90f,3.34f),new Vector3(-2.72f,.83f,3.32f),new Vector3(-2.71f,.76f,3.32f),new Vector3(-2.65f,.76f,3.33f)},.007f);
+            // One horizontal strip and one aligned wall outlet, below the rear edge of the desk.
+            light.Box(new Vector3(-1.05f,.90f,3.38f),new Vector3(1.06f,.16f,.05f),Quaternion.identity);
+            light.Box(new Vector3(-1.87f,.90f,3.4125f),new Vector3(.13f,.16f,.025f),Quaternion.identity);
+            dark.Box(new Vector3(-1.87f,.90f,3.365f),new Vector3(.06f,.07f,.07f),Quaternion.identity);
+            dark.Tube(new[]{new Vector3(-1.58f,.90f,3.38f),new Vector3(-1.66f,.88f,3.32f),new Vector3(-1.76f,.87f,3.32f),new Vector3(-1.87f,.90f,3.33f)},.007f);
             var lamp=room.Find("Instruments/Desk lamp/Lamp base");
             var start=lamp.position+new Vector3(0,-.005f,.15f);
-            Lead(root,dark,"Lamp feed",start,1.46f,new[]{start,new Vector3(-1.88f,1.119f,1.25f),new Vector3(-2.12f,1.119f,1.46f),new Vector3(-2.30f,1.119f,1.72f),new Vector3(-2.38f,1.05f,1.97f),new Vector3(-2.41f,.91f,2.29f),new Vector3(-2.61f,1.02f,3.23f)});
+            Lead(root,dark,"Lamp feed",start,0,new[]{start,new Vector3(-1.88f,1.119f,1.25f),new Vector3(-2.12f,1.119f,1.46f),new Vector3(-2.20f,1.119f,1.83f),new Vector3(-2.20f,1.02f,2.08f),new Vector3(-1.70f,.95f,2.18f),new Vector3(-1.45f,.72f,3.14f)});
             for(int i=0;i<3;i++)
             {
                 var monitor=room.Find("Instruments/"+new[]{"Map terminal","Security terminal","Radio terminal"}[i]);
                 start=monitor.TransformPoint(new Vector3(.22f,-.19f,.317f));
                 dark.Box(monitor.TransformPoint(new Vector3(.22f,-.19f,.302f)),new Vector3(.07f,.05f,.035f),monitor.rotation);
-                float portY=1.34f-i*.12f;
-                Lead(root,dark,"Monitor feed "+i,start,portY,new[]{start,start+monitor.forward*.10f,start+monitor.forward*.18f+Vector3.down*.18f,new Vector3(start.x,.87f-i*.035f,2.24f),new Vector3(-1.72f,.84f-i*.035f,2.66f),new Vector3(-2.37f,.86f-i*.035f,3.24f)});
+                float portX=-1.25f+i*.2f;
+                Lead(root,dark,"Monitor feed "+i,start,i+1,new[]{start,start+monitor.forward*.10f,start+monitor.forward*.18f+Vector3.down*.18f,new Vector3(start.x,.95f-i*.015f,2.16f),new Vector3(portX,.91f-i*.015f,2.30f),new Vector3(portX,.72f,3.14f)});
             }
-            dark.Box(new Vector3(-2.65f,1.55f,3.343f),new Vector3(.075f,.035f,.023f),Quaternion.identity);
+            var radio=room.Find("Instruments/Shortwave receiver");start=radio.TransformPoint(new Vector3(-.20f,.055f,.18f));
+            Lead(root,dark,"Radio feed",start,4,new[]{start,new Vector3(-1.23f,1.118f,1.25f),new Vector3(-1.56f,1.118f,1.68f),new Vector3(-1.56f,1.00f,2.10f),new Vector3(-.65f,.91f,2.32f),new Vector3(-.65f,.72f,3.14f)});
+            dark.Box(new Vector3(-.56f,.90f,3.343f),new Vector3(.035f,.065f,.023f),Quaternion.identity);
             dark.Build(root,"Power leads and plugs",rubber,owned);light.Build(root,"Power strip and outlet",ivory,owned);
         }
-        private static void Lead(Transform root,Geometry geometry,string name,Vector3 start,float portY,Vector3[] route)
+        private static void Remove(GameObject item)
         {
-            var points=new List<Vector3>(route){new Vector3(-2.65f,portY,3.29f),new Vector3(-2.65f,portY,3.325f)};
+            item.SetActive(false);if(Application.isPlaying)Object.Destroy(item);else Object.DestroyImmediate(item);
+        }
+        private static void Lead(Transform root,Geometry geometry,string name,Vector3 start,int slot,Vector3[] route)
+        {
+            float x=-1.45f+slot*.2f;
+            var points=new List<Vector3>(route){new Vector3(x,.76f,3.27f),new Vector3(x,.86f,3.305f),new Vector3(x,.90f,3.3125f)};
             geometry.Tube(points.ToArray(),.006f);
-            geometry.Box(new Vector3(-2.65f,portY,3.337f),new Vector3(.09f,.075f,.06f),Quaternion.identity);
+            geometry.Box(new Vector3(x,.90f,3.337f),new Vector3(.09f,.075f,.06f),Quaternion.identity);
             var anchor=new GameObject(name).transform;anchor.SetParent(root,false);anchor.position=start;
         }
         private sealed class Geometry
