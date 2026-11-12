@@ -8,3 +8,11 @@ PASS: warnings-as-errors C# compilation: 35 runtime / 38 incl. editor; 249 asset
 PASS: Linux and Windows previews build (build-overview-clearance.log); Windows execution not tested.
 Visual review: power-lamp-feed.png, power-rear-connections.png and 02-room.png in overview-clearance-smoke.
 Known editor-only QuickSearch indexing exception persists; no standalone application exception.
+
+Final contact/edge-roll revision:
+PASS: cable-edge-check/result.txt; playmode-cable-edge-final.log.
+PASS: stored mesh rests on actual tabletop collider volumes (>=12 contacting vertices within 0.3 mm) and has no penetration beyond 0.1 mm tolerance, in prepared scenes and standalone.
+Two existing wiring meshes excluded from repeat static batching; original geometry remains readable for validation.
+Resting heights use physical slab bounds plus cable radius; circular 45 mm roll starts at actual rear edge and joins a vertical-tangent hanging curve.
+Visual review: cable-edge-check/power-lamp-feed.png.
+PASS: Linux and Windows preview build, build-cable-edge-final.log. Windows execution untested.

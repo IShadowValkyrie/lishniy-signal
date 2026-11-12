@@ -44,6 +44,7 @@ namespace Signal.Editor
                     && renderer.GetComponentInParent<ExpeditionJournal>() == null
                     && renderer.GetComponentInParent<StationToggleVisual>() == null
                     && renderer.GetComponent<MonitorSurface>() == null
+                    && (renderer.transform.parent == null || renderer.transform.parent.name != "Power wiring")
                     && renderer.name != "Tuning needle" && renderer.name != "Power and volume" && renderer.name != "Volume dial face" && renderer.name != "Volume dial mark"
                     && renderer.name != "Clock hour hand" && renderer.name != "Clock minute hand"
                     && renderer.name != "Power LED" && renderer.name != "Lamp bulb" && renderer.name != "Warm lamp reflector";
