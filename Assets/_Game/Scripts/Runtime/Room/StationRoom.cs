@@ -29,6 +29,7 @@ namespace Signal.Room
         private static readonly int PowerId = Shader.PropertyToID("_Power");
         public ExpeditionJournal Journal { get; private set; }
         public StationRadioDisplay Radio { get; private set; }
+        public StationNightSky NightSky { get; private set; }
 
         public void Initialize(StationDirector director)
         {
@@ -65,6 +66,7 @@ namespace Signal.Room
                 material.SetFloat("_Power", 0);
             }
             Radio=gameObject.AddComponent<StationRadioDisplay>();Radio.Initialize(this);
+            NightSky=gameObject.AddComponent<StationNightSky>();NightSky.Initialize(this);
             if (app.Stage == AppStage.Loading || app.Stage == AppStage.Splash) SetTitleView();
         }
 

@@ -137,6 +137,8 @@ namespace Signal.Core
 
         private IEnumerator CheckIntro(StationDirector app)
         {
+            Require(app.CurrentRoom.NightSky.ElapsedHours==0,"New shift inherited the later moon position");
+            yield return CheckMoonLayers(app);
             Require(app.Intro.Running && app.Intro.SignalCount == 3, "Intro did not start with three staff signals");
             Require(app.CurrentRoom.Radio.Frequency == StationRadioDisplay.WorkingFrequency, "Working frequency missing");
             var needle = app.CurrentRoom.transform.Find("Instruments/Shortwave receiver/Tuning needle");
@@ -216,11 +218,44 @@ namespace Signal.Core
                 Require(captures.Contains("jump")&&captures.Contains("storm")&&captures.Contains("lost")&&captures.Contains("emergency")&&captures.Contains("calm"), "Full intro skipped a narrative phase");
             }
             Require(app.Stage == AppStage.Room && app.IntroCompleted && !app.Intro.Running, "Intro did not hand over control exactly once");
+            Require(app.CurrentRoom.NightSky.ElapsedHours==2 && Vector2.Distance(app.CurrentRoom.NightSky.MoonUv,StationNightSky.InitialMoonUv)>.3f,"Moon did not move after the two-hour jump / skip");
             Require(app.Intro.RoomPresentation.SignalCount == 4 && app.Intro.RoomPresentation.TimeAdvanced, "Final room state did not match full intro");
             var steam = app.CurrentRoom.GetComponentsInChildren<ParticleSystem>();
             foreach (var system in steam) if (system.name == "Tea steam") Require(!system.isEmitting, "Tea still steaming two hours later");
             yield return Capture("intro-07-handover");
             yield return CaptureRadio("intro-radio-emergency");
+        }
+
+        private IEnumerator CheckMoonLayers(StationDirector app)
+        {
+            var renderer=app.CurrentRoom.transform.Find("Exterior silhouettes/Mountain night panorama").GetComponent<Renderer>();
+            Require(renderer.sharedMaterial.shader.name=="Signal/NightSky","Dynamic sky material missing");
+            var material=new Material(renderer.sharedMaterial);
+            var target=RenderTexture.GetTemporary(1024,512,0,RenderTextureFormat.ARGB32);
+            var image=new Texture2D(1024,512,TextureFormat.RGB24,false);
+            RenderTexture previous=RenderTexture.active;
+            float[] oldCenter=new float[2],newCenter=new float[2];
+            try
+            {
+                for(int state=0;state<2;state++)
+                {
+                    material.SetFloat("_TimeAdvance",state);
+                    Graphics.Blit(renderer.sharedMaterial.mainTexture,target,material);RenderTexture.active=target;
+                    image.ReadPixels(new Rect(0,0,1024,512),0,0);image.Apply();
+                    oldCenter[state]=image.GetPixel(256,445).grayscale;
+                    newCenter[state]=image.GetPixel(635,420).grayscale;
+                    File.WriteAllBytes(Path.Combine(output,state==0?"moon-before.png":"moon-after.png"),image.EncodeToPNG());
+                }
+            }
+            finally
+            {
+                RenderTexture.active=previous;RenderTexture.ReleaseTemporary(target);Destroy(image);Destroy(material);
+            }
+            Require(oldCenter[0]-oldCenter[1]>.15f,"Old baked moon was not removed from sky");
+            Require(newCenter[1]-newCenter[0]>.15f,"Later moon was not rendered at its new position");
+            Require(renderer.sharedMaterial.GetFloat("_TimeAdvance")==0,"Diagnostic sky capture changed game time");
+            Debug.Log("SIGNAL MOON LAYERS: old position cleared, later moon visible; gameplay state unchanged");
+            yield break;
         }
 
         private IEnumerator CheckStableDisplay(StationDirector app)

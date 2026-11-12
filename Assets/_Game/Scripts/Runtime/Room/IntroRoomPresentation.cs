@@ -23,13 +23,14 @@ namespace Signal.Room
             get {int count=0;for(int i=0;i<4;i++)if(displayedContacts[i]>.05f)count++;return count;}
         }
         private StationRadioDisplay radio;
+        private StationNightSky nightSky;
         private WindowBlizzard weather;
         private static readonly Vector2[] locations = { new Vector2(.28f,.47f), new Vector2(.50f,.68f), new Vector2(.74f,.36f), new Vector2(.48f,.27f) };
         private static readonly int SignalModeId=Shader.PropertyToID("_SignalMode"), ContactsId=Shader.PropertyToID("_Contacts");
 
         public void Initialize(StationRoom room)
         {
-            radio = room.Radio;
+            radio = room.Radio; nightSky = room.NightSky;
             foreach (var screen in room.GetComponentsInChildren<MonitorSurface>())
             {
                 string terminal = screen.transform.parent.name;
@@ -76,6 +77,7 @@ namespace Signal.Room
         {
             if (TimeAdvanced) return;
             TimeAdvanced = true;
+            nightSky.SetElapsedHours(2);
             if (steam != null) steam.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             if (hourHand != null)
             {
