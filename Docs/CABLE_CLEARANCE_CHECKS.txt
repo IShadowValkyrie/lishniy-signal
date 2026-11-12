@@ -1,0 +1,10 @@
+Unity 6000.6.8f1 · Linux · 12 November 2026
+PASS: actual stored cable/plug mesh vertices lie outside all tabletop plank/front-edge bounds in Title and Dispatch (preparation), and in standalone Dispatch.
+PASS: corrected cable control routes descend beyond rear edge; height interpolation cannot overshoot its endpoints.
+PASS: overview-clearance-smoke/result.txt; renamed Общий вид clicked from instruments/journal, including quiet pause.
+PASS: existing skip/transcript, frequency, audit-wheel, power, notebook, pause/settings/menu and restart regressions.
+PASS: playmode-overview-clearance.log (Editor Play Mode).
+PASS: warnings-as-errors C# compilation: 35 runtime / 38 incl. editor; 249 asset GUIDs/references; git diff --check.
+PASS: Linux and Windows previews build (build-overview-clearance.log); Windows execution not tested.
+Visual review: power-lamp-feed.png, power-rear-connections.png and 02-room.png in overview-clearance-smoke.
+Known editor-only QuickSearch indexing exception persists; no standalone application exception.

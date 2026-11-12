@@ -72,7 +72,7 @@ namespace Signal.Core
             {
                 yield return Click(focus);yield return new WaitForSecondsRealtime(.3f);
                 int pageBefore=app.CurrentRoom.Journal.CurrentPage;
-                yield return Click("К пульту");yield return new WaitForSecondsRealtime(.85f);
+                yield return Click("Общий вид");yield return new WaitForSecondsRealtime(.85f);
                 Require(app.CurrentRoom.WorldCamera.transform.position.z<0,"Return to desk failed on first click from "+focus);
                 Require(app.CurrentRoom.Journal.CurrentPage==pageBefore,"UI click leaked to the journal");
             }
@@ -183,7 +183,7 @@ namespace Signal.Core
             Require(app.IsQuietPaused && app.Intro.BeatIndex == index && Mathf.Abs(app.Intro.BeatElapsed - elapsed) < .001f, "Quiet pause did not freeze subtitle timeline");
             yield return Capture("intro-02-quiet-pause");
             var introRoot=app.UI.GetComponent<UIDocument>().rootVisualElement;
-            foreach(var button in introRoot.Query<Button>().ToList())Require(button.text!="Связь" && button.text!="Журнал аудита" && button.text!="К пульту","Inspection controls appeared during cutscene");
+            foreach(var button in introRoot.Query<Button>().ToList())Require(button.text!="Связь" && button.text!="Журнал аудита" && button.text!="Общий вид","Inspection controls appeared during cutscene");
             app.UI.ToggleAudit();Require(!app.UI.IsAuditOpen,"Audit opened during cutscene");
             bool beforeEmergency=app.CurrentRoom.Radio.IsEmergency;
             app.CurrentRoom.SendMessage("Execute",RoomAction.TuneFrequency);
@@ -323,7 +323,7 @@ namespace Signal.Core
             var mapMaterial=app.CurrentRoom.transform.Find("Instruments/Map terminal").GetComponentInChildren<MonitorSurface>().GetComponent<Renderer>().sharedMaterial;
             for(int contact=0;contact<4;contact++)Require(mapMaterial.GetVector("_Contact"+contact).x>.75f,"Recovered contact is too close to base");
             yield return Capture("map-base");
-            yield return Click("К пульту");yield return new WaitForSecondsRealtime(.8f);
+            yield return Click("Общий вид");yield return new WaitForSecondsRealtime(.8f);
             var note=app.CurrentRoom.transform.Find("Room props/Cabinet door/Routine checklist");
             point=app.CurrentRoom.WorldCamera.WorldToScreenPoint(note.position);
             bool noteClickable=Physics.Raycast(app.CurrentRoom.WorldCamera.ScreenPointToRay(point),out hit,8) && hit.collider.GetComponentInParent<StationInteractable>()?.action==RoomAction.FocusChecklist;
@@ -332,7 +332,7 @@ namespace Signal.Core
             app.CurrentRoom.SendMessage("Execute",RoomAction.FocusChecklist);yield return new WaitForSecondsRealtime(1.6f);
             Require(app.CurrentRoom.CurrentFocus=="checklist" && app.CurrentRoom.WorldCamera.transform.position.x>2,"Checklist inspection focus failed");
             yield return Capture("cabinet-checklist");Require(noteClickable,"Checklist cannot be clicked from desk: "+noteHit);
-            yield return Click("К пульту");yield return new WaitForSecondsRealtime(.8f);
+            yield return Click("Общий вид");yield return new WaitForSecondsRealtime(.8f);
         }
 
         private IEnumerator CheckMoonLayers(StationDirector app)
@@ -464,13 +464,13 @@ namespace Signal.Core
             Require(Mathf.Abs(weather.AnimationTime-weatherTime)<.001f,"Window blizzard moved during quiet pause");
             var journal=app.CurrentRoom.Journal;journal.Turn(1);Require(journal.CurrentPage==1,"Quiet pause blocked reading next dossier");journal.Turn(-1);
             yield return Capture("02a-quiet-journal");
-            yield return Click("К пульту");yield return new WaitForSecondsRealtime(.9f);
+            yield return Click("Общий вид");yield return new WaitForSecondsRealtime(.9f);
             Require(app.CurrentRoom.WorldCamera.transform.position.z<0&&app.IsQuietPaused,"Inspecting desk changed pause state");
             yield return Click("▶   Продолжить");
             Require(!app.IsPaused&&!app.IsOverlayOpen&&Time.timeScale==1,"GUI pause did not simply resume quiet pause");
             yield return Click("Карта");yield return new WaitForSecondsRealtime(.1f);
             app.ToggleQuietPause();yield return Click("Досье");yield return new WaitForSecondsRealtime(.2f);
-            yield return Click("К пульту");app.ToggleQuietPause();yield return new WaitForSecondsRealtime(.9f);
+            yield return Click("Общий вид");app.ToggleQuietPause();yield return new WaitForSecondsRealtime(.9f);
             Require(!app.IsPaused&&app.CurrentRoom.WorldCamera.transform.position.z<0,"Mid-animation quiet pause left a stuck camera");
             bool reduced=app.Preferences.ReducedMotion;app.Preferences.SetReducedMotion(true);
             app.ToggleQuietPause();yield return Click("Досье");yield return null;
@@ -478,7 +478,7 @@ namespace Signal.Core
             app.ShowSettings();app.ToggleQuietPause();Require(app.IsQuietPaused&&app.IsOverlayOpen,"Middle mouse changed quiet pause under settings");
             app.CloseSettings();Require(app.IsQuietPaused&&!app.IsOverlayOpen&&Time.timeScale==0,"Closing settings lost prior quiet pause");
             app.ToggleQuietPause();Require(!app.IsPaused&&Time.timeScale==1,"Second middle click did not resume");
-            app.Preferences.SetReducedMotion(reduced);yield return Click("К пульту");yield return new WaitForSecondsRealtime(.9f);
+            app.Preferences.SetReducedMotion(reduced);yield return Click("Общий вид");yield return new WaitForSecondsRealtime(.9f);
         }
 
         private IEnumerator Click(string caption)
@@ -501,6 +501,7 @@ namespace Signal.Core
 
         private void CheckWorkstation(StationDirector app)
         {
+            RoomPowerWiring.ValidateDeskClearance(app.CurrentRoom.transform);
             var wires=app.CurrentRoom.transform.Find("Power wiring");
             Require(wires!=null && wires.Find("Lamp feed")!=null,"Lamp mains lead missing");
             Require(wires.Find("Radio feed")!=null && app.CurrentRoom.transform.Find("Instruments/Receiver mains connection")==null,"Radio still uses a separate scattered socket");

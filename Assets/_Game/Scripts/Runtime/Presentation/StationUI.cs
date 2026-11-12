@@ -132,7 +132,7 @@ namespace Signal.Presentation
             Button(dock, "Связь", () => app.CurrentRoom.Focus("communications"));
             Button(dock, "Радио", () => app.CurrentRoom.Focus("radio"));
             Button(dock, "Досье", () => app.CurrentRoom.Focus("journal"));
-            Button(dock, "К пульту", () => app.CurrentRoom.ReturnToDesk());
+            Button(dock, "Общий вид", () => app.CurrentRoom.ReturnToDesk());
             Label(dock, "ПКМ: обзор  ·  СКМ: тихая пауза", "dock-hint");
             if(app.CurrentRoom.CurrentFocus=="communications")
             {
