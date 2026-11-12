@@ -13,3 +13,9 @@
 ## Геометрия и материалы
 
 Модели начальной комнаты, скруглённые корпуса, керамическая чашка и плафон создаются кодом проекта. Материалы дерева, окрашенного металла и бумаги используют собственный процедурный шейдер. Служебные изображения приборов также создаются кодом; они не являются готовым интерфейсом расследования.
+
+## Луна после временной перебивки
+
+`Resources/Art/MountainNightMoonless.png` — вариант исходной панорамы, созданный встроенным imagegen: удалены только луна и ближайшее свечение, участок заполнен облаками. В игре этот вариант подмешивается только в малой области старой луны; горы и станция используют исходные пиксели. `Signal/NightSky` выводит исходный лунный диск отдельным слоем в новом положении. Полная панорама не сдвигается.
+
+Промпт: «Remove ONLY the small bright moon and its immediate glow in the upper left sky (moon center approximately 25% of width and 13% of height). Inpaint that tiny area with seamless matching dark blue textured clouds. Preserve all other composition, mountains, station, snow, antenna, lighting and color. Keep the original 2:1 aspect ratio.»

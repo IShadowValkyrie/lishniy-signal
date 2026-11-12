@@ -1,0 +1,12 @@
+Moon / two-hour time jump verification — Unity 6000.6.8f1, 2026-11-12
+
+PASS
+Intro timeline/quiet pause/modal restore and pause at next-line boundary, analogue band number changes, relay tuning, no system subtitles, working/emergency physical frequency, Dual Watch, handover, skip, cancellation and restart; build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, pending discovery with no in-session notification, achievement at session end, persistence, collection and restart passed.
+Unity 6000.6.8f1
+
+Actual GPU renders of both panorama states: PASS — old moon removed, new moon visible at the later position; diagnostic rendering leaves game state unchanged.
+New shift: initial moon; full natural prologue and skip: two-hour moon state.
+Runtime log: no application exceptions. Stable monitor check: 0 changed pixels / 12288.
+Editor Play Mode: PASS. Known internal QuickSearch indexing exception still occurs in editor only.
+240 unique GUIDs. C# compilation: 29 runtime / 32 with editor, warnings as errors: PASS.
+Linux preview run; Windows preview built, not run on Windows.
