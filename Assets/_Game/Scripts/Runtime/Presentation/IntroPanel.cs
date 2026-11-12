@@ -21,6 +21,9 @@ namespace Signal.Presentation
             var header=new VisualElement {name="intro-header",pickingMode=PickingMode.Ignore};view.Add(header);
             Label(header,"СЕВЕР-7  /  ДЕЖУРНЫЙ ПОСТ","room-location");
             var actions=new VisualElement();actions.AddToClassList("intro-actions");header.Add(actions);
+            AddButton(actions,"Связь",()=>app.CurrentRoom.Focus("communications"),register);
+            AddButton(actions,"К пульту",()=>app.CurrentRoom.ReturnToDesk(),register);
+            AddButton(actions,"Журнал аудита",app.UI.ToggleAudit,register);
             AddButton(actions,"В меню",app.ReturnToTitle,register);
             AddButton(actions,app.IsQuietPaused?"▶   Продолжить":"Ⅱ   Пауза",app.TogglePause,register);
             AddButton(actions,"Пропустить вступление",app.Intro.Skip,register);

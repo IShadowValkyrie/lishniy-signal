@@ -44,7 +44,7 @@ namespace Signal.Editor
                     && renderer.GetComponentInParent<ExpeditionJournal>() == null
                     && renderer.GetComponentInParent<StationToggleVisual>() == null
                     && renderer.GetComponent<MonitorSurface>() == null
-                    && renderer.name != "Tuning needle"
+                    && renderer.name != "Tuning needle" && renderer.name != "Power and volume" && renderer.name != "Volume dial face" && renderer.name != "Volume dial mark"
                     && renderer.name != "Clock hour hand" && renderer.name != "Clock minute hand"
                     && renderer.name != "Power LED" && renderer.name != "Lamp bulb" && renderer.name != "Warm lamp reflector";
                 var flags = GameObjectUtility.GetStaticEditorFlags(renderer.gameObject);
@@ -124,6 +124,11 @@ namespace Signal.Editor
                 var dial=receiver.Find("Analogue tuning scale");
                 if(dial!=null)
                 {
+                    var current=dial.GetComponent<MeshFilter>().sharedMesh;
+                    if(current.vertexCount!=164)
+                    {
+                        var updated=StationRadioDisplay.CreateDialMesh();EditorUtility.CopySerialized(updated,current);EditorUtility.SetDirty(current);UnityEngine.Object.DestroyImmediate(updated);
+                    }
                     for(int i=0;i<5;i++)
                     {
                         var label=dial.Find("Dial label "+i)??dial.Find("Frequency scale "+(152+i*4));
@@ -153,6 +158,18 @@ namespace Signal.Editor
             }
         }
 
+        private static void UpgradeCommunicationsTexture(Scene scene)
+        {
+            foreach(var root in scene.GetRootGameObjects())
+            foreach(var screen in root.GetComponentsInChildren<MonitorSurface>())
+            {
+                if(screen.transform.parent.name!="Radio terminal")continue;
+                var current=screen.GetComponent<Renderer>().sharedMaterial.mainTexture;
+                var updated=MonitorTextureFactory.Create(2);updated.name=current.name;
+                EditorUtility.CopySerialized(updated,current);EditorUtility.SetDirty(current);UnityEngine.Object.DestroyImmediate(updated);
+            }
+        }
+
         [MenuItem("Лишний сигнал/Оптимизировать отрисовку существующих сцен")]
         public static void OptimizeExistingScenes()
         {
@@ -167,6 +184,7 @@ namespace Signal.Editor
                 {
                     var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/" + name + ".unity");
                     UpgradeRadioScale(scene);
+                    UpgradeCommunicationsTexture(scene);
                     int count = MarkScene(scene);
                     EditorSceneManager.SaveScene(scene);
                     Debug.Log("SIGNAL: " + name + ": " + count + " immutable renderers prepared for static batching; dynamic props excluded.");

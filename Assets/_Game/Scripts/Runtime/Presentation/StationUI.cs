@@ -19,6 +19,9 @@ namespace Signal.Presentation
         private Label arrivalLabel;
         private StationPointerRouter pointer;
         private IntroPanel introPanel;
+        private TransmissionLogPanel auditPanel;
+        private readonly AuditViewState auditState=new AuditViewState();
+        public bool IsAuditOpen { get; private set; }
         public bool InputConsumedThisFrame { get; private set; }
         private PanelSettings runtimePanel;
         private int viewportWidth,viewportHeight;
@@ -55,7 +58,7 @@ namespace Signal.Presentation
         }
 
         public void SetFade(float value) { Fade = Mathf.Clamp01(value); if (fade != null) fade.style.opacity = Fade; }
-        private void Clear() { introPanel?.Dispose();introPanel=null;pointer.Clear();screens.Clear(); splashMark = null; splashWord = null; splashCaption = null; arrivalLabel = null; SetTooltip(null, null); }
+        private void Clear() { auditPanel?.Dispose();auditPanel=null;introPanel?.Dispose();introPanel=null;pointer.Clear();screens.Clear(); splashMark = null; splashWord = null; splashCaption = null; arrivalLabel = null; SetTooltip(null, null); }
         public void HideScreens() { Clear();HideToast(); }
 
         private Label Label(VisualElement parent, string text, string className)
@@ -83,6 +86,7 @@ namespace Signal.Presentation
 
         public void ShowTitle()
         {
+            IsAuditOpen=false;auditState.Reset();
             Clear();
             var panel = new VisualElement { name = "title-panel" }; screens.Add(panel);
             Label(panel, app.Settings.teamName.ToUpperInvariant(), "eyebrow");
@@ -98,6 +102,7 @@ namespace Signal.Presentation
 
         public void ShowArrival()
         {
+            IsAuditOpen=false;auditState.Reset();
             Clear();
             var arrival = new VisualElement { name = "arrival" }; screens.Add(arrival);
             Label(arrival, "ДИСПЕТЧЕРСКАЯ", "eyebrow");
@@ -108,6 +113,7 @@ namespace Signal.Presentation
         {
             Clear(); HideToast();
             introPanel = new IntroPanel(app, screens, pointer.Register);
+            if(IsAuditOpen)BuildAudit();
         }
 
         public void ShowRoom()
@@ -123,10 +129,32 @@ namespace Signal.Presentation
             var dock = new VisualElement { name = "room-dock" }; screens.Add(dock);
             Button(dock, "Карта", () => app.CurrentRoom.Focus("map"));
             Button(dock, "Камера", () => app.CurrentRoom.Focus("camera"));
+            Button(dock, "Связь", () => app.CurrentRoom.Focus("communications"));
             Button(dock, "Радио", () => app.CurrentRoom.Focus("radio"));
             Button(dock, "Досье", () => app.CurrentRoom.Focus("journal"));
             Button(dock, "К пульту", () => app.CurrentRoom.ReturnToDesk());
             Label(dock, "ПКМ: обзор  ·  СКМ: тихая пауза", "dock-hint");
+            if(app.CurrentRoom.CurrentFocus=="communications")
+            {
+                var tools=new VisualElement{name="comms-tools"};screens.Add(tools);
+                Label(tools,"ПУ-03 / ТЕРМИНАЛ СВЯЗИ","section-caption");
+                Button(tools,"Журнал аудита",ToggleAudit);
+            }
+            if(IsAuditOpen)BuildAudit();
+        }
+
+        public void RefreshSession()
+        {
+            if(app.Stage==AppStage.Intro)ShowIntro();else if(app.Stage==AppStage.Room)ShowRoom();
+        }
+        public void ToggleAudit()
+        {
+            if(app.Stage!=AppStage.Intro && app.Stage!=AppStage.Room)return;
+            IsAuditOpen=!IsAuditOpen;RefreshSession();
+        }
+        private void BuildAudit()
+        {
+            auditPanel=new TransmissionLogPanel(app.CurrentRoom.Communications,screens,pointer.Register,ToggleAudit,auditState);
         }
 
         private VisualElement Modal(string title, string description)
@@ -216,6 +244,7 @@ namespace Signal.Presentation
         public void SetTooltip(string title, string action)
         {
             if (tooltip == null) return;
+            if(app.Stage==AppStage.Intro){title=null;action=null;}
             tooltip.style.display = string.IsNullOrEmpty(title) ? DisplayStyle.None : DisplayStyle.Flex;
             tooltipTitle.text = title ?? ""; tooltipAction.text = action ?? "";
         }
@@ -237,6 +266,7 @@ namespace Signal.Presentation
         private void OnDestroy()
         {
             introPanel?.Dispose();
+            auditPanel?.Dispose();
             pointer?.Clear();
             var document = GetComponent<UIDocument>();
             if (document != null) document.panelSettings = null;

@@ -51,6 +51,7 @@ namespace Signal.Core
             yield return new WaitForSecondsRealtime(1);
             Require(app.CurrentRoom.Powered, "Room power missing");CheckWorkstation(app);
             yield return Capture("02-room");
+            yield return CheckCommunications(app);
             yield return CheckPowerVisuals(app);
             yield return CheckQuietPause(app);
             yield return Click("Ⅱ   Пауза");
@@ -137,6 +138,8 @@ namespace Signal.Core
 
         private IEnumerator CheckIntro(StationDirector app)
         {
+            app.UI.SetTooltip("Проверка предмета","Подсказка");
+            Require(app.UI.GetComponent<UIDocument>().rootVisualElement.Q("tooltip").style.display.value==DisplayStyle.None,"World tooltip overlaps intro subtitles");
             Require(app.CurrentRoom.NightSky.ElapsedHours==0,"New shift inherited the later moon position");
             yield return CheckMoonLayers(app);
             Require(app.Intro.Running && app.Intro.SignalCount == 3, "Intro did not start with three staff signals");
@@ -155,6 +158,18 @@ namespace Signal.Core
             app.Intro.Next(); yield return new WaitForSecondsRealtime(.7f);
             Require(app.IsQuietPaused && app.Intro.BeatIndex == index && Mathf.Abs(app.Intro.BeatElapsed - elapsed) < .001f, "Quiet pause did not freeze subtitle timeline");
             yield return Capture("intro-02-quiet-pause");
+            int logCount=app.CurrentRoom.Communications.Entries.Count;
+            yield return Click("Связь");yield return new WaitForSecondsRealtime(.8f);
+            Require(app.CurrentRoom.WorldCamera.transform.position.x>.5f,"Communications zoom still targets the physical radio");
+            yield return Click("Журнал аудита");
+            Require(app.UI.IsAuditOpen && app.IsQuietPaused,"Opening audit changed quiet pause");
+            yield return Click("01");yield return Capture("comms-audit-paused");
+            app.ToggleQuietPause();app.ToggleQuietPause();
+            var selected=app.UI.GetComponent<UIDocument>().rootVisualElement.Query<Button>().ToList().Find(b=>b.text=="01");
+            Require(selected!=null && selected.ClassListContains("audit-selected"),"Quiet pause lost audit filter");
+            Require(app.CurrentRoom.Communications.Entries.Count==logCount,"UI recreation duplicated a received transmission");
+            yield return Click("Закрыть  ×");yield return Click("К пульту");
+
             yield return Click("▶   Продолжить");
             yield return Click("Ⅱ   Пауза");
             index = app.Intro.BeatIndex; elapsed = app.Intro.BeatElapsed;
@@ -184,6 +199,12 @@ namespace Signal.Core
                 while (app.Stage == AppStage.Intro)
                 {
                     var beat = app.Intro.Beat;
+                    if(app.Intro.BeatElapsed>.4f)
+                    {
+                        var weights=app.Intro.RoomPresentation.SpeakingWeights;
+                        for(int slot=0;slot<4;slot++)Require(Mathf.Abs(weights[slot]-(app.Intro.CurrentSpeakerSlot==slot?1:0))<.03f,"Speaking indicator does not match the actual source");
+                    }
+
                     if((beat.phase=="emergency"||beat.phase=="lost") && app.Intro.BeatElapsed>1)
                         Require(app.Intro.RoomPresentation.VisibleSignalCount==beat.signals,"Received signals did not appear one by one / disappear after loss");
                     if(beat.phase=="storm" && app.Intro.BeatElapsed>1)
@@ -210,6 +231,7 @@ namespace Signal.Core
                     {
                         yield return Capture("intro-phase-"+beat.phase);
                     }
+                    if(beat.speaker=="ГОЛОС" && app.Intro.BeatElapsed>.5f && captures.Add("speaking"))yield return Capture("comms-first-speaker");
                     if (beat.signals == 4 && beat.speaker == "ГОЛОС" && !captures.Contains("four") && app.Intro.BeatElapsed > .7f)
                     { captures.Add("four"); yield return Capture("intro-06-four-signals"); }
                     yield return null;
@@ -224,6 +246,39 @@ namespace Signal.Core
             foreach (var system in steam) if (system.name == "Tea steam") Require(!system.isEmitting, "Tea still steaming two hours later");
             yield return Capture("intro-07-handover");
             yield return CaptureRadio("intro-radio-emergency");
+        }
+
+        private IEnumerator CheckCommunications(StationDirector app)
+        {
+            Require(app.CurrentRoom.Communications.SpeakingSlot==-1,"Last speaker stayed highlighted after prologue");
+            yield return Click("Связь");yield return new WaitForSecondsRealtime(1.2f);
+            Require(app.CurrentRoom.WorldCamera.transform.position.x>.5f,"Independent communications focus failed");
+            var shortcut=app.CurrentRoom.transform.Find("Instruments/Radio terminal/Audit shortcut");
+            var point=app.CurrentRoom.WorldCamera.WorldToScreenPoint(shortcut.position);
+            Require(Physics.Raycast(app.CurrentRoom.WorldCamera.ScreenPointToRay(point),out var hit,8) && hit.collider.GetComponentInParent<StationInteractable>().action==RoomAction.OpenAudit,"Monitor audit shortcut is occluded");
+            yield return Capture("comms-terminal");
+            yield return Click("Журнал аудита");Require(app.UI.IsAuditOpen && !app.IsPaused,"Audit must not automatically stop time");
+            yield return Capture("comms-audit");
+            yield return Click("01");
+            var root=app.UI.GetComponent<UIDocument>().rootVisualElement;
+            foreach(var label in root.Query<Label>(className:"audit-source").ToList())
+                Require(label.text=="ИСТОЧНИК"||label.text.StartsWith("01"),"Audit source filter leaked another signal");
+            yield return Click("Все");
+            var earlier=root.Query<Button>().ToList().Find(b=>b.text=="← Раньше");
+            if(earlier.enabledInHierarchy){yield return Click("← Раньше");yield return Click("Позже →");}
+            yield return Click("Закрыть  ×");
+            Require(!app.UI.IsAuditOpen && !app.IsPaused,"Closing audit changed pause state");
+            yield return Click("Радио");yield return new WaitForSecondsRealtime(1.2f);
+            Require(app.CurrentRoom.WorldCamera.transform.position.x<-.5f,"Radio focus was replaced by monitor focus");
+            var knob=app.CurrentRoom.transform.Find("Instruments/Shortwave receiver/Frequency tuning knob");
+            point=app.CurrentRoom.WorldCamera.WorldToScreenPoint(knob.position);
+            Require(Physics.Raycast(app.CurrentRoom.WorldCamera.ScreenPointToRay(point),out hit,8)&&hit.collider.GetComponentInParent<StationInteractable>().action==RoomAction.TuneFrequency,"Frequency tuning knob is not clickable");
+            float before=app.CurrentRoom.Radio.FrequencyMhz;
+            Require(app.CurrentRoom.Radio.StepFrequency(1)&&app.CurrentRoom.Radio.FrequencyMhz>before,"Manual frequency adjustment failed");
+            app.CurrentRoom.Radio.Tune(false);Require(app.CurrentRoom.Radio.Frequency==StationRadioDisplay.WorkingFrequency,"Working band preset failed");
+            app.CurrentRoom.Radio.Tune(true);Require(app.CurrentRoom.Radio.Frequency==StationRadioDisplay.EmergencyFrequency,"Emergency band preset failed");
+            yield return Capture("radio-two-controls");
+            yield return Click("К пульту");yield return new WaitForSecondsRealtime(.8f);
         }
 
         private IEnumerator CheckMoonLayers(StationDirector app)

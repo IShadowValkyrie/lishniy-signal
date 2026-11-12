@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using Signal.Core;
+using Signal.Communications;
 using UnityEngine;
 
 namespace Signal.Room
@@ -28,6 +29,8 @@ namespace Signal.Room
         private float previousPowerBlend = -1;
         private static readonly int PowerId = Shader.PropertyToID("_Power");
         public ExpeditionJournal Journal { get; private set; }
+        public TransmissionLog Communications { get; } = new TransmissionLog();
+        public string CurrentFocus { get; private set; } = "desk";
         public StationRadioDisplay Radio { get; private set; }
         public StationNightSky NightSky { get; private set; }
 
@@ -45,8 +48,9 @@ namespace Signal.Room
             crtLight = transform.Find("Lighting/CRT bounce").GetComponent<Light>();
             warmBounce = transform.Find("Lighting/Warm desk bounce").GetComponent<Light>();
             switches = GetComponentsInChildren<StationToggleVisual>();
+            CommunicationsTerminal.Prepare(this);
             foreach (var label in GetComponentsInChildren<TextMesh>())
-                if (label.name == "Screen heading" || label.name == "Screen footer" || label.name == "Map node number" || label.name == "Channel index") screenTexts.Add(label.GetComponent<Renderer>());
+                if (label.name == "Screen heading" || label.name == "Screen footer" || label.name == "Map node number" || label.name == "Channel index" || label.name == "Audit shortcut") screenTexts.Add(label.GetComponent<Renderer>());
             var channelIndices = new List<TextMesh>();
             foreach(var label in GetComponentsInChildren<TextMesh>())if(label.name=="Channel index")channelIndices.Add(label);
             channelIndices.Sort((a,b)=>b.transform.localPosition.y.CompareTo(a.transform.localPosition.y));
@@ -72,9 +76,9 @@ namespace Signal.Room
 
         public void SetTitleView() { rig.TitleView(); monitorsOn = true; Powered = true; visualStateDirty = true; }
         public void SetArrivalView() { rig.ArrivalView(); monitorsOn = false; Powered = false; powerBlend = 0; visualStateDirty = true; }
-        public void SnapToDesk() { rig.DeskView(true); }
-        public void ReturnToDesk() { if (!app.IsOverlayOpen) {journalFocused=false;rig.DeskView();} }
-        public void Focus(string id) { if (!app.IsOverlayOpen) {journalFocused=id=="journal";rig.Focus(id);} }
+        public void SnapToDesk() { CurrentFocus="desk";journalFocused=false;rig.DeskView(true); }
+        public void ReturnToDesk() { if (!app.IsOverlayOpen) {journalFocused=false;CurrentFocus="desk";rig.DeskView();app.UI.RefreshSession();} }
+        public void Focus(string id) { if (!app.IsOverlayOpen) {journalFocused=id=="journal";CurrentFocus=id;rig.Focus(id);app.UI.RefreshSession();} }
         public void PowerOn() { monitorsOn = true; Powered = true; visualStateDirty = true; app.Sound.PlayPower(); }
 
         public IEnumerator PlayArrival(float seconds)
@@ -91,6 +95,7 @@ namespace Signal.Room
         private void Update()
         {
             if (app == null) return;
+            if(app.Stage==AppStage.Intro||app.Stage==AppStage.Room)Communications.Tick(Time.deltaTime);
             powerBlend = Mathf.MoveTowards(powerBlend, monitorsOn ? 1 : 0, Time.unscaledDeltaTime * 1.2f);
             bool powerChanged = !Mathf.Approximately(previousPowerBlend, powerBlend);
             if (powerChanged || visualStateDirty)
@@ -99,17 +104,19 @@ namespace Signal.Room
                 previousPowerBlend = powerBlend;
                 visualStateDirty = false;
             }
-            if (app.Stage != AppStage.Room || app.IsOverlayOpen || app.UI.InputConsumedThisFrame || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
+            if ((app.Stage != AppStage.Room && app.Stage != AppStage.Intro) || app.IsOverlayOpen || app.UI.IsAuditOpen || app.UI.InputConsumedThisFrame || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
             {
                 if (hovered != null) { hovered = null; app.UI.SetTooltip(null, null); }
                 return;
             }
             StationInteractable target = null;
             if (Physics.Raycast(WorldCamera.ScreenPointToRay(Input.mousePosition), out var hit, 8f)) target = hit.collider.GetComponentInParent<StationInteractable>();
+            if(app.Stage==AppStage.Intro && (target==null || (target.action!=RoomAction.FocusCommunications && target.action!=RoomAction.OpenAudit)))target=null;
             if (target != hovered)
             {
                 hovered = target; app.UI.SetTooltip(target == null ? null : target.displayName, target == null ? null : target.prompt);
             }
+            if(target!=null && target.action==RoomAction.TuneFrequency && Mathf.Abs(Input.mouseScrollDelta.y)>.01f){if(Radio.StepFrequency(Input.mouseScrollDelta.y>0?1:-1))app.Sound.PlayClick();}
             if (target != null && Input.GetMouseButtonDown(0)) Execute(target.action);
         }
 
@@ -142,6 +149,9 @@ namespace Signal.Room
             {
                 case RoomAction.FocusMap: Focus("map"); break;
                 case RoomAction.FocusCamera: Focus("camera"); break;
+                case RoomAction.FocusCommunications: Focus("communications"); break;
+                case RoomAction.OpenAudit: Focus("communications"); app.UI.ToggleAudit(); break;
+                case RoomAction.TuneFrequency: Radio.Tune(!Radio.IsEmergency); app.Sound.PlayRetune(); break;
                 case RoomAction.FocusRadio: Focus("radio"); break;
                 case RoomAction.FocusJournal: Focus("journal"); break;
                 case RoomAction.PreviousDossier: OpenOrTurnJournal(-1); break;

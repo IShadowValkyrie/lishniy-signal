@@ -26,7 +26,7 @@
 #room-dock { position: absolute; bottom: 24px; left: 45px; right: 45px; flex-direction: row; align-items: center; background-color: rgba(7, 14, 17, .65); padding-left: 10px; padding-right: 15px; }
 #room-dock .menu-button { font-size: 18px; padding-left: 20px; padding-right: 20px; margin-right: 8px; height: 48px; }
 .dock-hint { margin-left: auto; font-size: 14px; color: rgb(145, 160, 155); }
-#tooltip { position: absolute; bottom: 125px; left: 640px; right: 640px; padding: 15px 20px; align-items: center; background-color: rgba(7, 14, 17, .83); border-top-width: 1px; border-top-color: rgb(76, 137, 123); font-size: 18px; }
+#tooltip { position: absolute; bottom: 125px; left: 33%; right: 33%; padding: 15px 20px; align-items: center; background-color: rgba(7, 14, 17, .83); border-top-width: 1px; border-top-color: rgb(76, 137, 123); font-size: 18px; }
 .muted { color: rgb(141, 167, 157); font-size: 13px; margin-top: 6px; }
 #modal-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(3, 9, 11, .83); justify-content: center; align-items: center; }
 #modal { width: 660px; padding: 45px 55px; background-color: rgb(17, 28, 30); border-top-width: 2px; border-top-color: rgb(111, 170, 150); }
@@ -106,3 +106,29 @@
 #intro-time-jump { position: absolute; top: 39%; left: 10%; right: 10%; align-items: center; }
 .intro-jump-title { font-size: 54px; color: rgb(228, 228, 211); margin-top: 12px; }
 .room-objective { position: absolute; top: 105px; left: 45px; padding: 14px 20px; font-size: 17px; color: rgb(207, 219, 204); background-color: rgba(9, 20, 20, .87); border-left-width: 2px; border-left-color: rgb(112, 160, 144); border-radius: 3px; }
+
+/* Communications terminal: restrained live transcript, distinct from the physical radio. */
+#comms-tools { position: absolute; top: 160px; right: 45px; padding: 15px 23px; background-color: rgba(9,20,22,.94); border-width: 1px; border-color: rgb(62,93,83); border-radius: 4px; }
+#comms-tools .menu-button { height: 38px; font-size: 17px; }
+#comms-veil { position: absolute; left: 0; right: 0; top: 95px; bottom: 18px; background-color: rgba(3,10,12,.80); align-items: center; justify-content: center; }
+#audit-panel { width: 1220px; max-width: 95%; max-height: 100%; padding: 27px 36px 23px 36px; background-color: rgb(12,25,28); border-width: 1px; border-color: rgb(63,99,91); border-top-width: 3px; border-top-color: rgb(123,175,153); border-radius: 5px; }
+.audit-kicker { font-size: 11px; letter-spacing: 3px; color: rgb(119,156,145); margin-bottom: 8px; }
+.audit-heading { flex-direction: row; align-items: center; justify-content: space-between; }
+.audit-title { font-size: 34px; -unity-font-style: bold; color: rgb(225,231,215); }
+#audit-panel .menu-button { height: 37px; font-size: 16px; padding-left: 15px; padding-right: 15px; }
+.audit-description { font-size: 13px; white-space: normal; color: rgb(135,159,150); margin-top: 6px; margin-bottom: 18px; }
+.audit-filters { flex-direction: row; margin-bottom: 18px; }
+.audit-filters .menu-button { margin-right: 8px; min-width: 63px; -unity-text-align: middle-center; border-width: 1px; border-color: rgb(39,64,61); border-radius: 3px; }
+.audit-filters .audit-selected { color: rgb(205,234,215); background-color: rgb(29,60,53); border-color: rgb(99,149,129); }
+.audit-columns, .audit-row { flex-direction: row; }
+.audit-columns { font-size: 10px; color: rgb(109,147,135); letter-spacing: 2px; padding: 0 12px 9px 12px; }
+.audit-row { padding: 13px 12px; min-height: 62px; border-top-width: 1px; border-top-color: rgb(32,55,51); }
+.audit-row-alternate { background-color: rgb(16,31,33); }
+.audit-time { width: 105px; min-width: 105px; color: rgb(119,151,140); font-size: 13px; padding-top: 2px; }
+.audit-source { width: 180px; min-width: 180px; font-size: 14px; color: rgb(151,197,173); white-space: normal; }
+.audit-text { flex-grow: 1; flex-shrink: 1; white-space: normal; font-size: 17px; color: rgb(220,226,211); }
+.audit-columns .audit-text { font-size: 11px; color: rgb(109,147,135); }
+.audit-empty { color: rgb(147,165,156); font-size: 18px; padding: 65px 20px; }
+.audit-footer { flex-direction: row; align-items: center; justify-content: space-between; border-top-width: 1px; border-top-color: rgb(50,77,68); padding-top: 12px; margin-top: 12px; }
+.audit-counter { color: rgb(126,163,147); font-size: 13px; }
+.audit-help { color: rgb(115,145,134); font-size: 11px; margin-top: 10px; white-space: normal; }

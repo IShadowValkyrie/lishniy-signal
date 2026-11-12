@@ -1,0 +1,15 @@
+Unity 6000.6.8f1 · Linux · 12 November 2026
+PASS: full standalone smoke run (comms-grid-smoke/result.txt).
+PASS: independent communications/radio camera focuses; physical audit shortcut raycast.
+PASS: contact availability vs speech weights, all prologue speaking slots.
+PASS: audit entries, filters, pagination, quiet pause/filter preservation and no duplicate entries.
+PASS: physical frequency control raycast, manual steps and preset frequencies/needle.
+PASS: tooltip suppressed during Intro; existing subtitle/UI input safeguards.
+PASS: stable monitor: 0 changed pixels / 12288 during silence.
+PASS: existing intro, moon, power, journal, pause/settings/menu and restart regressions.
+PASS: Editor Play Mode (playmode-comms-grid.log).
+PASS: C# compiler with warnings as errors: 32 runtime / 35 incl. editor.
+PASS: 244 unique asset GUIDs and references; git diff --check.
+PASS: Linux and Windows preview builds. Windows execution not tested.
+Visual review: comms-terminal.png, radio-two-controls.png, comms-first-speaker.png, comms-audit.png.
+Known editor-only issue: Unity QuickSearch indexer ArgumentOutOfRangeException; no application runtime exception found.

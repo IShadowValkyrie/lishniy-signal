@@ -59,10 +59,12 @@ namespace Signal.Presentation
             if (root.panel == null) return false;
             var point = PanelPoint(position);
             if (ButtonAt(point) != null) return true;
+            var subtitles=root.Q("intro-subtitle");
+            if(subtitles!=null && subtitles.resolvedStyle.display!=DisplayStyle.None && subtitles.worldBound.Contains(point))return true;
             var picked = root.panel.Pick(point);
             while (picked != null)
             {
-                if (picked is Button || picked is Slider || picked is Toggle || picked.name == "modal-veil") return true;
+                if (picked is Button || picked is Slider || picked is Toggle || picked.name == "modal-veil" || picked.name == "comms-veil") return true;
                 picked = picked.parent;
             }
             return false;

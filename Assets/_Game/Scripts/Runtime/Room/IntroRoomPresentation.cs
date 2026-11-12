@@ -17,6 +17,9 @@ namespace Signal.Room
         private Vector3 hourPosition;
         private Quaternion hourRotation;
         private Vector4 contacts, displayedContacts = Vector4.zero;
+        private Vector4 speaking, displayedSpeaking = Vector4.zero;
+        private StationRoom room;
+        public Vector4 SpeakingWeights => displayedSpeaking;
         private readonly TextMesh[] channelLabels=new TextMesh[4];
         public int VisibleSignalCount
         {
@@ -26,10 +29,11 @@ namespace Signal.Room
         private StationNightSky nightSky;
         private WindowBlizzard weather;
         private static readonly Vector2[] locations = { new Vector2(.28f,.47f), new Vector2(.50f,.68f), new Vector2(.74f,.36f), new Vector2(.48f,.27f) };
-        private static readonly int SignalModeId=Shader.PropertyToID("_SignalMode"), ContactsId=Shader.PropertyToID("_Contacts");
+        private static readonly int SignalModeId=Shader.PropertyToID("_SignalMode"), ContactsId=Shader.PropertyToID("_Contacts"), SpeakingId=Shader.PropertyToID("_Speaking");
 
         public void Initialize(StationRoom room)
         {
+            this.room=room;
             radio = room.Radio; nightSky = room.NightSky;
             foreach (var screen in room.GetComponentsInChildren<MonitorSurface>())
             {
@@ -60,6 +64,13 @@ namespace Signal.Room
             radio.Tune(beat.phase == "emergency" || beat.phase == "calm");
             contacts = Vector4.zero;
             for (int i = 0; i < SignalCount; i++) contacts[beat.phase == "emergency" ? order[i] : i] = 1;
+            speaking=Vector4.zero;
+            int active=room.Communications.SpeakingSlot;
+            if(active>=0 && SignalCount>0)
+            {
+                speaking[active]=1;
+                if(contacts[active]==0){contacts[SignalCount-1]=0;contacts[active]=1;}
+            }
             bool departure = beat.phase == "departure";
             for (int i = 0; i < displays.Count; i++)
             {
@@ -77,7 +88,7 @@ namespace Signal.Room
         {
             if (TimeAdvanced) return;
             TimeAdvanced = true;
-            nightSky.SetElapsedHours(2);
+            nightSky.SetElapsedHours(2);room.Communications.AdvanceTwoHours();
             if (steam != null) steam.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             if (hourHand != null)
             {
@@ -98,19 +109,22 @@ namespace Signal.Room
         private void Update()
         {
             if (Time.deltaTime == 0) return;
-            Vector4 previous=displayedContacts;
+            Vector4 previous=displayedContacts, previousSpeaking=displayedSpeaking;
             for(int n=0;n<4;n++)
             {
+                displayedSpeaking[n]=Mathf.MoveTowards(displayedSpeaking[n],speaking[n],Time.deltaTime*5);
                 displayedContacts[n]=Mathf.MoveTowards(displayedContacts[n],contacts[n],Time.deltaTime*1.8f);
                 if(channelLabels[n]!=null)
                 {
+                    channelLabels[n].color=Color.Lerp(new Color(.22f,.38f,.34f),new Color(.69f,.95f,.80f),displayedSpeaking[n]);
                     bool visible=displayedContacts[n]>.03f;
                     if(channelLabels[n].gameObject.activeSelf!=visible)channelLabels[n].gameObject.SetActive(visible);
                 }
             }
-            if(previous==displayedContacts)return;
+            if(previous==displayedContacts && previousSpeaking==displayedSpeaking)return;
             for (int i = 0; i < displays.Count; i++)
-                if(modes[i]!=0)displays[i].SetVector(ContactsId,displayedContacts);
+                if(modes[i]!=0)
+                {displays[i].SetVector(ContactsId,displayedContacts);displays[i].SetVector(SpeakingId,displayedSpeaking); }
         }
     }
 }

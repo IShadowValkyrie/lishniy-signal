@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using Signal.Core;
+using Signal.Communications;
 using Signal.Room;
 using UnityEngine;
 
@@ -33,6 +34,7 @@ namespace Signal.Narrative
         private bool next;
         private readonly int[] arrivalOrder = { 0, 1, 2, 3 };
         public int CurrentSignalSlot { get; private set; } = -1;
+        public int CurrentSpeakerSlot { get; private set; } = -1;
 
         public void Initialize(StationDirector director)
         {
@@ -45,6 +47,7 @@ namespace Signal.Narrative
             Cancel();
             roomPresentation = app.CurrentRoom.gameObject.AddComponent<IntroRoomPresentation>();
             roomPresentation.Initialize(app.CurrentRoom);
+            app.CurrentRoom.Communications.Reset();
             // Top-to-bottom slots indicate reception order, never a fixed identity.
             for (int i = 0; i < 4; i++) arrivalOrder[i] = i;
             routine = StartCoroutine(Play());
@@ -55,6 +58,10 @@ namespace Signal.Narrative
             {
                 BeatIndex = i; BeatElapsed = 0; next = false; Beat = script.beats[i];
                 CurrentSignalSlot = Beat.phase == "emergency" && Beat.signals > 0 ? arrivalOrder[Beat.signals - 1] : -1;
+                CurrentSpeakerSlot=Beat.kind=="line" && Beat.speaker!="ДЕЖУРНЫЙ" ? (Beat.phase=="emergency"?CurrentSignalSlot:TransmissionLog.KnownCrewSlot(Beat.speaker)) : -1;
+                if(Beat.kind=="line")app.CurrentRoom.Communications.Record(CurrentSpeakerSlot,Beat.speaker,Beat.text);
+                else app.CurrentRoom.Communications.EndSpeech();
+                if(Beat.kind=="jump")app.CurrentRoom.ReturnToDesk();
                 roomPresentation.Apply(Beat, arrivalOrder);
                 app.Sound.SetNarrativeMix(Beat.phase == "departure" ? .05f : Beat.phase == "calm" ? .28f : .9f, Beat.interference);
                 if (Beat.kind == "scan") app.Sound.PlayRetune();
@@ -87,7 +94,8 @@ namespace Signal.Narrative
         }
         private void Finish()
         {
-            Curtain = 0; Beat = null;
+            Curtain = 0; Beat = null; CurrentSpeakerSlot=-1;
+            app.CurrentRoom.Communications.EndSpeech();
             if (roomPresentation != null) roomPresentation.SetFinalState();
             app.Sound.SetNarrativeMix(.28f, 0);
             app.CompleteIntro();
@@ -95,7 +103,7 @@ namespace Signal.Narrative
         public void Cancel()
         {
             if (routine != null) StopCoroutine(routine);
-            routine = null; Beat = null; BeatIndex = -1; BeatElapsed = Curtain = 0; CurrentSignalSlot = -1;
+            routine = null; Beat = null; BeatIndex = -1; BeatElapsed = Curtain = 0; CurrentSignalSlot = CurrentSpeakerSlot = -1;
             roomPresentation = null;
             if (app != null) app.Sound.SetNarrativeMix(0, 0);
         }
