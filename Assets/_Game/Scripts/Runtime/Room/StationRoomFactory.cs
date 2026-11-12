@@ -310,6 +310,7 @@ namespace Signal.Room
             foreach(Transform child in journalGroup)child.localPosition-=journalPivot;
             journalGroup.localPosition=journalPivot;journalGroup.localScale=Vector3.one*.78f;
             b.Rod("Pencil",new Vector3(.70f,1.1255f,.36f),new Vector3(.79f,1.1255f,.62f),.012f,b.brass,g);
+            SharpenPencil(b.root,b.owned);
             var teaGroup=b.Group("Tea and mug",g);teaGroup.localPosition=new Vector3(.42f,0,.15f);
             b.Lathe("Enamel tea mug",new Vector3(-1.5200f,1.11f,.40f),new[]{new Vector2(0,.002f),new Vector2(.074f,.002f),new Vector2(.085f,.015f),new Vector2(.088f,.15f),new Vector2(.083f,.16f),new Vector2(.075f,.158f),new Vector2(.072f,.022f),new Vector2(0,.022f)},b.Mat("Ivory enamel",new Color(.68f,.67f,.57f),0,.48f),teaGroup);
             var teaMaterial=new Material(Shader.Find("Unlit/Color")){name="Amber tea surface",color=new Color(.095f,.043f,.014f)};b.owned.Add(teaMaterial);
@@ -373,6 +374,37 @@ namespace Signal.Room
                 sheet.transform.localRotation=Quaternion.Euler(15+scrap*11,scrap*57,12-scrap*9);
                 var crease=b.Cube("Paper fold",new Vector3(.024f,.014f,0),new Vector3(.06f,.006f,.08f),b.paper,sheet.transform,false);crease.transform.localRotation=Quaternion.Euler(0,0,-24);
             }
+        }
+
+        public static void SharpenPencil(Transform root,List<Object> owned)
+        {
+            var body=root.Find("Room props/Pencil");
+            if(body==null || body.parent.Find("Pencil exposed wood")!=null)return;
+            const float woodLength=.024f, leadLength=.004f;
+            float halfLength=body.localScale.y, radius=body.localScale.x*.5f;
+            Vector3 direction=-(body.localRotation*Vector3.up);
+            Vector3 tipBase=body.localPosition+direction*(halfLength-woodLength-leadLength);
+            var shader=body.GetComponent<Renderer>().sharedMaterial.shader;
+            var wood=new Material(shader){name="Pencil exposed cedar",color=new Color(.65f,.43f,.24f)};
+            var lead=new Material(shader){name="Pencil graphite",color=new Color(.025f,.028f,.031f)};
+            wood.SetFloat("_Metallic",0);wood.SetFloat("_Glossiness",.12f);
+            lead.SetFloat("_Metallic",.05f);lead.SetFloat("_Glossiness",.2f);
+            owned.Add(wood);owned.Add(lead);
+            var profiles=new[]{
+                new[]{new Vector2(0,0),new Vector2(radius,0),new Vector2(.0009f,woodLength),new Vector2(0,woodLength)},
+                new[]{new Vector2(0,woodLength),new Vector2(.0009f,woodLength),new Vector2(0,woodLength+leadLength)}
+            };
+            for(int i=0;i<2;i++)
+            {
+                var part=new GameObject(i==0?"Pencil exposed wood":"Pencil graphite tip");
+                part.transform.SetParent(body.parent,false);part.transform.localPosition=tipBase;
+                part.transform.localRotation=Quaternion.FromToRotation(Vector3.up,direction);
+                var mesh=LatheMesh.Create(profiles[i],i==0?12:8);mesh.name=i==0?"Pencil cedar tip":"Pencil graphite point";owned.Add(mesh);
+                part.AddComponent<MeshFilter>().sharedMesh=mesh;
+                part.AddComponent<MeshRenderer>().sharedMaterial=i==0?wood:lead;
+            }
+            body.localPosition-=direction*((woodLength+leadLength)*.5f);
+            var size=body.localScale;size.y=halfLength-(woodLength+leadLength)*.5f;body.localScale=size;
         }
 
         private static void PersonalDetails(Builder b)
