@@ -149,7 +149,7 @@ namespace Signal.Presentation
         }
         public void ToggleAudit()
         {
-            if(app.Stage!=AppStage.Intro && app.Stage!=AppStage.Room)return;
+            if(app.Stage!=AppStage.Room)return;
             IsAuditOpen=!IsAuditOpen;RefreshSession();
         }
         private void BuildAudit()

@@ -115,6 +115,27 @@ namespace Signal.Editor
             if (sources > 0) Debug.Log("SIGNAL RENDER: " + scene.name + ": " + sources + " small renderers combined into " + clusters + " spatial/material clusters for this build only.");
         }
 
+        private static void UpgradePowerWiring(Scene scene)
+        {
+            foreach(var root in scene.GetRootGameObjects())
+            {
+                var room=root.GetComponent<StationRoom>();if(room==null)continue;
+                var owned=new List<UnityEngine.Object>();RoomPowerWiring.Prepare(room.transform,owned);
+                foreach(var asset in owned)
+                {
+                    var mesh=(Mesh)asset;string path="Assets/_Game/Art/Generated/"+mesh.name.Replace(" ","")+".asset";
+                    var existing=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                    if(existing==null)AssetDatabase.CreateAsset(mesh,path);
+                    else
+                    {
+                        EditorUtility.CopySerialized(mesh,existing);EditorUtility.SetDirty(existing);
+                        foreach(var filter in root.GetComponentsInChildren<MeshFilter>())if(filter.sharedMesh==mesh)filter.sharedMesh=existing;
+                        UnityEngine.Object.DestroyImmediate(mesh);
+                    }
+                }
+            }
+        }
+
         private static void UpgradeRadioScale(Scene scene)
         {
             foreach(var root in scene.GetRootGameObjects())
@@ -183,6 +204,7 @@ namespace Signal.Editor
                 foreach (string name in new[] { "Title", "Dispatch" })
                 {
                     var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/" + name + ".unity");
+                    UpgradePowerWiring(scene);
                     UpgradeRadioScale(scene);
                     UpgradeMonitorTextures(scene);
                     int count = MarkScene(scene);
