@@ -7,6 +7,8 @@ Shader "Signal/Surface"
         _Glossiness ("Smoothness", Range(0,1)) = .25
         [HDR] _EmissionColor ("Emission", Color) = (0,0,0,0)
         _SurfaceKind ("Grain: 0 paint, 1 wood, 2 paper", Float) = 0
+        _Wear ("Varnish wear", Range(0,1)) = 0
+        _WearMap ("Scratches / stains / worn varnish", 2D) = "black" {}
     }
     SubShader
     {
@@ -15,8 +17,9 @@ Shader "Signal/Surface"
         CGPROGRAM
         #pragma surface surf Standard fullforwardshadows
         #pragma target 3.0
-        struct Input { float3 worldPos; };
-        fixed4 _Color; half _Metallic, _Glossiness, _SurfaceKind; half4 _EmissionColor;
+        struct Input { float3 worldPos; float3 worldNormal; };
+        fixed4 _Color; half _Metallic, _Glossiness, _SurfaceKind, _Wear; half4 _EmissionColor;
+        sampler2D _WearMap; float4 _WearMap_ST;
         float hash(float3 p) { p=frac(p*.1031); p+=dot(p,p.yzx+33.33); return frac((p.x+p.y)*p.z); }
         float noise(float3 p)
         {
@@ -37,6 +40,20 @@ Shader "Signal/Surface"
             else variation=.93+noise(p*6)*.10+fine*.045;
             o.Albedo=_Color.rgb*variation;
             o.Metallic=_Metallic; o.Smoothness=saturate(_Glossiness+(fine-.5)*.07);
+            // World-space detail survives the build-time mesh combining without stretching.
+            // Disabled on other room materials; no decals, extra geometry or update loop.
+            if(_Wear>0)
+            {
+                float top=saturate((abs(IN.worldNormal.y)-.65)*3);
+                float3 marks=tex2D(_WearMap,p.xz*_WearMap_ST.xy+_WearMap_ST.zw).rgb;
+                float bevel=4*abs(IN.worldNormal.y)*(1-abs(IN.worldNormal.y));
+                float edge=bevel*smoothstep(.32,.73,fine);
+                float wear=saturate(marks.b*.65+marks.r*.95)*top*_Wear;
+                wear=saturate(wear+edge*.22*_Wear);
+                o.Albedo=lerp(o.Albedo,o.Albedo*1.6+float3(.13,.075,.029),wear);
+                o.Albedo*=1-marks.g*top*_Wear*.68;
+                o.Smoothness=saturate(o.Smoothness-wear*.28-marks.g*top*_Wear*.12);
+            }
             o.Emission=_EmissionColor.rgb; o.Alpha=1;
         }
         ENDCG
