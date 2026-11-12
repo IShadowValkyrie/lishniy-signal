@@ -30,6 +30,7 @@ namespace Signal.Room
         private float previousPowerBlend = -1;
         private static readonly int PowerId = Shader.PropertyToID("_Power");
         public ExpeditionJournal Journal { get; private set; }
+        public JournalDrawing Drawing { get; private set; }
         public TransmissionLog Communications { get; } = new TransmissionLog();
         public string CurrentFocus { get; private set; } = "desk";
         public bool ReceiverOn => receiverOn;
@@ -81,6 +82,7 @@ namespace Signal.Room
             Signals=gameObject.AddComponent<StationSignalDisplay>();Signals.Initialize(this,director);
             gameObject.AddComponent<StationReception>().Initialize(this,director);
             NightSky=gameObject.AddComponent<StationNightSky>();NightSky.Initialize(this);
+            Drawing=gameObject.AddComponent<JournalDrawing>();Drawing.Initialize(this,director);
             if (app.Stage == AppStage.Loading || app.Stage == AppStage.Splash) SetTitleView();
         }
 
@@ -113,6 +115,11 @@ namespace Signal.Room
                 UpdateVisuals(powerChanged);
                 previousPowerBlend = powerBlend;
                 visualStateDirty = false;
+            }
+            Drawing.Tick();
+            if (Drawing.OwnsPointer)
+            {
+                if(hovered!=null){hovered=null;app.UI.SetTooltip(null,null);}return;
             }
             if (!app.UI.AcceptPhysicalInput || app.Stage != AppStage.Room || app.IsOverlayOpen || app.UI.IsAuditOpen || app.UI.InputConsumedThisFrame || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
             {
