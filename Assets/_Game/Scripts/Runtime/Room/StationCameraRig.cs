@@ -15,6 +15,9 @@ namespace Signal.Room
         private Vector3 deskPosition = new Vector3(0, 1.63f, -.83f);
         private Vector3 deskLook = new Vector3(0, 1.53f, 1.55f);
 
+        public bool IsSettled => Vector3.SqrMagnitude(transform.position-targetPosition)<.0001f
+            && Quaternion.Angle(transform.rotation,Quaternion.LookRotation(targetLook-targetPosition)*Quaternion.Euler(pitch,yaw,0))<1f;
+
         public void Initialize(StationDirector director) { app = director; }
         public void TitleView()
         {
@@ -86,7 +89,8 @@ namespace Signal.Room
             if ((app.Stage != AppStage.Room && app.Stage != AppStage.Intro) || app.IsOverlayOpen || app.UI.IsAuditOpen) { previousMouse = Input.mousePosition; return; }
             if (app.Stage==AppStage.Intro) { yaw=pitch=0; }
             if (app.UI.AcceptPhysicalInput && app.Stage==AppStage.Room && Input.GetMouseButtonDown(1)) previousMouse = Input.mousePosition;
-            if (app.UI.AcceptPhysicalInput && app.Stage==AppStage.Room && Input.GetMouseButton(1))
+            if (app.UI.AcceptPhysicalInput && app.Stage==AppStage.Room && Input.GetMouseButton(1)
+                && (app.CurrentRoom.Drawing==null||!app.CurrentRoom.Drawing.BlocksLook))
             {
                 Vector3 delta = Input.mousePosition - previousMouse;
                 yaw = Mathf.Clamp(yaw + delta.x * .065f * app.Preferences.Sensitivity, -70, 70);

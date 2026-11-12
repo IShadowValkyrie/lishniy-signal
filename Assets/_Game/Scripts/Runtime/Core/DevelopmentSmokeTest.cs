@@ -88,6 +88,7 @@ namespace Signal.Core
             yield return Click("Карта");yield return new WaitForSecondsRealtime(1.5f);
             Require(app.CurrentRoom.WorldCamera.transform.position.z>0,"Map focus failed");yield return Capture("04-map");
             yield return Click("Досье");yield return new WaitForSecondsRealtime(1.5f);yield return Capture("05-journal");
+            yield return JournalDrawingChecks.Run(app,Require,Capture);
             var journal=app.CurrentRoom.Journal;Require(journal.PageCount==24,"Journal must have 24 spreads");
             foreach(var page in new[]{journal.leftPage,journal.rightPage})
             {
@@ -152,7 +153,7 @@ namespace Signal.Core
             Require(app.CurrentRoom.Powered && app.IntroCompleted && app.CurrentRoom.Radio.IsEmergency, "Restart/skip failed");
             CheckTranscript(app);
             yield return CheckIndependentSignals(app);
-            Finish(true, "Intro timeline/quiet pause/modal restore and pause at next-line boundary, analogue band number changes, relay tuning, no system subtitles, working/emergency physical frequency, Dual Watch, handover, skip, cancellation and restart; build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, immediate achievement with in-session toast, duplicate suppression, immediate persistence, collection and restart passed.");
+            Finish(true, "Intro timeline/quiet pause/modal restore and pause at next-line boundary, analogue band number changes, relay tuning, no system subtitles, working/emergency physical frequency, Dual Watch, handover, skip, cancellation and restart; build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, notebook pencil/closed-contour eraser, per-leaf notes and drawing input isolation; immediate achievement with in-session toast, duplicate suppression, immediate persistence, collection and restart passed.");
         }
 
         private void CheckTranscript(StationDirector app)

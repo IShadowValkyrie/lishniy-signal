@@ -14,6 +14,7 @@ namespace Signal.Room
         public const int FirstSpread=-12,LastSpread=11;
         public int PageCount => LastSpread-FirstSpread+1;
         public event Action SecretOpened;
+        public event Action SpreadChanged;
         private Dossier[] entries;
         private Transform leftContent,rightContent;
         private Material portraitMaterial;
@@ -82,7 +83,7 @@ namespace Signal.Room
         {
             int next=Mathf.Clamp(CurrentPage+direction,FirstSpread,LastSpread);
             if(next==CurrentPage)return;
-            CurrentPage=next;Show();
+            CurrentPage=next;Show();SpreadChanged?.Invoke();
             if(CurrentPage==LastSpread)SecretOpened?.Invoke();
         }
         private void Show()
