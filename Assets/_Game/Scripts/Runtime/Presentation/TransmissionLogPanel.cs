@@ -17,7 +17,7 @@ namespace Signal.Presentation
     {
         private const int PageSize=6;
         private readonly TransmissionLog log;
-        private readonly VisualElement rows;
+        private readonly VisualElement rows, panel;
         private readonly Label counter, empty;
         private readonly Button previous, next;
         private readonly List<Button> filters=new List<Button>();
@@ -27,7 +27,7 @@ namespace Signal.Presentation
         {
             this.log=log;this.state=state;
             var veil=new VisualElement {name="comms-veil"};parent.Add(veil);
-            var panel=new VisualElement {name="audit-panel"};veil.Add(panel);
+            panel=new VisualElement {name="audit-panel"};veil.Add(panel);
             AddLabel(panel,"ПУ-03 / РАДИООБМЕН","audit-kicker");
             var heading=new VisualElement();heading.AddToClassList("audit-heading");panel.Add(heading);
             AddLabel(heading,"Журнал аудита","audit-title");
@@ -77,6 +77,14 @@ namespace Signal.Presentation
         {var label=new Label(text){pickingMode=PickingMode.Ignore};label.AddToClassList(style);parent.Add(label);return label;}
         private static Button AddButton(VisualElement parent,string text,Action action,Action<Button,Action> register)
         {var b=new Button{text=text,focusable=false};b.clickable=null;b.AddToClassList("menu-button");register(b,action);parent.Add(b);return b;}
+        public bool Scroll(Vector2 screenPosition,float wheel)
+        {
+            if(panel.panel==null || Mathf.Abs(wheel)<.01f)return false;
+            var point=RuntimePanelUtils.ScreenToPanel(panel.panel,new Vector2(screenPosition.x,Screen.height-screenPosition.y));
+            if(!panel.worldBound.Contains(point))return false;
+            TurnPage(wheel>0?-1:1);return true;
+        }
+        public void TurnPage(int direction) { state.Page+=Math.Sign(direction);Refresh(); }
         public void Dispose(){log.Changed-=OnChanged;}
     }
 }

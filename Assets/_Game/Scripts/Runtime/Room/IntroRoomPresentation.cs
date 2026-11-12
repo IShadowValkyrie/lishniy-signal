@@ -28,7 +28,7 @@ namespace Signal.Room
         private StationRadioDisplay radio;
         private StationNightSky nightSky;
         private WindowBlizzard weather;
-        private static readonly Vector2[] locations = { new Vector2(.28f,.47f), new Vector2(.50f,.68f), new Vector2(.74f,.36f), new Vector2(.48f,.27f) };
+        private static readonly Vector2[] locations = { new Vector2(.80f,.70f), new Vector2(.89f,.58f), new Vector2(.84f,.40f), new Vector2(.90f,.28f) };
         private static readonly int SignalModeId=Shader.PropertyToID("_SignalMode"), ContactsId=Shader.PropertyToID("_Contacts"), SpeakingId=Shader.PropertyToID("_Speaking");
 
         public void Initialize(StationRoom room)
@@ -117,7 +117,7 @@ namespace Signal.Room
                 if(channelLabels[n]!=null)
                 {
                     channelLabels[n].color=Color.Lerp(new Color(.22f,.38f,.34f),new Color(.69f,.95f,.80f),displayedSpeaking[n]);
-                    bool visible=displayedContacts[n]>.03f;
+                    bool visible=displayedContacts[n]>.03f && (Signal.Core.StationDirector.Instance.Stage!=Signal.Core.AppStage.Room || radio.OnGroupFrequency);
                     if(channelLabels[n].gameObject.activeSelf!=visible)channelLabels[n].gameObject.SetActive(visible);
                 }
             }

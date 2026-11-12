@@ -236,6 +236,11 @@ namespace Signal.Presentation
             Label(copy,"ДОСТИЖЕНИЕ ОТКРЫТО","toast-eyebrow");Label(copy,"Особый консультант","toast-title");Label(copy,"Сохранено в списке достижений","toast-description");
         }
         /// <summary>The real mouse and regression checks share this pixel-coordinate route.</summary>
+        public bool ProcessAuditScroll(Vector2 position,float wheel)
+        {
+            bool consumed=auditPanel!=null && auditPanel.Scroll(position,wheel);
+            InputConsumedThisFrame|=consumed;return consumed;
+        }
         public void ProcessPointer(Vector2 screenPosition,bool down,bool up)
         {
             InputConsumedThisFrame |= pointer != null && pointer.Process(screenPosition,down,up);
@@ -278,6 +283,7 @@ namespace Signal.Presentation
             UpdateViewport();
             introPanel?.Tick();
             InputConsumedThisFrame=false;
+            ProcessAuditScroll(Input.mousePosition,Input.mouseScrollDelta.y);
             ProcessPointer(Input.mousePosition,Input.GetMouseButtonDown(0),Input.GetMouseButtonUp(0));
             if(Input.GetMouseButtonDown(2))app.ToggleQuietPause();
             if(toast!=null && toast.style.display.value!=DisplayStyle.None)

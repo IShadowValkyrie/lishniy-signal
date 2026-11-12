@@ -7,7 +7,8 @@ namespace Signal.Room
         public static readonly Vector2[] MapNodes =
         {
             new Vector2(.19f,.20f),new Vector2(.25f,.49f),new Vector2(.51f,.75f),
-            new Vector2(.78f,.53f),new Vector2(.77f,.22f),new Vector2(.48f,.15f)
+            new Vector2(.78f,.53f),new Vector2(.77f,.22f),new Vector2(.48f,.15f),
+            new Vector2(.50f,.44f)
         };
 
         public static Texture2D Create(int variant)
@@ -31,9 +32,14 @@ namespace Signal.Room
             var dim = new Color(.23f,.37f,.41f);
             if(variant == 0)
             {
-                for(int i=0;i<MapNodes.Length;i++)
+                for(int i=0;i<6;i++)
                 {
-                    var a=MapNodes[i];var b=MapNodes[(i+1)%MapNodes.Length];
+                    var a=MapNodes[i];var b=MapNodes[(i+1)%6];
+                    Dashed(pixels,width,height,(int)(a.x*width),(int)(a.y*height),(int)(b.x*width),(int)(b.y*height),bright);
+                }
+                foreach(int branch in new[]{1,3,5})
+                {
+                    var a=MapNodes[branch];var b=MapNodes[6];
                     Dashed(pixels,width,height,(int)(a.x*width),(int)(a.y*height),(int)(b.x*width),(int)(b.y*height),bright);
                 }
                 foreach(var p in MapNodes)
@@ -41,7 +47,16 @@ namespace Signal.Room
                     int x=(int)(p.x*width),y=(int)(p.y*height);
                     Disc(pixels,width,height,x,y,12,new Color(.08f,.16f,.21f));
                     Circle(pixels,width,height,x,y,12,bright);
-                    NodeDigit(pixels,width,height,x,y,System.Array.IndexOf(MapNodes,p)+1,bright);
+                    if(p==MapNodes[0])
+                    {
+                        Line(pixels,width,height,x-7,y,x,y+7,bright,2);
+                        Line(pixels,width,height,x,y+7,x+7,y,bright,2);
+                        Line(pixels,width,height,x-5,y,x-5,y-6,bright,2);
+                        Line(pixels,width,height,x+5,y,x+5,y-6,bright,2);
+                        Line(pixels,width,height,x-5,y-6,x+5,y-6,bright,2);
+                        Rect(pixels,width,height,x-1,y-6,3,5,bright);
+                    }
+                    else NodeDigit(pixels,width,height,x,y,System.Array.IndexOf(MapNodes,p),bright);
                 }
             }
             else if(variant == 2)
@@ -68,7 +83,7 @@ namespace Signal.Room
         private static void NodeDigit(Color[] pixels,int width,int height,int cx,int cy,int digit,Color color)
         {
             // Center the visible 5x7 glyph itself, not a font line box with asymmetric ascenders.
-            string[] glyphs={"00100011000010000100001000010001110","01110100010000100010001000100011111","11110000010000101110000010000111110","00010001100101010010111110001000010","11111100001000011110000010000111110","01110100001000011110100011000101110"};
+            string[] glyphs={"00100011000010000100001000010001110","01110100010000100010001000100011111","11110000010000101110000010000111110","00010001100101010010111110001000010","11111100001000011110000010000111110","01110100001000011110100011000101110","11111000010001000100010000100001000"};
             string glyph=glyphs[digit-1];
             float massX=0,massY=0,count=0;
             for(int y=0;y<7;y++)for(int x=0;x<5;x++)if(glyph[y*5+x]=='1'){massX+=x*2+.5f;massY+=-y*2+.5f;count++;}

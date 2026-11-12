@@ -12,7 +12,7 @@ namespace Signal.Room
         public Camera WorldCamera { get; private set; }
         private StationDirector app;
         private StationCameraRig rig;
-        private bool lampOn = true, monitorsOn, exteriorOn = true, receiverOn;
+        private bool lampOn = true, monitorsOn, exteriorOn = true, receiverOn = true;
         private Light deskLight, exteriorLight;
         private Light crtLight, warmBounce;
         private StationToggleVisual[] switches;
@@ -31,6 +31,7 @@ namespace Signal.Room
         public ExpeditionJournal Journal { get; private set; }
         public TransmissionLog Communications { get; } = new TransmissionLog();
         public string CurrentFocus { get; private set; } = "desk";
+        public bool ReceiverOn => receiverOn;
         public StationRadioDisplay Radio { get; private set; }
         public StationNightSky NightSky { get; private set; }
 
@@ -49,8 +50,9 @@ namespace Signal.Room
             warmBounce = transform.Find("Lighting/Warm desk bounce").GetComponent<Light>();
             switches = GetComponentsInChildren<StationToggleVisual>();
             CommunicationsTerminal.Prepare(this);
+            RoomInspectionDetails.Prepare(this);
             foreach (var label in GetComponentsInChildren<TextMesh>())
-                if (label.name == "Screen heading" || label.name == "Screen footer" || label.name == "Map node number" || label.name == "Channel index" || label.name == "Audit shortcut") screenTexts.Add(label.GetComponent<Renderer>());
+                if (label.name == "Screen heading" || label.name == "Screen footer" || label.name == "Map node number" || label.name == "Channel index" || label.name == "Audit shortcut" || label.name == "Base annotation") screenTexts.Add(label.GetComponent<Renderer>());
             var channelIndices = new List<TextMesh>();
             foreach(var label in GetComponentsInChildren<TextMesh>())if(label.name=="Channel index")channelIndices.Add(label);
             channelIndices.Sort((a,b)=>b.transform.localPosition.y.CompareTo(a.transform.localPosition.y));
@@ -70,6 +72,7 @@ namespace Signal.Room
                 material.SetFloat("_Power", 0);
             }
             Radio=gameObject.AddComponent<StationRadioDisplay>();Radio.Initialize(this);
+            gameObject.AddComponent<StationReception>().Initialize(this,director);
             NightSky=gameObject.AddComponent<StationNightSky>();NightSky.Initialize(this);
             if (app.Stage == AppStage.Loading || app.Stage == AppStage.Splash) SetTitleView();
         }
@@ -147,6 +150,7 @@ namespace Signal.Room
             app.Sound.PlayClick();
             switch (action)
             {
+                case RoomAction.FocusChecklist: Focus("checklist"); break;
                 case RoomAction.FocusMap: Focus("map"); break;
                 case RoomAction.FocusCamera: Focus("camera"); break;
                 case RoomAction.FocusCommunications: Focus("communications"); break;

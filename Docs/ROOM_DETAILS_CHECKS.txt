@@ -1,0 +1,13 @@
+Unity 6000.6.8f1 · Linux · 12 November 2026
+PASS: final standalone room/UI regression: map-base-icon-smoke/result.txt.
+PASS: audit mouse-wheel path consumes pointer input and pages up/down; boundary clamping (short intro has one page).
+PASS: multiple-page wheel navigation checked in earlier full-prologue run (room-details-final, before checklist assertion).
+PASS: physical note raycast from desk hits Checklist hit area; inspection camera and return to desk.
+PASS: 7 map positions (base + routes 1–6); recovered contacts all on right side, x > .75.
+PASS: tuning changes terminal reception and working/emergency footer immediately, including quiet pause.
+PASS: off-frequency noise flag, correct-frequency restoration and transcript retention.
+PASS: C# 34 runtime / 37 including editor, warnings as errors; 246 unique GUIDs and references.
+PASS: Linux and Windows preview builds; Windows runtime not tested.
+Visual review: map-base.png (base icon/renumbering/central branch), cabinet-checklist.png, comms-terminal.png and comms-working-noise.png.
+Full prologue timeline, speech weights, moon and display-stability checks completed in room-details-final run; that earlier run stopped at the checklist hit assertion. Corrected with a dedicated child collider; final regression passed.
+PASS: final Editor Play Mode (playmode-map-base-icon.log); known Unity QuickSearch indexing exception remains editor-only. No standalone runtime exceptions.
