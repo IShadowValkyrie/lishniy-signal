@@ -23,6 +23,8 @@ namespace Signal.Presentation
         private readonly AuditViewState auditState=new AuditViewState();
         public bool IsAuditOpen { get; private set; }
         public bool InputConsumedThisFrame { get; private set; }
+        // Automated runs inject complete gestures through ProcessPointer; physical input stays enabled in normal play.
+        public bool AcceptPhysicalInput { get; set; } = true;
         private PanelSettings runtimePanel;
         private int viewportWidth,viewportHeight;
         private VisualElement toast;
@@ -283,9 +285,12 @@ namespace Signal.Presentation
             UpdateViewport();
             introPanel?.Tick();
             InputConsumedThisFrame=false;
-            ProcessAuditScroll(Input.mousePosition,Input.mouseScrollDelta.y);
-            ProcessPointer(Input.mousePosition,Input.GetMouseButtonDown(0),Input.GetMouseButtonUp(0));
-            if(Input.GetMouseButtonDown(2))app.ToggleQuietPause();
+            if(AcceptPhysicalInput)
+            {
+                ProcessAuditScroll(Input.mousePosition,Input.mouseScrollDelta.y);
+                ProcessPointer(Input.mousePosition,Input.GetMouseButtonDown(0),Input.GetMouseButtonUp(0));
+                if(Input.GetMouseButtonDown(2))app.ToggleQuietPause();
+            }
             if(toast!=null && toast.style.display.value!=DisplayStyle.None)
             {
                 float elapsed=Time.unscaledTime-toastStarted;

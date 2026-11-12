@@ -142,6 +142,7 @@ namespace Signal.Core
         }
         public void CloseSettings()
         {
+            Preferences.Flush();
             if(Stage==AppStage.Title){IsOverlayOpen=false;UI.ShowTitle();}
             else if(IsQuietPaused){IsOverlayOpen=false;ShowActiveView();}
             else {IsOverlayOpen=true;UI.ShowPause();}
@@ -178,6 +179,7 @@ namespace Signal.Core
             Intro.Cancel();
             Discoveries.CompleteSession(false);
             Time.timeScale = 1;
+            Preferences.Flush();
             Application.Quit();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
@@ -196,10 +198,14 @@ namespace Signal.Core
             UI.SetFade(target);
         }
 
+        private void OnApplicationFocus(bool focused) { if(!focused)Preferences?.Flush(); }
+        private void OnApplicationQuit() { Preferences?.Flush(); }
+
         private void Notify() { StateChanged?.Invoke(); }
         private void OnDestroy()
         {
             if (Instance != this) return;
+            Preferences?.Flush();
             if(Intro!=null)Intro.Cancel();
             if(Discoveries!=null){Discoveries.Found-=UI.ShowDiscoveryToast;Discoveries.Dispose();}
             Time.timeScale = 1; Instance = null;

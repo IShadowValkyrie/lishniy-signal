@@ -34,6 +34,7 @@ namespace Signal.Room
         public bool ReceiverOn => receiverOn;
         public StationRadioDisplay Radio { get; private set; }
         public StationNightSky NightSky { get; private set; }
+        public StationSignalDisplay Signals { get; private set; }
 
         public void Initialize(StationDirector director)
         {
@@ -73,6 +74,7 @@ namespace Signal.Room
                 material.SetFloat("_Power", 0);
             }
             Radio=gameObject.AddComponent<StationRadioDisplay>();Radio.Initialize(this);
+            Signals=gameObject.AddComponent<StationSignalDisplay>();Signals.Initialize(this,director);
             gameObject.AddComponent<StationReception>().Initialize(this,director);
             NightSky=gameObject.AddComponent<StationNightSky>();NightSky.Initialize(this);
             if (app.Stage == AppStage.Loading || app.Stage == AppStage.Splash) SetTitleView();
@@ -108,7 +110,7 @@ namespace Signal.Room
                 previousPowerBlend = powerBlend;
                 visualStateDirty = false;
             }
-            if (app.Stage != AppStage.Room || app.IsOverlayOpen || app.UI.IsAuditOpen || app.UI.InputConsumedThisFrame || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
+            if (!app.UI.AcceptPhysicalInput || app.Stage != AppStage.Room || app.IsOverlayOpen || app.UI.IsAuditOpen || app.UI.InputConsumedThisFrame || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
             {
                 if (hovered != null) { hovered = null; app.UI.SetTooltip(null, null); }
                 return;

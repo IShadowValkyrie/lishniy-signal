@@ -85,8 +85,8 @@ namespace Signal.Room
             }
             if ((app.Stage != AppStage.Room && app.Stage != AppStage.Intro) || app.IsOverlayOpen || app.UI.IsAuditOpen) { previousMouse = Input.mousePosition; return; }
             if (app.Stage==AppStage.Intro) { yaw=pitch=0; }
-            if (app.Stage==AppStage.Room && Input.GetMouseButtonDown(1)) previousMouse = Input.mousePosition;
-            if (app.Stage==AppStage.Room && Input.GetMouseButton(1))
+            if (app.UI.AcceptPhysicalInput && app.Stage==AppStage.Room && Input.GetMouseButtonDown(1)) previousMouse = Input.mousePosition;
+            if (app.UI.AcceptPhysicalInput && app.Stage==AppStage.Room && Input.GetMouseButton(1))
             {
                 Vector3 delta = Input.mousePosition - previousMouse;
                 yaw = Mathf.Clamp(yaw + delta.x * .065f * app.Preferences.Sensitivity, -70, 70);

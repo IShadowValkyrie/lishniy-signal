@@ -1,0 +1,9 @@
+Unity 6000.6.8f1 | NVIDIA GeForce RTX 3060 Ti/PCIe/SSE2
+908x1038; uncapped; 240 frames; fixed desk camera; player development build
+Frame time median ms: 3.075
+Frame time p95 ms: 4.350
+Batches Count: 0.0
+SetPass Calls Count: 1232.0
+Draw Calls Count: 1911.0
+Triangles Count: 452473.2
+GC Allocated In Frame: 0.0

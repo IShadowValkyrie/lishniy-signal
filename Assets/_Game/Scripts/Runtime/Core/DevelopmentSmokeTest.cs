@@ -33,6 +33,7 @@ namespace Signal.Core
             started = Time.realtimeSinceStartup;
             yield return WaitFor(() => StationDirector.Instance != null);
             var app = StationDirector.Instance;
+            app.UI.AcceptPhysicalInput=false;
             yield return WaitFor(() => app.Stage == AppStage.Splash);
             yield return new WaitForSecondsRealtime(1.9f);
             yield return Capture("00-splash");
@@ -139,6 +140,7 @@ namespace Signal.Core
             yield return WaitFor(() => app.Stage == AppStage.Room);
             Require(app.CurrentRoom.Powered && app.IntroCompleted && app.CurrentRoom.Radio.IsEmergency, "Restart/skip failed");
             CheckTranscript(app);
+            yield return CheckIndependentSignals(app);
             Finish(true, "Intro timeline/quiet pause/modal restore and pause at next-line boundary, analogue band number changes, relay tuning, no system subtitles, working/emergency physical frequency, Dual Watch, handover, skip, cancellation and restart; build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, pending discovery with no in-session notification, achievement at session end, persistence, collection and restart passed.");
         }
 
@@ -321,7 +323,7 @@ namespace Signal.Core
             Require(app.CurrentRoom.transform.Find("Instruments/Map terminal/Base annotation")!=null,"Station base marker missing");
             Require(MonitorTextureFactory.MapNodes.Length==7,"Central map junction missing");
             var mapMaterial=app.CurrentRoom.transform.Find("Instruments/Map terminal").GetComponentInChildren<MonitorSurface>().GetComponent<Renderer>().sharedMaterial;
-            for(int contact=0;contact<4;contact++)Require(mapMaterial.GetVector("_Contact"+contact).x>.75f,"Recovered contact is too close to base");
+            Require(mapMaterial.GetFloat("_SignalMode")==0 && !mapMaterial.HasProperty("_Contact0"),"Map must not expose received people or position uniforms");
             yield return Capture("map-base");
             yield return Click("Общий вид");yield return new WaitForSecondsRealtime(.8f);
             var note=app.CurrentRoom.transform.Find("Room props/Cabinet door/Routine checklist");
@@ -333,6 +335,33 @@ namespace Signal.Core
             Require(app.CurrentRoom.CurrentFocus=="checklist" && app.CurrentRoom.WorldCamera.transform.position.x>2,"Checklist inspection focus failed");
             yield return Capture("cabinet-checklist");Require(noteClickable,"Checklist cannot be clicked from desk: "+noteHit);
             yield return Click("Общий вид");yield return new WaitForSecondsRealtime(.8f);
+        }
+
+        private IEnumerator CheckIndependentSignals(StationDirector app)
+        {
+            var room=app.CurrentRoom;
+            Require(room.GetComponents<StationSignalDisplay>().Length==1,"Repeated session duplicated signal presenters");
+            Require(room.GetComponents<WindowBlizzard>().Length==1,"Repeated session duplicated blizzard presenters");
+            var log=new Signal.Communications.TransmissionLog();
+            int entriesChanged=0, speechChanged=0;
+            log.EntriesChanged+=()=>entriesChanged++;log.Changed+=()=>speechChanged++;
+            log.Record(2,"ГОЛОС","Проверка");log.EndSpeech();
+            Require(entriesChanged==1 && speechChanged==2,"Ending speech rebuilt the unchanged transcript");
+            var map=room.transform.Find("Instruments/Map terminal").GetComponentInChildren<MonitorSurface>().GetComponent<Renderer>().sharedMaterial;
+            Require(map.GetFloat("_SignalMode")==0 && !map.HasProperty("_Contact0"),"Map still has live personnel tracking");
+            room.Communications.Record(2,"ГОЛОС","Проверка независимого индикатора");
+            yield return new WaitForSecondsRealtime(.3f);
+            Require(room.Signals.SpeakingWeights.z>.98f && room.Signals.SpeakingWeights.x<.02f,"New speech after prologue did not highlight its received channel");
+            app.ToggleQuietPause();room.Communications.EndSpeech();
+            yield return new WaitForSecondsRealtime(.3f);
+            Require(room.Signals.SpeakingWeights.z>.98f,"Quiet pause advanced speech animation");
+            room.Radio.Tune(false);
+            foreach(var label in room.GetComponentsInChildren<TextMesh>(true))
+                if(label.name=="Channel index")Require(!label.gameObject.activeSelf,"Off-frequency channel index remained visible on pause");
+            room.Radio.Tune(true);app.ToggleQuietPause();
+            yield return new WaitForSecondsRealtime(.3f);
+            Require(room.Signals.SpeakingWeights==Vector4.zero,"Speech did not return to idle after resume");
+            Debug.Log("SIGNAL AUDIT: independent post-prologue speech, idle, quiet pause, tuning, transcript event isolation and one presenter per session passed");
         }
 
         private IEnumerator CheckMoonLayers(StationDirector app)
@@ -547,6 +576,7 @@ namespace Signal.Core
         }
         private void Update()
         {
+            if(Input.GetMouseButtonDown(0)||Input.GetMouseButtonDown(1)||Input.GetMouseButtonDown(2))Debug.Log("SIGNAL AUTOMATION: ignored physical mouse gesture during injected-input run");
             if (!finished && Time.realtimeSinceStartup - started > 300) Finish(false, "Player smoke test timed out");
         }
         private void Finish(bool passed, string message)

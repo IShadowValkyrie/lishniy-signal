@@ -1,0 +1,19 @@
+PRE-GAMEPLAY AUDIT CHECKS — 12 November 2026
+Unity 6000.6.8f1 / Built-in
+
+PASS: Tools/validate_assets.py — 250 unique GUIDs, metadata, scene references.
+PASS: Tools/compile_check.py — 36 runtime and 39 total C# files, warnings as errors.
+PASS: actual Editor Play Mode — title, arrival, settings, pause, camera, menu, restart.
+PASS: full Linux development intro — every phase, sequential voices, no system subtitles, stable map during silence (0 / 12288 changed pixels), skip, cancellation, restart.
+PASS: independent speech after intro, pause/resume, retuning, transcript event isolation, one signal and weather presenter per repeated session.
+PASS: final Linux non-development preview — isolated-input smoke test, all UI/power/notebook/achievement/intro checks.
+PASS: Linux and Windows non-development previews built.
+NOT RUN: execution on Windows hardware.
+
+One earlier non-isolated preview run failed the absolute notebook-page assumption (Next dossier failed). An unchanged repeat passed. Cause was not established. Automated smoke now ignores physical mouse input and injects gestures through the normal ProcessPointer route; normal gameplay input remains enabled. Final isolated preview passed. No claim that a reproducible gameplay bug was diagnosed from that earlier failure.
+
+Runtime exception scan: no application exceptions in the successful standalone runs.
+Editor limitation: existing Unity QuickSearch indexing ArgumentOutOfRangeException occurred; Play Mode itself passed. This is not reported as a resolved editor issue.
+
+Logs retained in authoring workspace: audit-final/full-intro.log, preview-repeat.log, isolated-preview.log, playmode.log, build-previews-final.log, probe.log.
+Full report: PRE_GAMEPLAY_AUDIT.md. Raw local rendering sample: Performance/pre-gameplay-audit.txt.

@@ -48,7 +48,8 @@ namespace Signal.Room
         }
         private void CreateTuningControl(Transform receiver)
         {
-            if(receiver.Find("Frequency tuning knob")!=null)return;
+            tuningKnob=receiver.Find("Frequency tuning knob");
+            if(tuningKnob!=null)return;
             var volume=receiver.Find("Power and volume");
             Material black=volume.GetComponent<Renderer>().sharedMaterial;
             Material metal=receiver.Find("Receiver body").GetComponent<Renderer>().sharedMaterial;
