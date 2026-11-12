@@ -347,9 +347,10 @@ namespace Signal.Room
             for(int i=0;i<15;i++)
             {
                 int level=i/5;float height=.30f+(i%3)*.05f;
+                float shelfTop=.15f+level*.63f+.07f*.5f;
                 var mat=b.Mat("File color "+i,new Color(.18f+(i%4)*.045f,.19f+(i%3)*.035f,.16f+(i%2)*.02f),0,.1f);
-                b.Cube("Archive folder",new Vector3(-3.02f+i%5*.115f,.22f+level*.63f+height*.5f,1.43f),new Vector3(.085f,height,.40f),mat,shelf);
-                b.Cube("Folder label",new Vector3(-3.02f+i%5*.115f,.22f+level*.63f+height*.65f,1.222f),new Vector3(.055f,.05f,.004f),b.paper,shelf,false);
+                b.Cube("Archive folder",new Vector3(-3.02f+i%5*.115f,shelfTop+height*.5f,1.43f),new Vector3(.085f,height,.40f),mat,shelf);
+                b.Cube("Folder label",new Vector3(-3.02f+i%5*.115f,shelfTop+height*.65f,1.222f),new Vector3(.055f,.05f,.004f),b.paper,shelf,false);
             }
             b.Cube("Wall chart back",new Vector3(3.43f,2.15f,-.3f),new Vector3(.035f,1.15f,1.6f),b.wood,g);
             b.Cube("Wall chart paper",new Vector3(3.405f,2.15f,-.3f),new Vector3(.007f,1.02f,1.47f),b.paper,g,false);

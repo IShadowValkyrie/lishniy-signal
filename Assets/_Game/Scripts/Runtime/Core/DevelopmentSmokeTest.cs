@@ -53,6 +53,7 @@ namespace Signal.Core
             yield return new WaitForSecondsRealtime(1);
             Require(app.CurrentRoom.Powered, "Room power missing");CheckWorkstation(app);
             yield return Capture("02-room");
+            yield return CaptureRoomView("bookshelf-grounded",new Vector3(-2.65f,1.1f,-1.1f),new Vector3(-2.775f,1.1f,1.45f));
             CheckTranscript(app);
             yield return CheckCommunications(app);
             yield return CaptureRoomView("power-lamp-feed",new Vector3(-2.54f,1.90f,.15f),new Vector3(-1.87f,1.22f,1.52f));
