@@ -58,7 +58,7 @@ namespace Signal.Narrative
             {
                 BeatIndex = i; BeatElapsed = 0; next = false; Beat = script.beats[i];
                 CurrentSignalSlot = Beat.phase == "emergency" && Beat.signals > 0 ? arrivalOrder[Beat.signals - 1] : -1;
-                CurrentSpeakerSlot=Beat.kind=="line" && Beat.speaker!="ДЕЖУРНЫЙ" ? (Beat.phase=="emergency"?CurrentSignalSlot:TransmissionLog.KnownCrewSlot(Beat.speaker)) : -1;
+                CurrentSpeakerSlot=SpeakerSlot(Beat);
                 if(Beat.kind=="line")app.CurrentRoom.Communications.Record(CurrentSpeakerSlot,Beat.speaker,Beat.text);
                 else app.CurrentRoom.Communications.EndSpeech();
                 if(Beat.kind=="jump")app.CurrentRoom.ReturnToDesk();
@@ -90,7 +90,23 @@ namespace Signal.Narrative
         {
             if (app.Stage != AppStage.Intro) return;
             if (routine != null) StopCoroutine(routine);
-            routine = null; Finish();
+            routine = null;
+            // Skipping changes presentation, not what happened in this shift.
+            var log=app.CurrentRoom.Communications;
+            if(Beat!=null)log.Tick(Mathf.Max(0,Beat.seconds-BeatElapsed));
+            for(int i=BeatIndex+1;i<script.beats.Length;i++)
+            {
+                var skipped=script.beats[i];
+                if(skipped.phase!="departure" && skipped.phase!="jump")log.AdvanceTwoHours();
+                if(skipped.kind=="line")log.Record(SpeakerSlot(skipped),skipped.speaker,skipped.text);
+                log.Tick(skipped.seconds);
+            }
+            Finish();
+        }
+        private int SpeakerSlot(IntroBeat beat)
+        {
+            if(beat.kind!="line" || beat.speaker=="ДЕЖУРНЫЙ")return -1;
+            return beat.phase=="emergency" && beat.signals>0?arrivalOrder[beat.signals-1]:TransmissionLog.KnownCrewSlot(beat.speaker);
         }
         private void Finish()
         {

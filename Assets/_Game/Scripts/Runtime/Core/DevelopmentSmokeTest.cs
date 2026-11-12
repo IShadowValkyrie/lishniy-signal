@@ -4,6 +4,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Signal.Room;
+using Signal.Narrative;
 
 namespace Signal.Core
 {
@@ -51,7 +52,11 @@ namespace Signal.Core
             yield return new WaitForSecondsRealtime(1);
             Require(app.CurrentRoom.Powered, "Room power missing");CheckWorkstation(app);
             yield return Capture("02-room");
+            CheckTranscript(app);
             yield return CheckCommunications(app);
+            yield return CaptureRoomView("power-lamp-feed",new Vector3(-2.54f,1.90f,.15f),new Vector3(-1.87f,1.22f,1.52f));
+            yield return CaptureRoomView("power-rear-connections",new Vector3(-.8f,2.8f,3.12f),new Vector3(-.8f,1.35f,1.66f));
+            yield return CaptureRoomView("power-wall-strip",new Vector3(-2.6f,1.30f,2.5f),new Vector3(-2.65f,1.25f,3.4f));
             yield return CheckPowerVisuals(app);
             yield return CheckQuietPause(app);
             yield return Click("Ⅱ   Пауза");
@@ -133,7 +138,26 @@ namespace Signal.Core
             yield return Click("Пропустить вступление");
             yield return WaitFor(() => app.Stage == AppStage.Room);
             Require(app.CurrentRoom.Powered && app.IntroCompleted && app.CurrentRoom.Radio.IsEmergency, "Restart/skip failed");
+            CheckTranscript(app);
             Finish(true, "Intro timeline/quiet pause/modal restore and pause at next-line boundary, analogue band number changes, relay tuning, no system subtitles, working/emergency physical frequency, Dual Watch, handover, skip, cancellation and restart; build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, pending discovery with no in-session notification, achievement at session end, persistence, collection and restart passed.");
+        }
+
+        private void CheckTranscript(StationDirector app)
+        {
+            var beats=JsonUtility.FromJson<IntroScript>(Resources.Load<TextAsset>("Settings/IntroScript").text).beats;
+            var entries=app.CurrentRoom.Communications.Entries;int expected=0;
+            foreach(var beat in beats)if(beat.kind=="line" && !string.IsNullOrWhiteSpace(beat.text))
+            {
+                Require(expected<entries.Count && entries[expected].Text==beat.text,"Skip omitted or duplicated a transcript line");expected++;
+            }
+            Require(entries.Count==expected,"Transcript length differs after skip/completion");
+            app.Intro.Skip();Require(entries.Count==expected,"Repeated skip duplicated transcript");
+            for(int slot=0;slot<4;slot++)
+            {
+                bool found=false;foreach(var entry in entries)if(entry.Slot==slot)found=true;
+                Require(found,"Skipped intro left an empty signal filter "+slot);
+            }
+            Require(entries[entries.Count-1].Time.StartsWith("00:"),"Skipped transcript lost two-hour time jump");
         }
 
         private IEnumerator CheckIntro(StationDirector app)
@@ -158,17 +182,12 @@ namespace Signal.Core
             app.Intro.Next(); yield return new WaitForSecondsRealtime(.7f);
             Require(app.IsQuietPaused && app.Intro.BeatIndex == index && Mathf.Abs(app.Intro.BeatElapsed - elapsed) < .001f, "Quiet pause did not freeze subtitle timeline");
             yield return Capture("intro-02-quiet-pause");
-            int logCount=app.CurrentRoom.Communications.Entries.Count;
-            yield return Click("Связь");yield return new WaitForSecondsRealtime(.8f);
-            Require(app.CurrentRoom.WorldCamera.transform.position.x>.5f,"Communications zoom still targets the physical radio");
-            yield return Click("Журнал аудита");
-            Require(app.UI.IsAuditOpen && app.IsQuietPaused,"Opening audit changed quiet pause");
-            yield return Click("01");yield return Capture("comms-audit-paused");
-            app.ToggleQuietPause();app.ToggleQuietPause();
-            var selected=app.UI.GetComponent<UIDocument>().rootVisualElement.Query<Button>().ToList().Find(b=>b.text=="01");
-            Require(selected!=null && selected.ClassListContains("audit-selected"),"Quiet pause lost audit filter");
-            Require(app.CurrentRoom.Communications.Entries.Count==logCount,"UI recreation duplicated a received transmission");
-            yield return Click("Закрыть  ×");yield return Click("К пульту");
+            var introRoot=app.UI.GetComponent<UIDocument>().rootVisualElement;
+            foreach(var button in introRoot.Query<Button>().ToList())Require(button.text!="Связь" && button.text!="Журнал аудита" && button.text!="К пульту","Inspection controls appeared during cutscene");
+            app.UI.ToggleAudit();Require(!app.UI.IsAuditOpen,"Audit opened during cutscene");
+            bool beforeEmergency=app.CurrentRoom.Radio.IsEmergency;
+            app.CurrentRoom.SendMessage("Execute",RoomAction.TuneFrequency);
+            Require(app.CurrentRoom.Radio.IsEmergency==beforeEmergency,"World item was usable during cutscene");
 
             yield return Click("▶   Продолжить");
             yield return Click("Ⅱ   Пауза");
@@ -256,6 +275,8 @@ namespace Signal.Core
             var shortcut=app.CurrentRoom.transform.Find("Instruments/Radio terminal/Audit shortcut");
             var point=app.CurrentRoom.WorldCamera.WorldToScreenPoint(shortcut.position);
             Require(Physics.Raycast(app.CurrentRoom.WorldCamera.ScreenPointToRay(point),out var hit,8) && hit.collider.GetComponentInParent<StationInteractable>().action==RoomAction.OpenAudit,"Monitor audit shortcut is occluded");
+            var heading=shortcut.parent.Find("Screen heading").GetComponent<TextMesh>();var shortcutText=shortcut.GetComponent<TextMesh>();
+            Require(heading.font==shortcutText.font && heading.fontSize==shortcutText.fontSize && heading.characterSize==shortcutText.characterSize && Mathf.Abs(heading.transform.localPosition.y-shortcut.localPosition.y)<.0001f,"Monitor headings have mismatched typography/baselines");
             yield return Capture("comms-terminal");
             yield return Click("Журнал аудита");Require(app.UI.IsAuditOpen && !app.IsPaused,"Audit must not automatically stop time");
             yield return Capture("comms-audit");
@@ -365,15 +386,16 @@ namespace Signal.Core
             Debug.Log("SIGNAL STABLE DISPLAY: "+changed+" changed pixels / "+before.Length);
         }
 
-        private IEnumerator CaptureRadio(string name)
+        private IEnumerator CaptureRadio(string name) => CaptureRoomView(name,new Vector3(-.95f,1.4f,.46f),new Vector3(-.95f,1.23f,.95f));
+        private IEnumerator CaptureRoomView(string name,Vector3 viewPosition,Vector3 look)
         {
             // Diagnostics must never move the player's camera, even for one presented frame.
             var source=StationDirector.Instance.CurrentRoom.WorldCamera;
             Vector3 position=source.transform.position;Quaternion rotation=source.transform.rotation;
             var viewObject=new GameObject("[Offscreen radio capture]");var view=viewObject.AddComponent<Camera>();
             view.CopyFrom(source);view.enabled=false;
-            view.transform.position=new Vector3(-.95f,1.4f,.46f);
-            view.transform.LookAt(new Vector3(-.95f,1.23f,.95f));
+            view.transform.position=viewPosition;
+            view.transform.LookAt(look);
             var target=RenderTexture.GetTemporary(1280,720,24,RenderTextureFormat.ARGB32);
             var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
             var previous=RenderTexture.active;
@@ -479,6 +501,10 @@ namespace Signal.Core
 
         private void CheckWorkstation(StationDirector app)
         {
+            var wires=app.CurrentRoom.transform.Find("Power wiring");
+            Require(wires!=null && wires.Find("Lamp feed")!=null,"Lamp mains lead missing");
+            for(int i=0;i<3;i++)Require(wires.Find("Monitor feed "+i)!=null,"Monitor mains lead missing");
+            Require(wires.GetComponentsInChildren<MeshFilter>().Length==2,"Wiring must use two meshes rather than per-segment renderers");
             var instruments=app.CurrentRoom.transform.Find("Instruments");
             var center=instruments.Find("Security terminal");
             var left=instruments.Find("Map terminal");var right=instruments.Find("Radio terminal");

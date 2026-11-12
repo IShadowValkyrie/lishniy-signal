@@ -51,6 +51,7 @@ namespace Signal.Room
             switches = GetComponentsInChildren<StationToggleVisual>();
             CommunicationsTerminal.Prepare(this);
             RoomInspectionDetails.Prepare(this);
+            RoomPowerWiring.Prepare(transform,ownedAssets);
             foreach (var label in GetComponentsInChildren<TextMesh>())
                 if (label.name == "Screen heading" || label.name == "Screen footer" || label.name == "Map node number" || label.name == "Channel index" || label.name == "Audit shortcut" || label.name == "Base annotation") screenTexts.Add(label.GetComponent<Renderer>());
             var channelIndices = new List<TextMesh>();
@@ -107,14 +108,13 @@ namespace Signal.Room
                 previousPowerBlend = powerBlend;
                 visualStateDirty = false;
             }
-            if ((app.Stage != AppStage.Room && app.Stage != AppStage.Intro) || app.IsOverlayOpen || app.UI.IsAuditOpen || app.UI.InputConsumedThisFrame || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
+            if (app.Stage != AppStage.Room || app.IsOverlayOpen || app.UI.IsAuditOpen || app.UI.InputConsumedThisFrame || Input.GetMouseButton(1) || app.UI.IsPointerOverControl(Input.mousePosition))
             {
                 if (hovered != null) { hovered = null; app.UI.SetTooltip(null, null); }
                 return;
             }
             StationInteractable target = null;
             if (Physics.Raycast(WorldCamera.ScreenPointToRay(Input.mousePosition), out var hit, 8f)) target = hit.collider.GetComponentInParent<StationInteractable>();
-            if(app.Stage==AppStage.Intro && (target==null || (target.action!=RoomAction.FocusCommunications && target.action!=RoomAction.OpenAudit)))target=null;
             if (target != hovered)
             {
                 hovered = target; app.UI.SetTooltip(target == null ? null : target.displayName, target == null ? null : target.prompt);
@@ -147,6 +147,7 @@ namespace Signal.Room
 
         private void Execute(RoomAction action)
         {
+            if(app.Stage!=AppStage.Room)return;
             app.Sound.PlayClick();
             switch (action)
             {

@@ -12,12 +12,13 @@ namespace Signal.Room
             interaction.action=RoomAction.FocusCommunications;interaction.displayName="Терминал связи";interaction.prompt="Нажмите, чтобы приблизить монитор";
             if(monitor.Find("Audit shortcut")!=null)return;
             var go=new GameObject("Audit shortcut");go.transform.SetParent(monitor,false);
-            go.transform.localPosition=new Vector3(.14f,.27f,-.338f);
-            var font=Resources.Load<Font>("Fonts/DejaVuSansMono");
-            var text=go.AddComponent<TextMesh>();text.text="ЖУРНАЛ АУДИТА →";text.font=font;text.fontSize=64;text.characterSize=.023f*.25f;
-            text.anchor=TextAnchor.MiddleCenter;text.color=new Color(.38f,.67f,.59f);
+            var heading=monitor.Find("Screen heading").GetComponent<TextMesh>();
+            go.transform.localPosition=new Vector3(.335f,heading.transform.localPosition.y,heading.transform.localPosition.z);
+            var font=heading.font;
+            var text=go.AddComponent<TextMesh>();text.text="ЖУРНАЛ АУДИТА →";text.font=font;text.fontSize=heading.fontSize;text.characterSize=heading.characterSize;
+            text.anchor=TextAnchor.MiddleRight;text.alignment=TextAlignment.Right;text.color=heading.color;
             go.GetComponent<MeshRenderer>().sharedMaterial=font.material;
-            go.AddComponent<BoxCollider>().size=new Vector3(.44f,.065f,.018f);
+            var collider=go.AddComponent<BoxCollider>();collider.size=new Vector3(.49f,.065f,.018f);collider.center=new Vector3(-.245f,0,0);
             var button=go.AddComponent<StationInteractable>();button.action=RoomAction.OpenAudit;button.displayName="Журнал аудита";button.prompt="Открыть записи радиообмена";
         }
     }
