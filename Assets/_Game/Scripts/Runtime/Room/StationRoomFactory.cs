@@ -79,10 +79,7 @@ namespace Signal.Room
                 if(go.GetComponent<Collider>()==null)go.AddComponent<BoxCollider>();
                 var i=go.AddComponent<StationInteractable>();i.action=action;i.displayName=title;i.prompt=prompt;
             }
-            public Light Light(string name,Vector3 p,Color color,float intensity,float range,Transform parent,LightType type=LightType.Point)
-            {
-                var go=new GameObject(name);go.transform.SetParent(parent,false);go.transform.localPosition=p;var light=go.AddComponent<Light>();light.type=type;light.color=color;light.intensity=intensity;light.range=range;light.shadows=LightShadows.Soft;return light;
-            }
+
         }
 
         public static void Build(Transform root,StationSettings settings,List<Object> owned)
@@ -494,20 +491,7 @@ namespace Signal.Room
             var material=new Material(Shader.Find("Signal/Snow")){name="Snow particles"};renderer.sharedMaterial=material;b.owned.Add(material);
         }
 
-        private static void Lighting(Builder b)
-        {
-            var g=b.Group("Lighting");
-            RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor=new Color(.16f,.18f,.20f);RenderSettings.ambientEquatorColor=new Color(.085f,.09f,.085f);RenderSettings.ambientGroundColor=new Color(.04f,.038f,.033f);
-            RenderSettings.fog=true;RenderSettings.fogColor=new Color(.045f,.07f,.11f);RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogDensity=.008f;
-            var moon=b.Light("Moon",new Vector3(0,6,0),new Color(.35f,.49f,.68f),.28f,100,g,LightType.Directional);moon.transform.rotation=Quaternion.Euler(35,-145,0);
-            var lamp=b.Light("Desk lamp light",new Vector3(-1.42f,1.766f,.983f),b.settings.warmLight,3f,3.8f,g,LightType.Spot);lamp.shadowStrength=.4f;lamp.spotAngle=85;lamp.innerSpotAngle=55;lamp.transform.rotation=Quaternion.LookRotation(new Vector3(.45f,-.86f,-.22f));
-            var window=b.Light("Window fill",new Vector3(.2f,2.5f,3.05f),new Color(.21f,.40f,.58f),.8f,6,g);window.shadows=LightShadows.None;
-            var ceiling=b.Light("Ceiling fill",new Vector3(-.5f,3.15f,-.9f),new Color(.9f,.85f,.72f),1.0f,6,g);ceiling.shadows=LightShadows.None;
-            var bounce=b.Light("Warm desk bounce",new Vector3(.1f,2.1f,-.25f),new Color(1,.86f,.68f),1.4f,4,g);bounce.shadows=LightShadows.None;
-            var monitor=b.Light("CRT bounce",new Vector3(0,1.55f,1.10f),b.settings.screenLight,.38f,2.5f,g);monitor.shadows=LightShadows.None;
-            b.Light("Exterior lamp light",new Vector3(2.3f,2.7f,5.0f),new Color(.5f,.62f,.75f),2,12,g);
-        }
+        private static void Lighting(Builder b) => StationLighting.Build(b.root,b.settings);
 
         private static void CreateCamera(Builder b)
         {
