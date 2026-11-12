@@ -121,6 +121,7 @@ namespace Signal.Editor
             {
                 var room=root.GetComponent<StationRoom>();if(room==null)continue;
                 var owned=new List<UnityEngine.Object>();RoomPowerWiring.Prepare(room.transform,owned);
+                RoomPowerWiring.ValidateDeskClearance(room.transform);
                 foreach(var asset in owned)
                 {
                     var mesh=(Mesh)asset;string path="Assets/_Game/Art/Generated/"+mesh.name.Replace(" ","")+".asset";

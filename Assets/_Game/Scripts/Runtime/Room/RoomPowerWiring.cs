@@ -9,11 +9,11 @@ namespace Signal.Room
         public static void Prepare(Transform room,List<Object> owned)
         {
             var previous=room.Find("Power wiring");
-            if(previous!=null && previous.Find("Grouped power layout")!=null)return;
+            if(previous!=null && previous.Find("Grouped power layout v2")!=null)return;
             if(previous!=null)Remove(previous.gameObject);
             var obsolete=room.Find("Instruments/Receiver mains connection");if(obsolete!=null)Remove(obsolete.gameObject);
             var root=new GameObject("Power wiring").transform;root.SetParent(room,false);
-            var version=new GameObject("Grouped power layout").transform;version.SetParent(root,false);
+            var version=new GameObject("Grouped power layout v2").transform;version.SetParent(root,false);
             var rubber=room.Find("Instruments/Desk lamp/Lamp base").GetComponent<Renderer>().sharedMaterial;
             var ivory=room.Find("Room props/Cabinet door/Routine checklist").GetComponent<Renderer>().sharedMaterial;
             var dark=new Geometry();var light=new Geometry();
@@ -24,19 +24,34 @@ namespace Signal.Room
             dark.Tube(new[]{new Vector3(-1.58f,.90f,3.38f),new Vector3(-1.66f,.88f,3.32f),new Vector3(-1.76f,.87f,3.32f),new Vector3(-1.87f,.90f,3.33f)},.007f);
             var lamp=room.Find("Instruments/Desk lamp/Lamp base");
             var start=lamp.position+new Vector3(0,-.005f,.15f);
-            Lead(root,dark,"Lamp feed",start,0,new[]{start,new Vector3(-1.88f,1.119f,1.25f),new Vector3(-2.12f,1.119f,1.46f),new Vector3(-2.20f,1.119f,1.83f),new Vector3(-2.20f,1.02f,2.08f),new Vector3(-1.70f,.95f,2.18f),new Vector3(-1.45f,.72f,3.14f)});
+            Lead(root,dark,"Lamp feed",start,0,new[]{start,new Vector3(-1.88f,1.119f,1.25f),new Vector3(-2.12f,1.119f,1.46f),new Vector3(-2.20f,1.119f,1.83f),new Vector3(-2.20f,1.119f,2.02f),new Vector3(-2.20f,1.02f,2.14f),new Vector3(-1.70f,.95f,2.18f),new Vector3(-1.45f,.72f,3.14f)});
             for(int i=0;i<3;i++)
             {
                 var monitor=room.Find("Instruments/"+new[]{"Map terminal","Security terminal","Radio terminal"}[i]);
                 start=monitor.TransformPoint(new Vector3(.22f,-.19f,.317f));
                 dark.Box(monitor.TransformPoint(new Vector3(.22f,-.19f,.302f)),new Vector3(.07f,.05f,.035f),monitor.rotation);
                 float portX=-1.25f+i*.2f;
-                Lead(root,dark,"Monitor feed "+i,start,i+1,new[]{start,start+monitor.forward*.10f,start+monitor.forward*.18f+Vector3.down*.18f,new Vector3(start.x,.95f-i*.015f,2.16f),new Vector3(portX,.91f-i*.015f,2.30f),new Vector3(portX,.72f,3.14f)});
+                Lead(root,dark,"Monitor feed "+i,start,i+1,new[]{start,start+monitor.forward*.10f,new Vector3((start+monitor.forward*.18f).x,1.24f,2.04f),new Vector3(start.x,.95f-i*.015f,2.20f),new Vector3(portX,.91f-i*.015f,2.30f),new Vector3(portX,.72f,3.14f)});
             }
             var radio=room.Find("Instruments/Shortwave receiver");start=radio.TransformPoint(new Vector3(-.20f,.055f,.18f));
-            Lead(root,dark,"Radio feed",start,4,new[]{start,new Vector3(-1.23f,1.118f,1.25f),new Vector3(-1.56f,1.118f,1.68f),new Vector3(-1.56f,1.00f,2.10f),new Vector3(-.65f,.91f,2.32f),new Vector3(-.65f,.72f,3.14f)});
+            Lead(root,dark,"Radio feed",start,4,new[]{start,new Vector3(-1.23f,1.118f,1.25f),new Vector3(-1.56f,1.118f,1.68f),new Vector3(-1.56f,1.118f,2.02f),new Vector3(-1.56f,1.00f,2.14f),new Vector3(-.65f,.91f,2.32f),new Vector3(-.65f,.72f,3.14f)});
             dark.Box(new Vector3(-.56f,.90f,3.343f),new Vector3(.035f,.065f,.023f),Quaternion.identity);
             dark.Build(root,"Power leads and plugs",rubber,owned);light.Build(root,"Power strip and outlet",ivory,owned);
+        }
+        public static void ValidateDeskClearance(Transform room)
+        {
+            var desk=room.Find("Desk");var wire=room.Find("Power wiring/Power leads and plugs");
+            if(desk==null || wire==null)throw new System.InvalidOperationException("Desk or wiring missing");
+            var solids=new List<Bounds>();
+            foreach(var renderer in desk.GetComponentsInChildren<Renderer>())
+                if(renderer.name.StartsWith("Walnut top plank") || renderer.name=="Front edge")solids.Add(renderer.bounds);
+            var mesh=wire.GetComponent<MeshFilter>().sharedMesh;
+            foreach(var vertex in mesh.vertices)
+            {
+                var point=wire.TransformPoint(vertex);
+                foreach(var solid in solids)
+                    if(solid.Contains(point))throw new System.InvalidOperationException("Power cable intersects tabletop at "+point);
+            }
         }
         private static void Remove(GameObject item)
         {
@@ -71,7 +86,9 @@ namespace Signal.Room
                     for(int j=0;j<steps;j++)
                     {
                         float t=j/(float)steps;
-                        points.Add(.5f*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t));
+                        var point=.5f*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
+                        // Keep height within the segment endpoints: a spline must not sag into the tabletop.
+                        point.y=Mathf.Lerp(b.y,c.y,Mathf.SmoothStep(0,1,t));points.Add(point);
                     }
                 }
                 points.Add(controls[controls.Length-1]);int first=vertices.Count;
