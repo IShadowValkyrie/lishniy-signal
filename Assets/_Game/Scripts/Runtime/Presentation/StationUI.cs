@@ -213,7 +213,7 @@ namespace Signal.Presentation
         public void ShowDiscoveries()
         {
             bool found=app.Discoveries.ConsultantFound;
-            var panel=Modal("Достижения", "Маленькие открытия, оставшиеся после смены.");
+            var panel=Modal("Достижения", "Находки, сделанные во время смены.");
             Label(panel,(found?"01":"00")+" / 01   ДОСТИЖЕНИЙ","collection-progress");
             var card=new VisualElement();card.AddToClassList("discovery-card");panel.Add(card);
             if(found)
@@ -231,7 +231,7 @@ namespace Signal.Presentation
         private void HideToast(){if(toast!=null)toast.style.display=DisplayStyle.None;}
         public void ShowDiscoveryToast()
         {
-            if(app.Stage!=AppStage.Title)return;
+            if(app.Stage!=AppStage.Room)return;
             app.Sound.PlayConfirm();toast.Clear();toastStarted=Time.unscaledTime;toast.style.display=DisplayStyle.Flex;
             var badge=new VisualElement();badge.AddToClassList("toast-badge");badge.pickingMode=PickingMode.Ignore;toast.Add(badge);Label(badge,"✦","toast-star");
             var copy=new VisualElement {pickingMode=PickingMode.Ignore};copy.AddToClassList("toast-copy");toast.Add(copy);

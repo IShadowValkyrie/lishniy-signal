@@ -101,18 +101,25 @@ namespace Signal.Core
             journal.Turn(-1);Require(journal.CurrentPage==-12,"Journal turned past left boundary");journal.Turn(12);Require(journal.CurrentPage==0,"Initial dossier position failed");
             int notifications=0;app.Discoveries.Found+=()=>notifications++;
             for(int i=0;i<11;i++)journal.Turn(1);
-            Require(journal.CurrentPage==11&&app.Discoveries.ConsultantPending&&!app.Discoveries.ConsultantFound,"Secret must be pending, not awarded during play");
-            Require(app.UI.GetComponent<UIDocument>().rootVisualElement.Q("discovery-toast").resolvedStyle.display==DisplayStyle.None,"In-session achievement toast is visible");
+            Require(journal.CurrentPage==11&&app.Discoveries.ConsultantFound&&notifications==1,"Achievement must be awarded immediately during play");
             Require(!app.UI.GetComponent<UIDocument>().rootVisualElement.Query<Button>().ToList().Exists(b=>b.text=="Достижения"||b.text=="Пасхалки"),"Achievement menu button leaked into active play");
-            yield return new WaitForSecondsRealtime(.5f);yield return Capture("05f-secret-no-notification");
+            yield return new WaitForSecondsRealtime(.5f);
+            var achievementToast=app.UI.GetComponent<UIDocument>().rootVisualElement.Q("discovery-toast");
+            Require(achievementToast.resolvedStyle.display==DisplayStyle.Flex&&achievementToast.resolvedStyle.opacity>.8f,"In-session achievement toast did not appear");
+            yield return Capture("05f-achievement-unlocked");
             journal.Turn(1);Require(journal.CurrentPage==11,"Journal turned past right boundary");
-            journal.Turn(-1);journal.Turn(1);Require(notifications==0,"Achievement was announced during play");
+            journal.Turn(-1);journal.Turn(1);Require(notifications==1,"Reopening secret duplicated achievement notification");
             string key="Signal.Test.Reload."+Guid.NewGuid().ToString("N");
             using(var first=new DiscoveryCollection(key))
             {
-                Require(first.ObserveConsultant(),"First discovery should be recorded");Require(!first.ConsultantFound,"Achievement awarded before session end");
-                Require(first.CompleteSession(),"Completion should award achievement");
-                using(var reloaded=new DiscoveryCollection(key))Require(reloaded.ConsultantFound,"Achievement did not persist");
+                int savedNotifications=0;first.Found+=()=>savedNotifications++;
+                Require(first.ObserveConsultant()&&first.ConsultantFound,"Achievement must unlock immediately");
+                Require(!first.ObserveConsultant()&&savedNotifications==1,"Repeated discovery must not notify again");
+                using(var reloaded=new DiscoveryCollection(key))
+                {
+                    Require(reloaded.ConsultantFound,"Achievement did not persist immediately");
+                    Require(!reloaded.ObserveConsultant(),"Reloaded achievement must not unlock again");
+                }
             }
             var camera=app.CurrentRoom.WorldCamera;
             var rig=camera.GetComponent<StationCameraRig>();rig.enabled=false;
@@ -127,8 +134,8 @@ namespace Signal.Core
             app.ToggleQuietPause();Require(app.IsQuietPaused,"Quiet pause missing before return to menu");yield return Click("В меню");
             yield return WaitFor(() => app.Stage == AppStage.Title && !app.IsTransitioning);
             Require(!app.IsPaused && Time.timeScale == 1, "Return to menu left time paused");
-            Require(app.Discoveries.ConsultantFound&&notifications==1,"Achievement must be awarded once on session completion");
-            yield return new WaitForSecondsRealtime(.5f);yield return Capture("08-achievement-after-session");
+            Require(app.Discoveries.ConsultantFound&&notifications==1,"Return to menu must preserve achievement without a second notification");
+            yield return new WaitForSecondsRealtime(.5f);yield return Capture("08-title-after-achievement");
             yield return Click("Достижения");yield return Capture("09-achievements");yield return Click("НАЗАД  →");
             yield return Click("НАЧАТЬ СМЕНУ     →");
             yield return WaitFor(() => app.Stage == AppStage.Intro);
@@ -145,7 +152,7 @@ namespace Signal.Core
             Require(app.CurrentRoom.Powered && app.IntroCompleted && app.CurrentRoom.Radio.IsEmergency, "Restart/skip failed");
             CheckTranscript(app);
             yield return CheckIndependentSignals(app);
-            Finish(true, "Intro timeline/quiet pause/modal restore and pause at next-line boundary, analogue band number changes, relay tuning, no system subtitles, working/emergency physical frequency, Dual Watch, handover, skip, cancellation and restart; build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, pending discovery with no in-session notification, achievement at session end, persistence, collection and restart passed.");
+            Finish(true, "Intro timeline/quiet pause/modal restore and pause at next-line boundary, analogue band number changes, relay tuning, no system subtitles, working/emergency physical frequency, Dual Watch, handover, skip, cancellation and restart; build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, immediate achievement with in-session toast, duplicate suppression, immediate persistence, collection and restart passed.");
         }
 
         private void CheckTranscript(StationDirector app)

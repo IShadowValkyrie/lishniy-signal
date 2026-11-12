@@ -171,13 +171,12 @@ namespace Signal.Core
             Stage = AppStage.Loading; yield return Fade(1, .6f);
             yield return LoadRoomScene("Title");
             Stage = AppStage.Title; CurrentRoom.SetTitleView(); UI.ShowTitle();
-            yield return Fade(0, .8f); busy = false;Discoveries.CompleteSession();Notify();
+            yield return Fade(0, .8f); busy = false;Notify();
         }
 
         public void Quit()
         {
             Intro.Cancel();
-            Discoveries.CompleteSession(false);
             Time.timeScale = 1;
             Preferences.Flush();
             Application.Quit();
