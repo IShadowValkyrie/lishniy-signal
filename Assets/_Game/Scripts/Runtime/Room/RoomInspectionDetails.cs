@@ -17,8 +17,9 @@ namespace Signal.Room
             }
             var map=room.transform.Find("Instruments/Map terminal");
             var label=new GameObject("Base annotation");label.transform.SetParent(map,false);
-            // Node 1 is the station entrance; annotation is above it, clear of the route.
-            label.transform.localPosition=new Vector3((.19f-.5f)*.745f,(.27f-.5f)*.55875f+.03f,-.338f);
+            // Keep the label tied to the same fixed station landmark as the texture marker.
+            var baseNode=MonitorTextureFactory.MapNodes[0];
+            label.transform.localPosition=new Vector3((baseNode.x-.5f)*.745f,(baseNode.y+.07f-.5f)*.55875f+.03f,-.338f);
             var font=Resources.Load<Font>("Fonts/DejaVuSansMono");var text=label.AddComponent<TextMesh>();
             text.font=font;text.fontSize=64;text.characterSize=.018f*.25f;text.anchor=TextAnchor.MiddleCenter;
             text.text="БАЗА";text.color=new Color(.72f,.86f,.80f);label.GetComponent<MeshRenderer>().sharedMaterial=font.material;

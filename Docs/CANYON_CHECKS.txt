@@ -1,0 +1,10 @@
+2026-11-13 — canyon map and matching panorama
+PASS: Tools/validate_assets.py (340 unique GUIDs, scene references, 226 translations).
+PASS: C# compile check, player and editor.
+PASS: canyon-check/result.txt — full standalone regression, including fixed map landmarks and new panorama binding.
+PASS: independent moon-layer render comparison — moon changes position after two hours; right-hand landscape and antenna remain stable.
+PASS: canyon-playmode.log — real Editor Play Mode title/start/skip/pause/settings/map/menu/restart.
+VISUAL: canyon-check/map-base.png and 02-room.png — line-art snow map, no trails, readable terrain markers, matching three-peak window panorama.
+NOTE: Unity QuickSearch startup indexing throws its previously observed editor-only ArgumentOutOfRangeException; Play Mode and player checks still pass.
+Linux preview, Windows preview and Linux development build updated. Windows executable has not been run on Windows.
+FOLLOW-UP: GateCamera distant base/radar dome replaced with one bare relay mast; foreground gatehouse retained. Both baked monitor textures refreshed in place. All three builds succeeded again (canyon-camera-build.log). Camera-only follow-up verified in actual player screenshot canyon-camera-view.png.

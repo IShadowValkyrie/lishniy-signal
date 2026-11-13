@@ -6,9 +6,10 @@ namespace Signal.Room
     {
         public static readonly Vector2[] MapNodes =
         {
-            new Vector2(.19f,.20f),new Vector2(.25f,.49f),new Vector2(.51f,.75f),
-            new Vector2(.78f,.53f),new Vector2(.77f,.22f),new Vector2(.48f,.15f),
-            new Vector2(.50f,.44f)
+            // Fixed terrain landmarks: base, three peaks, two canyon bends, relay. No live tracking.
+            new Vector2(.08f,.34f),new Vector2(.11f,.81f),new Vector2(.36f,.72f),
+            new Vector2(.56f,.60f),new Vector2(.33f,.14f),new Vector2(.50f,.26f),
+            new Vector2(.82f,.46f)
         };
 
         public static Texture2D Create(int variant)
@@ -32,16 +33,6 @@ namespace Signal.Room
             var dim = new Color(.23f,.37f,.41f);
             if(variant == 0)
             {
-                for(int i=0;i<6;i++)
-                {
-                    var a=MapNodes[i];var b=MapNodes[(i+1)%6];
-                    Dashed(pixels,width,height,(int)(a.x*width),(int)(a.y*height),(int)(b.x*width),(int)(b.y*height),bright);
-                }
-                foreach(int branch in new[]{1,3,5})
-                {
-                    var a=MapNodes[branch];var b=MapNodes[6];
-                    Dashed(pixels,width,height,(int)(a.x*width),(int)(a.y*height),(int)(b.x*width),(int)(b.y*height),bright);
-                }
                 foreach(var p in MapNodes)
                 {
                     int x=(int)(p.x*width),y=(int)(p.y*height);
@@ -105,11 +96,6 @@ namespace Signal.Room
         private static void Rect(Color[] p,int w,int h,int x,int y,int rw,int rh,Color c){for(int j=y;j<y+rh;j++)for(int i=x;i<x+rw;i++)Put(p,w,h,i,j,c);}
         private static void Disc(Color[] p,int w,int h,int cx,int cy,int radius,Color c){for(int y=-radius;y<=radius;y++)for(int x=-radius;x<=radius;x++)if(x*x+y*y<=radius*radius)Put(p,w,h,cx+x,cy+y,c);}
         private static void Circle(Color[] p,int w,int h,int cx,int cy,int radius,Color c){for(int y=-radius;y<=radius;y++)for(int x=-radius;x<=radius;x++)if(Mathf.Abs(x*x+y*y-radius*radius)<radius*2)Put(p,w,h,cx+x,cy+y,c);}
-        private static void Dashed(Color[] p,int w,int h,int x0,int y0,int x1,int y1,Color c)
-        {
-            int steps=Mathf.CeilToInt(Vector2.Distance(new Vector2(x0,y0),new Vector2(x1,y1)));
-            for(int i=0;i<=steps;i++)if(i%15<9){float t=(float)i/Mathf.Max(1,steps);Rect(p,w,h,Mathf.RoundToInt(Mathf.Lerp(x0,x1,t)),Mathf.RoundToInt(Mathf.Lerp(y0,y1,t)),2,2,c);}
-        }
         private static void Line(Color[] p,int w,int h,int x0,int y0,int x1,int y1,Color c,int thickness)
         {
             int steps=Mathf.Max(Mathf.Abs(x1-x0),Mathf.Abs(y1-y0));
