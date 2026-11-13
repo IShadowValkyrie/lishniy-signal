@@ -25258,7 +25258,7 @@ Light:
     m_Strength: 0.82
     m_Bias: 0.018
     m_NormalBias: 0.08
-    m_NearPlane: 0.04
+    m_NearPlane: 0.48
     m_CullingMatrixOverride:
       e00: 1
       e01: 0
@@ -31594,7 +31594,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startSizeY:
       serializedVersion: 3
-      minMaxState: 0
+      minMaxState: 3
       scalar: 1
       minScalar: 1
       maxCurve:
@@ -31611,7 +31611,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startSizeZ:
       serializedVersion: 3
-      minMaxState: 0
+      minMaxState: 3
       scalar: 1
       minScalar: 1
       maxCurve:
