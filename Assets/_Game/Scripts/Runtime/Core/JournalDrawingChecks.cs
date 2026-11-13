@@ -25,7 +25,7 @@ namespace Signal.Core
             var center=PixelPosition(Vector2.up*.055f);
             check(overlay.GetPixel(center.x,center.y).a>.1f,"Pencil mask was not uploaded to the visible overlay");
             yield return capture("journal-pencil-before");
-            var rectangle=new[]{new Vector2(-.045f,.02f),new Vector2(.045f,.02f),new Vector2(.045f,.085f),new Vector2(-.045f,.085f),new Vector2(-.045f,.02f)};
+            var rectangle=new[]{new Vector2(-.045f,.02f),new Vector2(.045f,.02f),new Vector2(.045f,.085f),new Vector2(-.045f,.085f),new Vector2(-.0448f,.0202f)};
             Pointer(room,0,rectangle[0],rightDown:true,rightHeld:true);
             for(int i=1;i<rectangle.Length-1;i++)Pointer(room,0,rectangle[i],rightHeld:true);
             check(drawing.BlocksLook,"Erase contour did not capture RMB away from camera look");

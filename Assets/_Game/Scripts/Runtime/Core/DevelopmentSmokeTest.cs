@@ -61,6 +61,7 @@ namespace Signal.Core
             yield return CaptureRoomView("power-lamp-feed",new Vector3(-2.54f,1.90f,.15f),new Vector3(-1.87f,1.22f,1.52f));
             yield return CaptureRoomView("power-rear-connections",new Vector3(-.8f,2.8f,3.12f),new Vector3(-.8f,1.35f,1.66f));
             yield return CaptureRoomView("power-wall-strip",new Vector3(-1.30f,.95f,2.52f),new Vector3(-1.25f,.90f,3.4f));
+            yield return DrawerChecks.Run(app,Require,Capture,CaptureRoomView);
             yield return CheckPowerVisuals(app);
             yield return Capture("lighting-restored");
             yield return CheckQuietPause(app);
@@ -153,7 +154,7 @@ namespace Signal.Core
             Require(app.CurrentRoom.Powered && app.IntroCompleted && app.CurrentRoom.Radio.IsEmergency, "Restart/skip failed");
             CheckTranscript(app);
             yield return CheckIndependentSignals(app);
-            Finish(true, "Intro timeline/quiet pause/modal restore and pause at next-line boundary, analogue band number changes, relay tuning, no system subtitles, working/emergency physical frequency, Dual Watch, handover, skip, cancellation and restart; build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, notebook pencil/closed-contour eraser, per-leaf notes and drawing input isolation; immediate achievement with in-session toast, duplicate suppression, immediate persistence, collection and restart passed.");
+            Finish(true, "Intro timeline/quiet pause/modal restore and pause at next-line boundary, analogue band number changes, relay tuning, no system subtitles, working/emergency physical frequency, Dual Watch, handover, skip, cancellation and restart; build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, animated drawers with reversal and pause safety; notebook pencil/closed-contour eraser, per-leaf notes and drawing input isolation; immediate achievement with in-session toast, duplicate suppression, immediate persistence, collection and restart passed.");
         }
 
         private void CheckTranscript(StationDirector app)
@@ -468,7 +469,17 @@ namespace Signal.Core
                 var properties = new MaterialPropertyBlock(); toggle.indicator.GetPropertyBlock(properties);
                 Color initial = properties.GetColor("_Color");
                 app.CurrentRoom.SendMessage("Execute", toggle.action, SendMessageOptions.RequireReceiver);
-                yield return new WaitForSecondsRealtime(1);
+                if(toggle.action==RoomAction.ToggleMonitors)
+                {
+                    yield return new WaitForSecondsRealtime(.18f);
+                    CheckScreenTextPower(app);
+                    yield return CaptureRoomView("crt-collapse-early",new Vector3(0,1.7f,-.3f),new Vector3(0,1.69f,1.35f));
+                    yield return new WaitForSecondsRealtime(.17f);
+                    CheckScreenTextPower(app);
+                    yield return CaptureRoomView("crt-collapse-middle",new Vector3(0,1.7f,-.3f),new Vector3(0,1.69f,1.35f));
+                    yield return new WaitForSecondsRealtime(.65f);
+                }
+                else yield return new WaitForSecondsRealtime(1);
                 toggle.indicator.GetPropertyBlock(properties);
                 Require(Quaternion.Angle(rotation, toggle.lever.localRotation) > 10, "Switch lever did not respond after visual caching");
                 Require(properties.GetColor("_Color") != initial, "Switch indicator did not change");
@@ -492,6 +503,20 @@ namespace Signal.Core
             foreach (var display in app.CurrentRoom.GetComponentsInChildren<MonitorSurface>())
                 Require(display.GetComponent<Renderer>().sharedMaterial.GetFloat("_Power") > .99f, "Monitor power animation failed to restore");
             Require(!app.CurrentRoom.Journal.leftPage.GetComponent<Renderer>().isPartOfStaticBatch, "Journal pages were statically batched");
+        }
+
+        private void CheckScreenTextPower(StationDirector app)
+        {
+            foreach(var display in app.CurrentRoom.GetComponentsInChildren<MonitorSurface>())
+            {
+                float power=display.GetComponent<Renderer>().sharedMaterial.GetFloat("_Power");
+                foreach(var label in display.transform.parent.GetComponentsInChildren<TextMesh>())
+                {
+                    var material=label.GetComponent<Renderer>().sharedMaterial;
+                    if(label.name!="Screen heading"&&label.name!="Screen footer"&&label.name!="Audit shortcut"&&label.name!="Channel index"&&label.name!="Map node number"&&label.name!="Base annotation")continue;
+                    Require(material.shader.name=="Signal/CRTText"&&Mathf.Abs(material.GetFloat("_Power")-power)<.001f,"Screen text power differs from its glass");
+                }
+            }
         }
 
         private IEnumerator CheckQuietPause(StationDirector app)
