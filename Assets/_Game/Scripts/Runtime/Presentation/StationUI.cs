@@ -29,11 +29,26 @@ namespace Signal.Presentation
         private int viewportWidth,viewportHeight;
         private VisualElement toast;
         private float toastStarted=-100;
+        private string currentView;
+        private void RefreshLanguage()
+        {
+            switch(currentView)
+            {
+                case "Settings":ShowSettings();break;
+                case "Pause":ShowPause();break;
+                case "Title":ShowTitle();break;
+                case "Discoveries":ShowDiscoveries();break;
+                case "Intro":ShowIntro();break;
+                case "Room":ShowRoom();break;
+                case "Arrival":ShowArrival();break;
+                case "Splash":ShowSplash();break;
+            }
+        }
 
 
         public void Initialize(StationDirector director)
         {
-            app = director;
+            app = director;Localization.Changed+=RefreshLanguage;
             var template = Resources.Load<PanelSettings>("UI/StationPanel");
             var settings = template != null ? Instantiate(template) : ScriptableObject.CreateInstance<PanelSettings>();
             runtimePanel=settings;
@@ -65,13 +80,13 @@ namespace Signal.Presentation
 
         private Label Label(VisualElement parent, string text, string className)
         {
-            var label = new Label(text); label.AddToClassList(className); label.pickingMode = PickingMode.Ignore; parent.Add(label); return label;
+            var label = new Label(Localization.Text(text)); label.AddToClassList(className); label.pickingMode = PickingMode.Ignore; parent.Add(label); return label;
         }
 
         private Button Button(VisualElement parent, string text, Action clicked, bool primary = false)
         {
             // One mouse route owns buttons. Native Clickable and world raycasts must not both consume the gesture.
-            var button = new Button { text = text, focusable=false };
+            var button = new Button { text = Localization.Text(text), focusable=false };
             button.clickable=null;pointer.Register(button,clicked);
             button.AddToClassList(primary ? "primary-button" : "menu-button");
             parent.Add(button); return button;
@@ -79,6 +94,7 @@ namespace Signal.Presentation
 
         public void ShowSplash()
         {
+            currentView="Splash";
             Clear(); splashStarted = Time.unscaledTime;
             var splash = new VisualElement { name = "splash" }; screens.Add(splash);
             splashWord = Label(splash, "Я К У Д З А", "splash-word");
@@ -88,11 +104,12 @@ namespace Signal.Presentation
 
         public void ShowTitle()
         {
+            currentView="Title";
             IsAuditOpen=false;auditState.Reset();
             Clear();
             var panel = new VisualElement { name = "title-panel" }; screens.Add(panel);
             Label(panel, app.Settings.teamName.ToUpperInvariant(), "eyebrow");
-            Label(panel, app.Settings.gameTitle.Replace(" ", "\n"), "game-title");
+            Label(panel, Localization.Text(app.Settings.gameTitle).Replace(" ", "\n"), "game-title");
             Label(panel, "Три сотрудника. Четыре сигнала.", "tagline");
             var buttons = new VisualElement(); buttons.AddToClassList("menu-actions"); panel.Add(buttons);
             Button(buttons, "НАЧАТЬ СМЕНУ     →", app.StartShift, true);
@@ -104,6 +121,7 @@ namespace Signal.Presentation
 
         public void ShowArrival()
         {
+            currentView="Arrival";
             IsAuditOpen=false;auditState.Reset();
             Clear();
             var arrival = new VisualElement { name = "arrival" }; screens.Add(arrival);
@@ -113,6 +131,7 @@ namespace Signal.Presentation
 
         public void ShowIntro()
         {
+            currentView="Intro";
             Clear(); HideToast();
             introPanel = new IntroPanel(app, screens, pointer.Register);
             if(IsAuditOpen)BuildAudit();
@@ -120,6 +139,7 @@ namespace Signal.Presentation
 
         public void ShowRoom()
         {
+            currentView="Room";
             Clear();HideToast();
             var header = new VisualElement { name = "room-header", pickingMode = PickingMode.Ignore }; screens.Add(header);
             Label(header, "СТАНЦИЯ / ДИСПЕТЧЕРСКАЯ", "room-location");
@@ -173,6 +193,7 @@ namespace Signal.Presentation
 
         public void ShowPause()
         {
+            currentView="Pause";
             var panel=Modal("Смена приостановлена", "События и перемещения остановлены. Можно спокойно перевести дух.");
             Button(panel,"ПРОДОЛЖИТЬ СМЕНУ  →",app.TogglePause,true);
             var row=new VisualElement();row.AddToClassList("action-grid");panel.Add(row);
@@ -197,24 +218,33 @@ namespace Signal.Presentation
         }
         public void ShowSettings()
         {
+            currentView="Settings";
             var panel=Modal("Настройки", "Подстройте станцию под себя.");
             Label(panel,"01  /  ЗВУК","section-caption");
             SettingSlider(panel,"Громкость","Звуки комнаты, интерфейса и радиоприёмника",0,1,app.Preferences.Volume,app.Preferences.SetVolume,true);
             Divider(panel);Label(panel,"02  /  УПРАВЛЕНИЕ И КАМЕРА","section-caption");
             SettingSlider(panel,"Чувствительность обзора","Поворот камеры при удержании правой кнопки мыши",.2f,2,app.Preferences.Sensitivity,app.Preferences.SetSensitivity,false);
-            var motion=new Toggle{text="Уменьшить движение камеры",value=app.Preferences.ReducedMotion};panel.Add(motion);
+            var motion=new Toggle{text=Localization.Text("Уменьшить движение камеры"),value=app.Preferences.ReducedMotion};panel.Add(motion);
             motion.RegisterValueChangedCallback(e=>app.Preferences.SetReducedMotion(e.newValue));
             Divider(panel);Label(panel,"03  /  ЭКРАН","section-caption");
-            var fullscreen=new Toggle{text="Полноэкранный режим",value=app.Preferences.Fullscreen};panel.Add(fullscreen);
+            var fullscreen=new Toggle{text=Localization.Text("Полноэкранный режим"),value=app.Preferences.Fullscreen};panel.Add(fullscreen);
             fullscreen.RegisterValueChangedCallback(e=>app.Preferences.SetFullscreen(e.newValue));
+            Divider(panel);Label(panel,"04  /  ЯЗЫК","section-caption");
+            Label(panel,"Язык интерфейса и текста игры","setting-help");
+            var languages=new VisualElement();languages.AddToClassList("language-options");panel.Add(languages);
+            var russian=Button(languages,"Русский",()=>app.Preferences.SetLanguage(GameLanguage.Russian));russian.name="language-ru";
+            var english=Button(languages,"English",()=>app.Preferences.SetLanguage(GameLanguage.English));english.name="language-en";
+            russian.EnableInClassList("language-selected",app.Preferences.Language==GameLanguage.Russian);
+            english.EnableInClassList("language-selected",app.Preferences.Language==GameLanguage.English);
             Label(panel,"Изменения сохраняются автоматически","setting-help");
             Button(panel,"ГОТОВО  →",app.CloseSettings,true);
         }
         public void ShowDiscoveries()
         {
+            currentView="Discoveries";
             bool found=app.Discoveries.ConsultantFound;
             var panel=Modal("Достижения", "Находки, сделанные во время смены.");
-            Label(panel,(found?"01":"00")+" / 01   ДОСТИЖЕНИЙ","collection-progress");
+            Label(panel,(found?"01":"00")+Localization.Text(" / 01   ДОСТИЖЕНИЙ"),"collection-progress");
             var card=new VisualElement();card.AddToClassList("discovery-card");panel.Add(card);
             if(found)
             {
@@ -253,7 +283,7 @@ namespace Signal.Presentation
             if (tooltip == null) return;
             if(app.Stage==AppStage.Intro){title=null;action=null;}
             tooltip.style.display = string.IsNullOrEmpty(title) ? DisplayStyle.None : DisplayStyle.Flex;
-            tooltipTitle.text = title ?? ""; tooltipAction.text = action ?? "";
+            tooltipTitle.text = Localization.Text(title ?? ""); tooltipAction.text = Localization.Text(action ?? "");
         }
 
         public bool IsPointerOverControl(Vector2 screenPosition) => pointer != null && pointer.IsOverControl(screenPosition);
@@ -272,6 +302,7 @@ namespace Signal.Presentation
 
         private void OnDestroy()
         {
+            Localization.Changed-=RefreshLanguage;
             introPanel?.Dispose();
             auditPanel?.Dispose();
             pointer?.Clear();
@@ -305,7 +336,7 @@ namespace Signal.Presentation
                 splashMark.style.opacity = Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - .45f) * 1.4f));
                 splashCaption.style.opacity = Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - 1.05f) * 1.5f));
             }
-            if (arrivalLabel != null && app.CurrentRoom != null && app.CurrentRoom.Powered) arrivalLabel.text = "Системы готовы";
+            if (arrivalLabel != null && app.CurrentRoom != null && app.CurrentRoom.Powered) arrivalLabel.text = Localization.Text("Системы готовы");
         }
     }
 }

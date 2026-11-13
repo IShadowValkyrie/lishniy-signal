@@ -1,0 +1,868 @@
+{
+  "entries": [
+    {
+      "source": "ЛИШНИЙ СИГНАЛ",
+      "english": "EXTRA SIGNAL"
+    },
+    {
+      "source": "ЯкудзаGames",
+      "english": "YakuzaGames"
+    },
+    {
+      "source": "ЯКУДЗАGAMES",
+      "english": "YAKUZAGAMES"
+    },
+    {
+      "source": "Я К У Д З А",
+      "english": "Y A K U Z A"
+    },
+    {
+      "source": "П Р Е Д С Т А В Л Я Е Т",
+      "english": "P R E S E N T S"
+    },
+    {
+      "source": "Три сотрудника. Четыре сигнала.",
+      "english": "Three crew members. Four signals."
+    },
+    {
+      "source": "НАЧАТЬ СМЕНУ     →",
+      "english": "START SHIFT     →"
+    },
+    {
+      "source": "Настройки",
+      "english": "Settings"
+    },
+    {
+      "source": "Достижения",
+      "english": "Achievements"
+    },
+    {
+      "source": "Выйти",
+      "english": "Quit"
+    },
+    {
+      "source": "ДЕТЕКТИВНЫЙ КВЕСТ",
+      "english": "DETECTIVE ADVENTURE"
+    },
+    {
+      "source": "ДИСПЕТЧЕРСКАЯ",
+      "english": "DISPATCH ROOM"
+    },
+    {
+      "source": "Подготовка рабочего места",
+      "english": "Preparing your workstation"
+    },
+    {
+      "source": "СТАНЦИЯ / ДИСПЕТЧЕРСКАЯ",
+      "english": "STATION / DISPATCH ROOM"
+    },
+    {
+      "source": "В меню",
+      "english": "Main menu"
+    },
+    {
+      "source": "▶   Продолжить",
+      "english": "▶   Resume"
+    },
+    {
+      "source": "Ⅱ   Пауза",
+      "english": "Ⅱ   Pause"
+    },
+    {
+      "source": "ВРЕМЯ ОСТАНОВЛЕНО · СКМ — ПРОДОЛЖИТЬ",
+      "english": "TIME PAUSED · MMB TO RESUME"
+    },
+    {
+      "source": "Установить личности людей на связи",
+      "english": "Identify the people on the radio"
+    },
+    {
+      "source": "Карта",
+      "english": "Map"
+    },
+    {
+      "source": "Камера",
+      "english": "Camera"
+    },
+    {
+      "source": "Связь",
+      "english": "Comms"
+    },
+    {
+      "source": "Радио",
+      "english": "Radio"
+    },
+    {
+      "source": "Досье",
+      "english": "Dossiers"
+    },
+    {
+      "source": "Общий вид",
+      "english": "Desk view"
+    },
+    {
+      "source": "ЛКМ: карандаш · ПКМ: контур стирания · Внизу страниц: листать",
+      "english": "LMB: draw · RMB: erase a closed area · Page footers: turn"
+    },
+    {
+      "source": "ПКМ: обзор  ·  СКМ: тихая пауза",
+      "english": "RMB: look around  ·  MMB: quiet pause"
+    },
+    {
+      "source": "ПУ-03 / ТЕРМИНАЛ СВЯЗИ",
+      "english": "CU-03 / COMMS TERMINAL"
+    },
+    {
+      "source": "Журнал аудита",
+      "english": "Audit log"
+    },
+    {
+      "source": "ПОСТ 07  /  СЕВЕР-7",
+      "english": "POST 07  /  NORTH-7"
+    },
+    {
+      "source": "Смена приостановлена",
+      "english": "Shift paused"
+    },
+    {
+      "source": "События и перемещения остановлены. Можно спокойно перевести дух.",
+      "english": "Time and movement are paused. Take a moment to catch your breath."
+    },
+    {
+      "source": "ПРОДОЛЖИТЬ СМЕНУ  →",
+      "english": "RESUME SHIFT  →"
+    },
+    {
+      "source": "В ГЛАВНОЕ МЕНЮ",
+      "english": "MAIN MENU"
+    },
+    {
+      "source": "Выйти из игры",
+      "english": "Quit game"
+    },
+    {
+      "source": "Подстройте станцию под себя.",
+      "english": "Make the station your own."
+    },
+    {
+      "source": "01  /  ЗВУК",
+      "english": "01  /  AUDIO"
+    },
+    {
+      "source": "Громкость",
+      "english": "Volume"
+    },
+    {
+      "source": "Звуки комнаты, интерфейса и радиоприёмника",
+      "english": "Room ambience, interface and radio audio"
+    },
+    {
+      "source": "02  /  УПРАВЛЕНИЕ И КАМЕРА",
+      "english": "02  /  CONTROLS AND CAMERA"
+    },
+    {
+      "source": "Чувствительность обзора",
+      "english": "Look sensitivity"
+    },
+    {
+      "source": "Поворот камеры при удержании правой кнопки мыши",
+      "english": "Hold the right mouse button to look around"
+    },
+    {
+      "source": "Уменьшить движение камеры",
+      "english": "Reduce camera motion"
+    },
+    {
+      "source": "03  /  ЭКРАН",
+      "english": "03  /  DISPLAY"
+    },
+    {
+      "source": "Полноэкранный режим",
+      "english": "Fullscreen"
+    },
+    {
+      "source": "Изменения сохраняются автоматически",
+      "english": "Changes are saved automatically"
+    },
+    {
+      "source": "ГОТОВО  →",
+      "english": "DONE  →"
+    },
+    {
+      "source": "Находки, сделанные во время смены.",
+      "english": "Discoveries made during your shift."
+    },
+    {
+      "source": " / 01   ДОСТИЖЕНИЙ",
+      "english": " / 01   ACHIEVEMENTS"
+    },
+    {
+      "source": "СКРЫТОЕ ДОСТИЖЕНИЕ",
+      "english": "SECRET ACHIEVEMENT"
+    },
+    {
+      "source": "Особый консультант",
+      "english": "Special consultant"
+    },
+    {
+      "source": "Неизвестное достижение",
+      "english": "Unknown achievement"
+    },
+    {
+      "source": "Найдена незарегистрированная вклейка в конце блокнота. Совпадение? Вряд ли.",
+      "english": "An unregistered insert at the back of the notebook. A coincidence? Unlikely."
+    },
+    {
+      "source": "Осматривайте комнату и заглядывайте туда, где, казалось бы, уже ничего нет.",
+      "english": "Explore the room. Look beyond where you think the pages end."
+    },
+    {
+      "source": "ОТКРЫТО",
+      "english": "UNLOCKED"
+    },
+    {
+      "source": "НЕ ОТКРЫТО",
+      "english": "LOCKED"
+    },
+    {
+      "source": "НАЗАД  →",
+      "english": "BACK  →"
+    },
+    {
+      "source": "ДОСТИЖЕНИЕ ОТКРЫТО",
+      "english": "ACHIEVEMENT UNLOCKED"
+    },
+    {
+      "source": "Сохранено в списке достижений",
+      "english": "Saved to your achievements"
+    },
+    {
+      "source": "Системы готовы",
+      "english": "Systems ready"
+    },
+    {
+      "source": "СЕВЕР-7  /  ДЕЖУРНЫЙ ПОСТ",
+      "english": "NORTH-7  /  DUTY STATION"
+    },
+    {
+      "source": "Пропустить вступление",
+      "english": "Skip intro"
+    },
+    {
+      "source": "СЕВЕР-7 / НОЧНАЯ СМЕНА",
+      "english": "NORTH-7 / NIGHT SHIFT"
+    },
+    {
+      "source": "Два часа спустя",
+      "english": "Two hours later"
+    },
+    {
+      "source": "ДВА ЧАСА СПУСТЯ",
+      "english": "TWO HOURS LATER"
+    },
+    {
+      "source": "СКМ — остановить время и прочитать",
+      "english": "MMB — pause time to read"
+    },
+    {
+      "source": "Далее  →",
+      "english": "Next  →"
+    },
+    {
+      "source": "ГОЛОС",
+      "english": "VOICE"
+    },
+    {
+      "source": "СИГНАЛ ",
+      "english": "SIGNAL "
+    },
+    {
+      "source": "ДЕЖУРНЫЙ",
+      "english": "OPERATOR"
+    },
+    {
+      "source": "ПЕРЕДАЧА / СЕВЕР-7",
+      "english": "TRANSMITTING / NORTH-7"
+    },
+    {
+      "source": "ПРИЁМ",
+      "english": "RECEIVING"
+    },
+    {
+      "source": "ПУ-03 / РАДИООБМЕН",
+      "english": "CU-03 / RADIO TRAFFIC"
+    },
+    {
+      "source": "Закрыть  ×",
+      "english": "Close  ×"
+    },
+    {
+      "source": "Зафиксированные реплики · номера обозначают сигналы, а не подтверждённые личности",
+      "english": "Recorded transmissions · numbers identify signals, not verified identities"
+    },
+    {
+      "source": "Все",
+      "english": "All"
+    },
+    {
+      "source": "Пост",
+      "english": "Post"
+    },
+    {
+      "source": "ПОСТ",
+      "english": "POST"
+    },
+    {
+      "source": "ВРЕМЯ",
+      "english": "TIME"
+    },
+    {
+      "source": "ИСТОЧНИК",
+      "english": "SOURCE"
+    },
+    {
+      "source": "ЗАПИСЬ",
+      "english": "ENTRY"
+    },
+    {
+      "source": "Радиообмен ещё не записан.",
+      "english": "No transmissions recorded yet."
+    },
+    {
+      "source": "← Раньше",
+      "english": "← Earlier"
+    },
+    {
+      "source": "Позже →",
+      "english": "Later →"
+    },
+    {
+      "source": "СКМ — тихая пауза для чтения. Закрытие журнала не меняет состояние паузы.",
+      "english": "MMB — quiet pause for reading. Closing the log does not change the pause state."
+    },
+    {
+      "source": "Для этого сигнала записей пока нет.",
+      "english": "No entries for this signal yet."
+    },
+    {
+      "source": "   ·   Записей: ",
+      "english": "   ·   Entries: "
+    },
+    {
+      "source": "Нажмите левую кнопку мыши",
+      "english": "Click the left mouse button"
+    },
+    {
+      "source": "Нажмите, чтобы осмотреть",
+      "english": "Click to inspect"
+    },
+    {
+      "source": "Карта станции",
+      "english": "Station map"
+    },
+    {
+      "source": "Камера наблюдения",
+      "english": "Security camera"
+    },
+    {
+      "source": "Приёмный терминал",
+      "english": "Receiving terminal"
+    },
+    {
+      "source": "КАРТА",
+      "english": "MAP"
+    },
+    {
+      "source": "КАМЕРА 02",
+      "english": "CAMERA 02"
+    },
+    {
+      "source": "СВЯЗЬ",
+      "english": "COMMS"
+    },
+    {
+      "source": "СХЕМА УЧАСТКА",
+      "english": "AREA MAP"
+    },
+    {
+      "source": "КАМЕРА ГОТОВА",
+      "english": "CAMERA READY"
+    },
+    {
+      "source": "ОЖИДАНИЕ СВЯЗИ",
+      "english": "AWAITING SIGNAL"
+    },
+    {
+      "source": "ПУ-01",
+      "english": "CU-01"
+    },
+    {
+      "source": "ПУ-02",
+      "english": "CU-02"
+    },
+    {
+      "source": "ПУ-03",
+      "english": "CU-03"
+    },
+    {
+      "source": "Радиоприёмник",
+      "english": "Radio receiver"
+    },
+    {
+      "source": "Приёмник",
+      "english": "Receiver"
+    },
+    {
+      "source": "Нажмите, чтобы включить или выключить приём",
+      "english": "Click to switch reception on or off"
+    },
+    {
+      "source": "Питание мониторов",
+      "english": "Monitor power"
+    },
+    {
+      "source": "Настольная лампа",
+      "english": "Desk lamp"
+    },
+    {
+      "source": "Наружное освещение",
+      "english": "Exterior lighting"
+    },
+    {
+      "source": "Нажмите, чтобы переключить",
+      "english": "Click to toggle"
+    },
+    {
+      "source": "ЭКРАНЫ",
+      "english": "SCREENS"
+    },
+    {
+      "source": "ЛАМПА",
+      "english": "LAMP"
+    },
+    {
+      "source": "СВЕТ",
+      "english": "LIGHTS"
+    },
+    {
+      "source": "Нажмите, чтобы переключить свет",
+      "english": "Click to toggle the light"
+    },
+    {
+      "source": "Досье экспедиции",
+      "english": "Expedition dossiers"
+    },
+    {
+      "source": "Нажмите: осмотреть / предыдущее досье",
+      "english": "Click: inspect / previous dossier"
+    },
+    {
+      "source": "Нажмите: осмотреть / следующее досье",
+      "english": "Click: inspect / next dossier"
+    },
+    {
+      "source": "ПОСТ 07 / ДЕЖУРНЫЙ",
+      "english": "POST 07 / OPERATOR"
+    },
+    {
+      "source": "НАЧАЛО БЛОКНОТА",
+      "english": "START OF NOTEBOOK"
+    },
+    {
+      "source": "← ПРЕДЫДУЩИЙ РАЗВОРОТ",
+      "english": "← PREVIOUS SPREAD"
+    },
+    {
+      "source": "КОНЕЦ БЛОКНОТА",
+      "english": "END OF NOTEBOOK"
+    },
+    {
+      "source": "ДАЛЕЕ →",
+      "english": "NEXT →"
+    },
+    {
+      "source": "ВКЛЕЙКА / БЕЗ НОМЕРА",
+      "english": "INSERT / UNNUMBERED"
+    },
+    {
+      "source": "В списке экспедиции не значится.",
+      "english": "Not on the expedition roster."
+    },
+    {
+      "source": "← НАЗАД К ДОСЬЕ",
+      "english": "← BACK TO DOSSIERS"
+    },
+    {
+      "source": "← ПРЕДЫДУЩЕЕ ДОСЬЕ",
+      "english": "← PREVIOUS DOSSIER"
+    },
+    {
+      "source": "                 ДАЛЕЕ →",
+      "english": "                 NEXT →"
+    },
+    {
+      "source": "Б/Н",
+      "english": "N/A"
+    },
+    {
+      "source": "ВЛОЖЕНИЕ / БЕЗ РЕГИСТРАЦИИ",
+      "english": "INSERT / UNREGISTERED"
+    },
+    {
+      "source": "СЕВЕР-7 / ПРОВЕРКА ЛИЧНОСТИ",
+      "english": "NORTH-7 / IDENTITY CHECK"
+    },
+    {
+      "source": "РАБОЧИЙ / DW",
+      "english": "WORKING / DW"
+    },
+    {
+      "source": "СВЯЗЬ ПОТЕРЯНА",
+      "english": "SIGNAL LOST"
+    },
+    {
+      "source": "АВАРИЙНЫЙ / DW",
+      "english": "EMERGENCY / DW"
+    },
+    {
+      "source": "СВЯЗЬ НЕУСТОЙЧИВА",
+      "english": "WEAK RECEPTION"
+    },
+    {
+      "source": "ВОРОТА / ВЫХОД ГРУППЫ",
+      "english": "GATE / GROUP DEPARTURE"
+    },
+    {
+      "source": "СНЕЖНЫЙ ФРОНТ",
+      "english": "SNOW FRONT"
+    },
+    {
+      "source": "Настройка частоты",
+      "english": "Frequency tuning"
+    },
+    {
+      "source": "Колесо — частота · ЛКМ — переключить диапазон",
+      "english": "Wheel — tune · LMB — switch band"
+    },
+    {
+      "source": "ЧАСТОТА",
+      "english": "TUNING"
+    },
+    {
+      "source": "ГРОМК.",
+      "english": "VOL."
+    },
+    {
+      "source": "МГц",
+      "english": "MHz"
+    },
+    {
+      "source": "Терминал связи",
+      "english": "Comms terminal"
+    },
+    {
+      "source": "Нажмите, чтобы приблизить монитор",
+      "english": "Click to inspect the monitor"
+    },
+    {
+      "source": "ЖУРНАЛ АУДИТА →",
+      "english": "AUDIT LOG →"
+    },
+    {
+      "source": "Открыть записи радиообмена",
+      "english": "Open recorded transmissions"
+    },
+    {
+      "source": "Памятка перед сменой",
+      "english": "Pre-shift checklist"
+    },
+    {
+      "source": "Нажмите, чтобы прочитать",
+      "english": "Click to read"
+    },
+    {
+      "source": "БАЗА",
+      "english": "BASE"
+    },
+    {
+      "source": "СЕВЕР-7 · СХЕМА УЧАСТКА",
+      "english": "NORTH-7 · AREA MAP"
+    },
+    {
+      "source": " · ШУМ",
+      "english": " · STATIC"
+    },
+    {
+      "source": "Нажмите, чтобы задвинуть ящик",
+      "english": "Click to close the drawer"
+    },
+    {
+      "source": "Нажмите, чтобы открыть и осмотреть",
+      "english": "Click to open and inspect"
+    },
+    {
+      "source": "Рабочий ящик · ЗИП",
+      "english": "Working drawer · Spares"
+    },
+    {
+      "source": "Служебный ящик · Север-7",
+      "english": "Service drawer · North-7"
+    },
+    {
+      "source": "ЗИП / 01",
+      "english": "SPARES / 01"
+    },
+    {
+      "source": "СЛУЖ. / 02",
+      "english": "SERVICE / 02"
+    },
+    {
+      "source": "РЕЗЕРВ / 3 ШТ.",
+      "english": "SPARES / 3 CELLS"
+    },
+    {
+      "source": "КЕДР",
+      "english": "CEDAR"
+    },
+    {
+      "source": "СОВА",
+      "english": "OWL"
+    },
+    {
+      "source": "КРЕМЕНЬ",
+      "english": "FLINT"
+    },
+    {
+      "source": "Язык",
+      "english": "Language"
+    },
+    {
+      "source": "04  /  ЯЗЫК",
+      "english": "04  /  LANGUAGE"
+    },
+    {
+      "source": "Язык интерфейса и текста игры",
+      "english": "Interface and game text language"
+    },
+    {
+      "source": "ПЕРЕД СМЕНОЙ\n\n01  ПИТАНИЕ\n02  СВЯЗЬ\n03  ЖУРНАЛ",
+      "english": "BEFORE SHIFT\n\n01  POWER\n02  COMMS\n03  LOG"
+    },
+    {
+      "source": "Запись на обороте:\n«Совпадение? Вряд ли». ",
+      "english": "Written on the back:\n“A coincidence? Unlikely.” "
+    },
+    {
+      "source": "СОВЕРШЕННО НЕСЕКРЕТНО\n\nЭтот человек знает,\nпочему здесь четыре сигнала.\n\nНо пока ничего не объясняет.",
+      "english": "STRICTLY UNCLASSIFIED\n\nHe knows why there\nare four signals here.\n\nHe is not explaining yet."
+    },
+    {
+      "source": "ПРИМЕЧАНИЕ ДЕЖУРНОГО\n\nФотографию не выбрасывать.\n\nНа всякий случай.",
+      "english": "OPERATOR’S NOTE\n\nDo not discard this photo.\n\nJust in case."
+    },
+    {
+      "source": "СЕВЕР-7\nЖУРНАЛ СМЕНЫ",
+      "english": "NORTH-7\nSHIFT LOG"
+    },
+    {
+      "source": "СЕВЕР-7 / ДЕЖУРНОМУ\n\nПРИ ПОТЕРЕ СВЯЗИ\nВСКРЫТЬ ПО РЕГЛАМЕНТУ",
+      "english": "NORTH-7 / DUTY OFFICER\n\nIF CONTACT IS LOST\nOPEN AS PER PROCEDURE"
+    },
+    {
+      "source": "ПАМЯТКА ДЕЖУРНОМУ\n\nПозывной — не\nподтверждение личности.\n\nКонтрольный ответ\nзаписать дословно.",
+      "english": "DUTY REMINDER\n\nA callsign is not\nproof of identity.\n\nRecord the verification\nanswer word for word."
+    },
+    {
+      "source": "СЕВЕР-7\nДОПУСК / 02",
+      "english": "NORTH-7\nCLEARANCE / 02"
+    },
+    {
+      "source": "ОБРАЗЕЦ 07\nНЕ ВСКРЫВАТЬ",
+      "english": "SAMPLE 07\nDO NOT OPEN"
+    },
+    {
+      "source": "Север-7, проверка связи перед выходом. Кедр?",
+      "english": "North-7, radio check before departure. Cedar?"
+    },
+    {
+      "source": "Слышу нормально. Запасной аккумулятор взял.",
+      "english": "Loud and clear. Got the spare battery."
+    },
+    {
+      "source": "Сова?",
+      "english": "Owl?"
+    },
+    {
+      "source": "На связи. Аптечка со мной. Надеюсь, сегодня просто погуляем.",
+      "english": "Here. Medkit packed. Hopefully this is just a walk."
+    },
+    {
+      "source": "С геологом? Даже не рассчитывай.",
+      "english": "With a geologist? Don’t count on it."
+    },
+    {
+      "source": "Кремень, тебя тоже слышу. До контрольной точки и обратно. На обратном пути отметьтесь у восточной мачты.",
+      "english": "Flint, I hear you too. To the checkpoint and back. Check in at the eastern mast on your way home."
+    },
+    {
+      "source": "Принял. Ворота прошли.",
+      "english": "Copy. Through the gate."
+    },
+    {
+      "source": "И чай мой не выпей.",
+      "english": "And don’t drink my tea."
+    },
+    {
+      "source": "Тогда возвращайтесь, пока горячий.",
+      "english": "Then get back while it’s hot."
+    },
+    {
+      "source": "Север-7, это Кедр. На обратном пути попали в снежный фронт. Видимость почти нулевая.",
+      "english": "North-7, this is Cedar. We’ve hit a snow front on the way back. Visibility is almost zero."
+    },
+    {
+      "source": "Вижу ухудшение. Держитесь вместе. Где вы сейчас?",
+      "english": "I can see it closing in. Stay together. Where are you now?"
+    },
+    {
+      "source": "Не дошли до развилки. Виктор был впереди, мы…",
+      "english": "Short of the fork. Viktor was up ahead, we…"
+    },
+    {
+      "source": "Подождите, фонарь справа — это ваш?",
+      "english": "Wait, is that your flashlight on the right?"
+    },
+    {
+      "source": "Я слева от… [помехи]",
+      "english": "I’m to the left of… [static]"
+    },
+    {
+      "source": "Север-7, передай… обход… нижний проход не…",
+      "english": "North-7, tell… go around… the lower passage isn’t…"
+    },
+    {
+      "source": "Кедр, повтори последнее.",
+      "english": "Cedar, say again."
+    },
+    {
+      "source": "Сова? Кремень? Кто-нибудь, ответьте Северу-7.",
+      "english": "Owl? Flint? Anyone, respond to North-7."
+    },
+    {
+      "source": "…вижу огни станции. Кто-нибудь принимает?",
+      "english": "…I can see the station lights. Is anyone receiving?"
+    },
+    {
+      "source": "Не вижу остальных. Передайте маршрут к базе.",
+      "english": "I can’t see the others. Give me a route to base."
+    },
+    {
+      "source": "Север-7, ответьте. Здесь нельзя оставаться.",
+      "english": "North-7, respond. We can’t stay here."
+    },
+    {
+      "source": "Приём. Мне нужна помощь.",
+      "english": "Come in. I need help."
+    },
+    {
+      "source": "Четыре?.. Но из базы вышли трое.",
+      "english": "Four?.. But only three left the base."
+    },
+    {
+      "source": "Север-7 принимает. Всем оставаться на месте. Буду вызывать по одному.",
+      "english": "North-7 receiving. Everyone stay put. I’ll call you one at a time."
+    },
+    {
+      "source": "КЕДР · ИЛЬЯ МОРОЗОВ",
+      "english": "CEDAR · ILYA MOROZOV"
+    },
+    {
+      "source": "СОВА · АННА БЕЛОВА",
+      "english": "OWL · ANNA BELOVA"
+    },
+    {
+      "source": "КРЕМЕНЬ · ВИКТОР ЛЕБЕДЕВ",
+      "english": "FLINT · VIKTOR LEBEDEV"
+    },
+    {
+      "source": "Илья Морозов",
+      "english": "Ilya Morozov"
+    },
+    {
+      "source": "Инженер связи · 34 года",
+      "english": "Comms engineer · Age 34"
+    },
+    {
+      "source": "ЭКСПЕДИЦИЯ / 01",
+      "english": "EXPEDITION / 01"
+    },
+    {
+      "source": "Позывной: «Кедр»\nРоль: связь и оборудование\nБаза: станция «Север-7»",
+      "english": "Callsign: Cedar\nRole: comms and equipment\nBase: North-7 station"
+    },
+    {
+      "source": "ОСОБЫЕ ПРИМЕТЫ\n\nТатуировка на левом\nпредплечье: три горных пика.\n\nНа правой брови — шрам.\nНосит часы на правой руке.",
+      "english": "DISTINGUISHING MARKS\n\nTattoo on left forearm:\nthree mountain peaks.\n\nScar on the right eyebrow.\nWears a watch on right wrist."
+    },
+    {
+      "source": "СЛУЖЕБНЫЕ СВЕДЕНИЯ\n\nПеред выходом ремонтировал\nантенну на восточной мачте.\n\nВзял запасной аккумулятор\nдля переносной рации.",
+      "english": "SERVICE NOTES\n\nRepaired the antenna on\nthe eastern mast before\ndeparture.\n\nTook a spare battery for\nthe portable radio."
+    },
+    {
+      "source": "Анна Белова",
+      "english": "Anna Belova"
+    },
+    {
+      "source": "Врач экспедиции · 31 год",
+      "english": "Expedition doctor · Age 31"
+    },
+    {
+      "source": "ЭКСПЕДИЦИЯ / 02",
+      "english": "EXPEDITION / 02"
+    },
+    {
+      "source": "Позывной: «Сова»\nРоль: медицинская помощь\nБаза: станция «Север-7»",
+      "english": "Callsign: Owl\nRole: medical support\nBase: North-7 station"
+    },
+    {
+      "source": "ОСОБЫЕ ПРИМЕТЫ\n\nНа левом запястье — тонкий\nшрам от старой травмы.\n\nТатуировок нет.\nНосит серебряное кольцо.",
+      "english": "DISTINGUISHING MARKS\n\nThin scar on left wrist\nfrom an old injury.\n\nNo tattoos.\nWears a silver ring."
+    },
+    {
+      "source": "СЛУЖЕБНЫЕ СВЕДЕНИЯ\n\nПеред выходом проверяла\nаптечку в медпункте.\n\nВ её рюкзаке — перевязочный\nнабор и термоодеяло.",
+      "english": "SERVICE NOTES\n\nChecked the medkit in\nthe infirmary before\ndeparture.\n\nCarries bandages and\na thermal blanket."
+    },
+    {
+      "source": "Виктор Лебедев",
+      "english": "Viktor Lebedev"
+    },
+    {
+      "source": "Геолог · 46 лет",
+      "english": "Geologist · Age 46"
+    },
+    {
+      "source": "ЭКСПЕДИЦИЯ / 03",
+      "english": "EXPEDITION / 03"
+    },
+    {
+      "source": "Позывной: «Кремень»\nРоль: сбор образцов\nБаза: станция «Север-7»",
+      "english": "Callsign: Flint\nRole: sample collection\nBase: North-7 station"
+    },
+    {
+      "source": "ОСОБЫЕ ПРИМЕТЫ\n\nСлед ожога на правой ладони.\n\nНосит очки в тёмной оправе.\nТатуировок нет.",
+      "english": "DISTINGUISHING MARKS\n\nBurn mark on right palm.\n\nWears dark-framed glasses.\nNo tattoos."
+    },
+    {
+      "source": "СЛУЖЕБНЫЕ СВЕДЕНИЯ\n\nПеред выходом забрал\nмолоток из лаборатории.\n\nОбразцы помечает красной\nлентой, а не синей.",
+      "english": "SERVICE NOTES\n\nCollected a hammer from\nthe lab before departure.\n\nMarks samples with red\ntape, not blue."
+    },
+    {
+      "source": "АВАРИЙНЫЙ / DW · ШУМ",
+      "english": "EMERGENCY / DW · STATIC"
+    },
+    {
+      "source": "РАБОЧИЙ / DW · ШУМ",
+      "english": "WORKING / DW · STATIC"
+    }
+  ]
+}

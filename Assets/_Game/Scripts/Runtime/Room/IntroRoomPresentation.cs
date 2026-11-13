@@ -53,8 +53,8 @@ namespace Signal.Room
             }
             bool departure = beat.phase == "departure";
             room.Signals.SetContacts(contacts);
-            if (radioFooter != null) radioFooter.text = departure ? "РАБОЧИЙ / DW" : beat.phase == "lost" ? "СВЯЗЬ ПОТЕРЯНА" : beat.phase == "emergency" || beat.phase == "calm" ? "АВАРИЙНЫЙ / DW" : "СВЯЗЬ НЕУСТОЙЧИВА";
-            if (cameraFooter != null) cameraFooter.text = departure ? "ВОРОТА / ВЫХОД ГРУППЫ" : "СНЕЖНЫЙ ФРОНТ";
+            if (radioFooter != null) LocalizedWorldLabel.Set(radioFooter,departure ? "РАБОЧИЙ / DW" : beat.phase == "lost" ? "СВЯЗЬ ПОТЕРЯНА" : beat.phase == "emergency" || beat.phase == "calm" ? "АВАРИЙНЫЙ / DW" : "СВЯЗЬ НЕУСТОЙЧИВА");
+            if (cameraFooter != null) LocalizedWorldLabel.Set(cameraFooter,departure ? "ВОРОТА / ВЫХОД ГРУППЫ" : "СНЕЖНЫЙ ФРОНТ");
             SetWeather(departure ? .05f : beat.phase == "calm" ? .28f : .9f);
         }
         private void AdvanceTime()

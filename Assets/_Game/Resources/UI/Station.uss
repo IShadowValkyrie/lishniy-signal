@@ -132,3 +132,7 @@
 .audit-footer { flex-direction: row; align-items: center; justify-content: space-between; border-top-width: 1px; border-top-color: rgb(50,77,68); padding-top: 12px; margin-top: 12px; }
 .audit-counter { color: rgb(126,163,147); font-size: 13px; }
 .audit-help { color: rgb(115,145,134); font-size: 11px; margin-top: 10px; white-space: normal; }
+
+.language-options { flex-direction: row; margin-top: 6px; margin-bottom: 8px; }
+.language-options .menu-button { margin-right: 12px; min-width: 150px; border-width: 1px; border-color: rgb(52,82,74); border-radius: 3px; -unity-text-align: middle-center; height: 38px; font-size: 17px; }
+.language-options .language-selected { background-color: rgb(30,60,53); border-color: rgb(113,163,143); color: rgb(220,234,218); }

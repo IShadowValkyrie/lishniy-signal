@@ -33,3 +33,30 @@ assert "6000.6.8f1" in (root / "ProjectSettings/ProjectVersion.txt").read_text()
 assert (root / "Assets/_Game/Resources/Shaders/CRT.shader").exists()
 assert (root / "Assets/_Game/Resources/Shaders/Atmosphere.shader").exists()
 print(f"PASS: {len(guids)} unique asset GUIDs, scene references and project structure")
+
+# Every player-facing source literal and authored document has an English entry.
+catalogue=json.loads((root / "Assets/_Game/Resources/Localization/English.json").read_text())["entries"]
+translations={entry["source"]:entry["english"] for entry in catalogue}
+assert len(translations)==len(catalogue), "Duplicate translation source"
+for source,english in translations.items():
+    assert english.strip(), f"Empty translation: {source}"
+    assert not re.search("[А-Яа-яЁё]",english), f"Russian text in English translation: {source}"
+for path in (root / "Assets/_Game/Scripts/Runtime").rglob("*.cs"):
+    if path.stem.endswith("Checks") or path.stem.startswith("Development"):
+        continue
+    for match in re.finditer(r'"(?:[^"\\]|\\.)*"',path.read_text()):
+        if not re.search("[А-Яа-яЁё]",match.group()):
+            continue
+        value=json.loads(match.group())
+        if not re.search("[А-Яа-яЁё]",value):
+            continue
+        if value in {"Русский","ПУ-0","Лишний сигнал/Station settings"}:
+            continue
+        assert value in translations, f"Missing translation in {path.name}: {value}"
+for name,section in [("IntroScript","beats"),("ExpeditionDossiers","people")]:
+    document=json.loads((root / f"Assets/_Game/Resources/Settings/{name}.json").read_text())
+    for entry in document[section]:
+        for value in entry.values():
+            if isinstance(value,str) and re.search("[А-Яа-яЁё]",value):
+                assert value in translations, f"Missing translation in {name}: {value}"
+print(f"PASS: {len(translations)} English translations; UI, room literals, intro and dossiers covered")

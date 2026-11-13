@@ -102,6 +102,8 @@ namespace Signal.Room
             gameObject.AddComponent<StationReception>().Initialize(this,director);
             NightSky=gameObject.AddComponent<StationNightSky>();NightSky.Initialize(this);
             Drawing=gameObject.AddComponent<JournalDrawing>();Drawing.Initialize(this,director);
+            foreach(var label in GetComponentsInChildren<TextMesh>(true))
+                if(label.name!="Dossier text")LocalizedWorldLabel.Set(label,label.text);
             if (app.Stage == AppStage.Loading || app.Stage == AppStage.Splash) SetTitleView();
         }
 
