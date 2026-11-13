@@ -80,6 +80,10 @@ namespace Signal.Room
             var label=go.AddComponent<TextMesh>();label.font=font;label.fontSize=64;label.characterSize=size*.17f;label.anchor=TextAnchor.UpperLeft;label.alignment=TextAlignment.Left;label.lineSpacing=1.05f;label.color=new Color(.009f,.012f,.010f);
             go.GetComponent<MeshRenderer>().sharedMaterial=font.material;if(track)labels.Add(label);return label;
         }
+        public void RestoreSpread(int spread)
+        {
+            CurrentPage=Mathf.Clamp(spread,FirstSpread,LastSpread);Show();SpreadChanged?.Invoke();
+        }
         public void Turn(int direction)
         {
             int next=Mathf.Clamp(CurrentPage+direction,FirstSpread,LastSpread);

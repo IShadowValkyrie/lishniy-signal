@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using Signal.Core;
+using Signal.Persistence;
 using Signal.Communications;
 using UnityEngine;
 
@@ -218,6 +219,25 @@ namespace Signal.Room
             if(journalFocused)Journal.Turn(direction);else Focus("journal");
         }
 
+        public void Capture(ShiftSnapshot save)
+        {
+            save.focus=CurrentFocus;save.spread=Journal.CurrentPage;save.ink=Drawing.CaptureInk();
+            save.lamp=lampOn;save.monitors=monitorsOn;save.exterior=exteriorOn;save.receiver=receiverOn;
+            save.emergency=Radio.IsEmergency;save.frequency=Radio.FrequencyMhz;save.manualFrequency=Radio.IsManual;
+            foreach(var drawer in GetComponentsInChildren<StationDrawer>())
+                if(drawer.focusId=="drawer-left")save.leftDrawer=drawer.IsOpen;else save.rightDrawer=drawer.IsOpen;
+            Communications.Capture(save);
+        }
+        public void Restore(ShiftSnapshot save)
+        {
+            lampOn=save.lamp;monitorsOn=save.monitors;exteriorOn=save.exterior;receiverOn=save.receiver;
+            Powered=monitorsOn;powerBlend=monitorsOn?1:0;previousPowerBlend=powerBlend;UpdateVisuals(true);
+            Radio.Restore(save.emergency,save.frequency,save.manualFrequency);app.Sound.SetReceiver(receiverOn);
+            Journal.RestoreSpread(save.spread);Drawing.RestoreInk(save.ink);
+            foreach(var drawer in GetComponentsInChildren<StationDrawer>())drawer.Restore(drawer.focusId=="drawer-left"?save.leftDrawer:save.rightDrawer);
+            Signals.SnapRestoredState();
+            CurrentFocus=save.introCompleted?save.focus:"desk";journalFocused=CurrentFocus=="journal";rig.RestoreFocus(CurrentFocus);
+        }
         private void DiscoverConsultant(){app.Discoveries.ObserveConsultant();}
 
         private void OnDestroy()

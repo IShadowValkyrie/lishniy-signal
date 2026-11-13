@@ -52,6 +52,7 @@ namespace Signal.Room
             }
         }
 
+        public void RestoreFocus(string id){Focus(id);Snap(targetPosition,targetLook);}
         public IEnumerator Arrival(float seconds)
         {
             controlled = true;

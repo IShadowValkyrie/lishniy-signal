@@ -35,6 +35,7 @@ namespace Signal.Presentation
             switch(currentView)
             {
                 case "Settings":ShowSettings();break;
+                case "NewShift":ShowNewShiftConfirmation();break;
                 case "Pause":ShowPause();break;
                 case "Title":ShowTitle();break;
                 case "Discoveries":ShowDiscoveries();break;
@@ -112,13 +113,24 @@ namespace Signal.Presentation
             Label(panel, Localization.Text(app.Settings.gameTitle).Replace(" ", "\n"), "game-title");
             Label(panel, "Три сотрудника. Четыре сигнала.", "tagline");
             var buttons = new VisualElement(); buttons.AddToClassList("menu-actions"); panel.Add(buttons);
-            Button(buttons, "НАЧАТЬ СМЕНУ     →", app.StartShift, true);
+            if(app.Saves.Repository.HasSave)Button(buttons,"ПРОДОЛЖИТЬ     →",app.ContinueShift,true);
+            Button(buttons, "НАЧАТЬ СМЕНУ     →", app.RequestStartShift, !app.Saves.Repository.HasSave);
             Button(buttons, "Настройки", app.ShowSettings);
             Button(buttons, "Достижения", app.ShowDiscoveries);
             Button(buttons, "Выйти", app.Quit);
             Label(panel, "ДЕТЕКТИВНЫЙ КВЕСТ", "title-footer");
+            if(app.Saves.Repository.RecoveredBackup)Label(panel,"Восстановлена резервная копия сохранения.","setting-help");
+            else if(app.Saves.Repository.HasReadError)Label(panel,"Сохранение недоступно или несовместимо с этой версией.","setting-help");
         }
 
+        public void ShowNewShiftConfirmation()
+        {
+            currentView="NewShift";
+            var panel=Modal("Начать новую смену?","Новая смена заменит текущее сохранение. Достижения и настройки сохранятся.");
+            panel.Add(new VisualElement{name="new-shift-confirm",pickingMode=PickingMode.Ignore});
+            Button(panel,"НАЧАТЬ ЗАНОВО  →",app.StartShift,true);
+            Button(panel,"НАЗАД  →",ShowTitle);
+        }
         public void ShowArrival()
         {
             currentView="Arrival";
@@ -198,6 +210,8 @@ namespace Signal.Presentation
             Button(panel,"ПРОДОЛЖИТЬ СМЕНУ  →",app.TogglePause,true);
             var row=new VisualElement();row.AddToClassList("action-grid");panel.Add(row);
             Button(row,"Настройки",app.ShowSettings);
+            var saveStatus=Label(panel,"Смена сохраняется автоматически каждые 15 секунд и при выходе.","setting-help");
+            Button(panel,"Сохранить смену",()=>saveStatus.text=Localization.Text(app.Saves.Save()?"Смена сохранена":"Не удалось сохранить смену. Проверьте доступ к папке сохранений."));
             Divider(panel);
             Button(panel,"В ГЛАВНОЕ МЕНЮ",app.ReturnToTitle);
             Button(panel,"Выйти из игры",app.Quit).AddToClassList("quiet-button");

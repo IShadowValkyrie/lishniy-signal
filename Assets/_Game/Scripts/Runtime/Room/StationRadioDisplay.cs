@@ -33,6 +33,10 @@ namespace Signal.Room
             for(int i=0;i<divisions.Length;i++)if(divisions[i]!=null)divisions[i].text=((emergency?152:162)+i*2).ToString();
             UpdateTuningPose();Changed?.Invoke();
         }
+        public void Restore(bool emergency,float frequency,bool manual)
+        {
+            Tune(emergency);FrequencyMhz=frequency;IsManual=manual;UpdateTuningPose();Changed?.Invoke();
+        }
         public bool StepFrequency(int direction)
         {
             float minimum=IsEmergency?151:161;
