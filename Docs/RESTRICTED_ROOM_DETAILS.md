@@ -28,7 +28,7 @@ Verification of the final layout revision: room-layout-check/result.txt PASS (ac
 
 Both pedestal bases previously ended at y=0.04, exactly the floor-board top plane. Their lower faces now rest at y=0.04 and upper faces at y=0.065. Shell side/back lower edges are also y=0.04. This removes the coincident visible floor/base planes. Changes are applied to both authored scenes and mirrored in the drawer fallback builder.
 
-Final form revision verified in actual player: room-form-final-check/result.txt PASS; room-form-final-playmode.log PASS. Inspected folder-side-profile.png (thin folded cover with internal leaves), zone-plan.png / zone-plan-en.png (expanded schematic), mug-smooth-handle.png and pedestal-floor-clearance.png. The player also checks the pedestal base is above the floor plane. All three builds refreshed. 
+Final form revision verified in actual player: room-form-final-check/result.txt PASS; room-form-final-playmode.log PASS. Inspected folder-side-profile.png (thin folded cover with internal leaves), zone-plan.png / zone-plan-en.png (expanded schematic), mug-smooth-handle.png and pedestal-floor-clearance.png. The player also checks the pedestal base is above the floor plane. All three builds refreshed.
 
 ## Three-section window
 
