@@ -25370,7 +25370,7 @@ Light:
     m_Strength: 0.82
     m_Bias: 0.018
     m_NormalBias: 0.08
-    m_NearPlane: 0.04
+    m_NearPlane: 0.54
     m_CullingMatrixOverride:
       e00: 1
       e01: 0
