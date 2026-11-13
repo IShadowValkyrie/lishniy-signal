@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using Signal.Core;
+using Signal.Persistence;
 using Signal.Room;
 using UnityEngine;
 
@@ -51,20 +52,36 @@ namespace Signal.Narrative
             for (int i = 0; i < 4; i++) arrivalOrder[i] = i;
             routine = StartCoroutine(Play());
         }
-        private IEnumerator Play()
+        public void Restore(ShiftSnapshot save)
         {
-            for (int i = 0; i < script.beats.Length; i++)
+            Cancel();roomPresentation=app.CurrentRoom.gameObject.AddComponent<IntroRoomPresentation>();
+            roomPresentation.Initialize(app.CurrentRoom);app.CurrentRoom.Communications.Restore(save);
+            for(int i=0;i<4;i++)arrivalOrder[i]=i;
+            if(save.introCompleted)
             {
-                BeatIndex = i; BeatElapsed = 0; next = false; Beat = script.beats[i];
+                BeatIndex=save.beat;roomPresentation.SetFinalState();app.Sound.SetNarrativeMix(.28f,0);
+            }
+            else routine=StartCoroutine(Play(save.beat,save.beatElapsed,save.curtain,true));
+        }
+        private IEnumerator Play(int start=0,float elapsed=0,float curtain=0,bool resuming=false)
+        {
+            for (int i = start; i < script.beats.Length; i++)
+            {
+                bool restored=resuming&&i==start;
+                BeatIndex = i; BeatElapsed = restored?Mathf.Min(elapsed,script.beats[i].seconds):0; next = false; Beat = script.beats[i];
+                if(restored)Curtain=curtain;
                 CurrentSignalSlot = Beat.phase == "emergency" && Beat.signals > 0 ? arrivalOrder[Beat.signals - 1] : -1;
                 CurrentSpeakerSlot=SpeakerSlot(Beat);
-                if(Beat.kind=="line")app.CurrentRoom.Communications.Record(CurrentSpeakerSlot,Beat.speaker,Beat.text);
-                else app.CurrentRoom.Communications.EndSpeech();
+                if(!restored)
+                {
+                    if(Beat.kind=="line")app.CurrentRoom.Communications.Record(CurrentSpeakerSlot,Beat.speaker,Beat.text);
+                    else app.CurrentRoom.Communications.EndSpeech();
+                }
                 if(Beat.kind=="jump")app.CurrentRoom.ReturnToDesk();
                 roomPresentation.Apply(Beat, arrivalOrder);
                 app.Sound.SetNarrativeMix(Beat.phase == "departure" ? .05f : Beat.phase == "calm" ? .28f : .9f, Beat.interference);
-                if (Beat.kind == "scan") app.Sound.PlayRetune();
-                else if (Beat.kind == "line" && Beat.speaker != "ДЕЖУРНЫЙ") app.Sound.PlayClick();
+                if (!restored && Beat.kind == "scan") app.Sound.PlayRetune();
+                else if (!restored && Beat.kind == "line" && Beat.speaker != "ДЕЖУРНЫЙ") app.Sound.PlayClick();
                 Changed?.Invoke();
                 while (BeatElapsed < Beat.seconds && !next)
                 {

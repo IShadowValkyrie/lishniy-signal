@@ -863,6 +863,46 @@
     {
       "source": "РАБОЧИЙ / DW · ШУМ",
       "english": "WORKING / DW · STATIC"
+    },
+    {
+      "source": "ПРОДОЛЖИТЬ     →",
+      "english": "CONTINUE     →"
+    },
+    {
+      "source": "Начать новую смену?",
+      "english": "Start a new shift?"
+    },
+    {
+      "source": "Новая смена заменит текущее сохранение. Достижения и настройки сохранятся.",
+      "english": "A new shift will replace your current save. Achievements and settings are kept."
+    },
+    {
+      "source": "НАЧАТЬ ЗАНОВО  →",
+      "english": "START AGAIN  →"
+    },
+    {
+      "source": "Смена сохраняется автоматически каждые 15 секунд и при выходе.",
+      "english": "Your shift is saved automatically every 15 seconds and when you leave."
+    },
+    {
+      "source": "Сохранить смену",
+      "english": "Save shift"
+    },
+    {
+      "source": "Смена сохранена",
+      "english": "Shift saved"
+    },
+    {
+      "source": "Не удалось сохранить смену. Проверьте доступ к папке сохранений.",
+      "english": "Could not save your shift. Check access to the save folder."
+    },
+    {
+      "source": "Восстановлена резервная копия сохранения.",
+      "english": "Your backup save has been recovered."
+    },
+    {
+      "source": "Сохранение недоступно или несовместимо с этой версией.",
+      "english": "The save is unavailable or incompatible with this version."
     }
   ]
 }

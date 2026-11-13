@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Signal.Core;
+using Signal.Persistence;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -16,6 +17,7 @@ namespace Signal.Room
         private StationCameraRig rig;
         private ExpeditionJournal journal;
         private readonly Dictionary<int,JournalInkPage> pages=new Dictionary<int,JournalInkPage>();
+        private readonly Dictionary<int,SavedInk> savedInk=new Dictionary<int,SavedInk>();
         private readonly List<Vector2> contour=new List<Vector2>(MaxContourPoints);
         private readonly List<Vector2> closed=new List<Vector2>(MaxContourPoints);
         private readonly Texture2D[] textures=new Texture2D[2];
@@ -62,6 +64,30 @@ namespace Signal.Room
         public JournalInkPage GetInk(int spread,int leaf)
         {
             pages.TryGetValue((spread-ExpeditionJournal.FirstSpread)*2+leaf,out var ink);return ink;
+        }
+        public SavedInk[] CaptureInk()
+        {
+            var result=new List<SavedInk>();
+            foreach(var pair in pages)
+            {
+                if(!savedInk.TryGetValue(pair.Key,out var saved))
+                {
+                    saved=new SavedInk{leaf=pair.Key,compressed=ShiftSaveRepository.EncodeInk(pair.Value.Pixels)};
+                    savedInk[pair.Key]=saved;
+                }
+                result.Add(saved);
+            }
+            return result.ToArray();
+        }
+        public void RestoreInk(SavedInk[] saved)
+        {
+            CancelGesture();pages.Clear();savedInk.Clear();
+            foreach(var leaf in saved)
+            {
+                var page=new JournalInkPage();System.Array.Copy(leaf.pixels,page.Pixels,page.Pixels.Length);
+                pages.Add(leaf.leaf,page);savedInk.Add(leaf.leaf,leaf);
+            }
+            Upload(0);Upload(1);
         }
         private void Upload(int leaf)
         {
@@ -113,6 +139,7 @@ namespace Signal.Room
                 if(!hasLastPoint||Vector2.SqrMagnitude(point-lastPoint)>.09f)
                 {
                     if(!pages.TryGetValue(Key(leaf),out var ink)){ink=new JournalInkPage();pages.Add(Key(leaf),ink);}
+                    savedInk.Remove(Key(leaf));
                     ink.Draw(hasLastPoint?lastPoint:point,point);lastPoint=point;hasLastPoint=true;Upload(leaf);
                 }
             }
@@ -164,7 +191,7 @@ namespace Signal.Room
         private static Vector3 LocalPoint(Vector2 p)=>new Vector3((p.x/(JournalInkPage.Width-1)-.5f)*HalfWidth*2,.010f,(p.y/(JournalInkPage.Height-1)-.5f)*HalfHeight*2);
         private void EraseClosed()
         {
-            if(pages.TryGetValue(Key(activeLeaf),out var ink)&&ink.Erase(closed))Upload(activeLeaf);
+            if(pages.TryGetValue(Key(activeLeaf),out var ink)&&ink.Erase(closed)){savedInk.Remove(Key(activeLeaf));Upload(activeLeaf);}
             CancelGesture(); // The captured RMB stays owned until release, so the camera cannot jump.
         }
         private static float Cross(Vector2 a,Vector2 b)=>a.x*b.y-a.y*b.x;

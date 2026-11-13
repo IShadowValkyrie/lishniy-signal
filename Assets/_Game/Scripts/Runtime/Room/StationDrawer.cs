@@ -23,6 +23,11 @@ namespace Signal.Room
             IsOpen=false;progress=velocity=0;transform.localPosition=closedPosition;enabled=false;
             UpdateRunners();RefreshPrompt();
         }
+        public void Restore(bool open)
+        {
+            IsOpen=open;progress=open?1:0;velocity=0;enabled=false;
+            transform.localPosition=closedPosition+Vector3.back*(travel*progress);UpdateRunners();RefreshPrompt();Physics.SyncTransforms();
+        }
         public bool Toggle()
         {
             if(app==null||app.Stage!=AppStage.Room||app.IsOverlayOpen||app.UI.IsAuditOpen)return false;

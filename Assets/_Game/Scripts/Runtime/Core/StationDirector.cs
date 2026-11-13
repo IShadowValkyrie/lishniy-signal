@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using Signal.Audio;
+using Signal.Persistence;
 using Signal.Presentation;
 using Signal.Room;
 using Signal.Narrative;
@@ -29,6 +30,7 @@ namespace Signal.Core
         public StationUI UI { get; private set; }
         public DiscoveryCollection Discoveries { get; private set; }
         public IntroSequence Intro { get; private set; }
+        public ShiftPersistence Saves { get; private set; }
         public bool IntroCompleted { get; private set; }
         public event Action StateChanged;
         private bool busy;
@@ -49,6 +51,7 @@ namespace Signal.Core
             UI = gameObject.AddComponent<StationUI>();
             UI.Initialize(this);
             Intro = gameObject.AddComponent<IntroSequence>(); Intro.Initialize(this);
+            Saves=gameObject.AddComponent<ShiftPersistence>();Saves.Initialize(this);
             Discoveries=new DiscoveryCollection();
             Discoveries.Found+=UI.ShowDiscoveryToast;
         }
@@ -89,10 +92,30 @@ namespace Signal.Core
             CurrentRoom.Initialize(this);
         }
 
+        public void RequestStartShift()
+        {
+            if(busy||Stage!=AppStage.Title)return;
+            if(Saves.Repository.HasSave)UI.ShowNewShiftConfirmation();else StartShift();
+        }
+        public void ContinueShift()
+        {
+            if(busy||Stage!=AppStage.Title)return;
+            Saves.Repository.Reload();
+            if(Saves.Repository.HasSave)StartCoroutine(RestoreShift(Saves.Repository.Latest));else UI.ShowTitle();
+        }
+        private IEnumerator RestoreShift(ShiftSnapshot save)
+        {
+            busy=true;Saves.Restoring=true;Stage=AppStage.Loading;IsOverlayOpen=false;UI.HideScreens();
+            yield return Fade(1,.5f);yield return LoadRoomScene("Dispatch");
+            PauseState=PauseMode.Quiet;Time.timeScale=0;IntroCompleted=save.introCompleted;
+            Stage=save.introCompleted?AppStage.Room:AppStage.Intro;
+            Intro.Restore(save);CurrentRoom.Restore(save);ShowActiveView();Notify();
+            yield return Fade(0,.7f);Saves.Restoring=false;busy=false;
+        }
         public void StartShift()
         {
             if (busy || Stage != AppStage.Title) return;
-            IntroCompleted = false;
+            IntroCompleted = false;IsOverlayOpen=false;
             StartCoroutine(EnterRoom());
         }
 
@@ -106,14 +129,14 @@ namespace Signal.Core
             yield return Fade(0, .85f);
             yield return CurrentRoom.PlayArrival(Preferences.ReducedMotion ? .8f : Settings.arrivalSeconds);
             Stage = AppStage.Intro; busy = false;
-            Intro.Begin(); UI.ShowIntro(); Notify();
+            Intro.Begin(); UI.ShowIntro(); Notify();Saves.Save();
         }
 
         public void CompleteIntro()
         {
             if (Stage != AppStage.Intro) return;
             IntroCompleted = true; PauseState = PauseMode.None; Time.timeScale = 1; IsOverlayOpen = false;
-            Stage = AppStage.Room; CurrentRoom.SnapToDesk(); UI.ShowRoom(); Notify();
+            Stage = AppStage.Room; CurrentRoom.SnapToDesk(); UI.ShowRoom(); Notify();Saves.Save();
         }
         private bool CanPause => !busy && (Stage == AppStage.Room || Stage == AppStage.Intro);
         private void ShowActiveView() { if (Stage == AppStage.Intro) UI.ShowIntro(); else UI.ShowRoom(); }
@@ -133,7 +156,7 @@ namespace Signal.Core
         {
             PauseState=mode;Time.timeScale=IsPaused?0:1;IsOverlayOpen=mode==PauseMode.Menu;
             if(mode==PauseMode.Menu)UI.ShowPause();else ShowActiveView();
-            Notify();
+            Notify();if(IsPaused)Saves.Save();
         }
         public void ShowSettings()
         {
@@ -166,6 +189,7 @@ namespace Signal.Core
 
         private IEnumerator ReturnRoutine()
         {
+            Saves.Save();
             Intro.Cancel(); IntroCompleted = false;
             busy = true; PauseState=PauseMode.None; IsOverlayOpen = false; Time.timeScale = 1;
             Stage = AppStage.Loading; yield return Fade(1, .6f);
@@ -176,7 +200,7 @@ namespace Signal.Core
 
         public void Quit()
         {
-            Intro.Cancel();
+            Saves.Save();
             Time.timeScale = 1;
             Preferences.Flush();
             Application.Quit();

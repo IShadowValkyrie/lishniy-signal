@@ -36,6 +36,10 @@ namespace Signal.Room
             room.Radio.Changed+=RefreshVisibility;app.StateChanged+=RefreshVisibility;
             RefreshSpeech();WriteVisuals(true);
         }
+        public void SnapRestoredState()
+        {
+            shownContacts=contacts;shownSpeaking=speaking;animating=false;WriteVisuals(true);
+        }
         public void SetContacts(Vector4 availability)
         {
             for(int i=0;i<4;i++)availability[i]=Mathf.Clamp01(availability[i]);

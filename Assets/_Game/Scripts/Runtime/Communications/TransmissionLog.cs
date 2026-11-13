@@ -1,4 +1,5 @@
 using System;
+using Signal.Persistence;
 using System.Collections.Generic;
 
 namespace Signal.Communications
@@ -26,6 +27,18 @@ namespace Signal.Communications
         public IReadOnlyList<TransmissionEntry> Entries => view;
         public int SpeakingSlot { get; private set; } = -1;
         public TransmissionLog() { view=entries.AsReadOnly(); }
+        public void Capture(ShiftSnapshot save)
+        {
+            save.radioTime=elapsed;save.timeAdvanced=advanced;save.speakingSlot=SpeakingSlot;
+            save.transmissions=new SavedTransmission[entries.Count];
+            for(int i=0;i<entries.Count;i++)save.transmissions[i]=new SavedTransmission{slot=entries[i].Slot,time=entries[i].Time,source=entries[i].Source,text=entries[i].Text};
+        }
+        public void Restore(ShiftSnapshot save)
+        {
+            entries.Clear();elapsed=save.radioTime;advanced=save.timeAdvanced;SpeakingSlot=save.speakingSlot;
+            foreach(var entry in save.transmissions)entries.Add(new TransmissionEntry(entries.Count+1,entry.slot,entry.time,entry.source,entry.text));
+            EntriesChanged?.Invoke();Changed?.Invoke();
+        }
         public void Reset() { entries.Clear(); elapsed=0; advanced=false; SpeakingSlot=-1; EntriesChanged?.Invoke(); Changed?.Invoke(); }
         public void Tick(float seconds) { elapsed+=seconds; }
         public void AdvanceTwoHours() { if(!advanced){elapsed+=7200;advanced=true;} }

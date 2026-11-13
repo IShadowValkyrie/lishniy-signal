@@ -569,6 +569,7 @@ namespace Signal.Core
             Require(StationDirector.Instance.UI.InputConsumedThisFrame,"UI did not reserve the pointer: "+caption);
             StationDirector.Instance.UI.ProcessPointer(screen,false,true);
             yield return null;
+            if(caption=="НАЧАТЬ СМЕНУ     →"&&root.Q("new-shift-confirm")!=null)yield return Click("НАЧАТЬ ЗАНОВО  →");
         }
 
         private void CheckWorkstation(StationDirector app)
