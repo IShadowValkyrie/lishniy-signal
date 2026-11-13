@@ -337,7 +337,7 @@ namespace Signal.Core
             yield return Capture("comms-working-noise");app.CurrentRoom.Radio.Tune(true);
             yield return Click("Карта");yield return new WaitForSecondsRealtime(1.2f);
             Require(app.CurrentRoom.transform.Find("Instruments/Map terminal/Base annotation")!=null,"Station base marker missing");
-            Require(MonitorTextureFactory.MapNodes.Length==7,"Central map junction missing");
+            Require(MonitorTextureFactory.MapNodes.Length==7,"Fixed terrain landmarks missing");
             var mapMaterial=app.CurrentRoom.transform.Find("Instruments/Map terminal").GetComponentInChildren<MonitorSurface>().GetComponent<Renderer>().sharedMaterial;
             Require(mapMaterial.GetFloat("_SignalMode")==0 && !mapMaterial.HasProperty("_Contact0"),"Map must not expose received people or position uniforms");
             yield return Capture("map-base");
@@ -384,11 +384,13 @@ namespace Signal.Core
         {
             var renderer=app.CurrentRoom.transform.Find("Exterior silhouettes/Mountain night panorama").GetComponent<Renderer>();
             Require(renderer.sharedMaterial.shader.name=="Signal/NightSky","Dynamic sky material missing");
+            Require(renderer.sharedMaterial.mainTexture.name=="MountainNightRelay","Old occupied station panorama is still bound");
             var material=new Material(renderer.sharedMaterial);
             var target=RenderTexture.GetTemporary(1024,512,0,RenderTextureFormat.ARGB32);
             var image=new Texture2D(1024,512,TextureFormat.RGB24,false);
             RenderTexture previous=RenderTexture.active;
             float[] oldCenter=new float[2],newCenter=new float[2];
+            Color32[] relayBefore=null;
             try
             {
                 for(int state=0;state<2;state++)
@@ -396,6 +398,16 @@ namespace Signal.Core
                     material.SetFloat("_TimeAdvance",state);
                     Graphics.Blit(renderer.sharedMaterial.mainTexture,target,material);RenderTexture.active=target;
                     image.ReadPixels(new Rect(0,0,1024,512),0,0);image.Apply();
+                    if(state==0)relayBefore=image.GetPixels32();
+                    else
+                    {
+                        var after=image.GetPixels32();
+                        for(int y=100;y<420;y+=4)for(int x=740;x<1024;x+=4)
+                        {
+                            var before=relayBefore[y*1024+x];var current=after[y*1024+x];
+                            Require(Mathf.Abs(before.r-current.r)<=1&&Mathf.Abs(before.g-current.g)<=1&&Mathf.Abs(before.b-current.b)<=1,"Time advance changed the relay tower or terrain");
+                        }
+                    }
                     oldCenter[state]=image.GetPixel(256,445).grayscale;
                     newCenter[state]=image.GetPixel(635,420).grayscale;
                     File.WriteAllBytes(Path.Combine(output,state==0?"moon-before.png":"moon-after.png"),image.EncodeToPNG());
@@ -408,7 +420,7 @@ namespace Signal.Core
             Require(oldCenter[0]-oldCenter[1]>.15f,"Old baked moon was not removed from sky");
             Require(newCenter[1]-newCenter[0]>.15f,"Later moon was not rendered at its new position");
             Require(renderer.sharedMaterial.GetFloat("_TimeAdvance")==0,"Diagnostic sky capture changed game time");
-            Debug.Log("SIGNAL MOON LAYERS: old position cleared, later moon visible; gameplay state unchanged");
+            Debug.Log("SIGNAL MOON LAYERS: old position cleared, later moon visible; emergency relay and terrain stable; gameplay state unchanged");
             yield break;
         }
 

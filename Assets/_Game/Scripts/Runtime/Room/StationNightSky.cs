@@ -20,7 +20,7 @@ namespace Signal.Room
             if (backdrop == null) return;
             var renderer = backdrop.GetComponent<Renderer>();
             sky = new Material(Resources.Load<Shader>("Shaders/NightSky")) { name = "Night sky with independent moon", mainTexture = renderer.sharedMaterial.mainTexture };
-            sky.SetTexture("_CleanSky", Resources.Load<Texture2D>("Art/MountainNightMoonless"));
+            sky.SetTexture("_MoonTex", Resources.Load<Texture2D>("Art/MountainNight"));
             renderer.sharedMaterial = sky;
             moonLight = room.transform.Find("Lighting/Moon");
             if (moonLight != null) initialLightRotation = moonLight.localRotation;

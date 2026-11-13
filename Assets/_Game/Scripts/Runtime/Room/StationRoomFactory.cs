@@ -448,7 +448,7 @@ namespace Signal.Room
         private static void Exterior(Builder b)
         {
             var g=b.Group("Exterior silhouettes");
-            var panorama=Resources.Load<Texture2D>("Art/MountainNight");
+            var panorama=Resources.Load<Texture2D>("Art/MountainNightRelay");
             if(panorama!=null)
             {
                 var material=new Material(Shader.Find("Unlit/Texture")){name="Painted mountain night",mainTexture=panorama};b.owned.Add(material);
@@ -470,13 +470,20 @@ namespace Signal.Room
                 var snowMesh=new Mesh{name="Snow cap"};snowMesh.vertices=new[]{new Vector3(x-3,y*.77f,z-.02f),new Vector3(x+3.5f,y*.76f,z-.02f),new Vector3(x,y,z-.02f)};snowMesh.triangles=new[]{0,2,1};snowMesh.RecalculateNormals();b.owned.Add(snowMesh);
                 var cap=new GameObject("Snow cap");cap.transform.SetParent(g,false);cap.AddComponent<MeshFilter>().sharedMesh=snowMesh;cap.AddComponent<MeshRenderer>().sharedMaterial=ground;
             }
-            var station=b.Group("Distant station",g);
-            b.Cube("Outpost body",new Vector3(7,1.3f,17),new Vector3(5,2.6f,4),b.metal,station);
-            b.Cube("Outpost roof",new Vector3(7,2.72f,17),new Vector3(5.5f,.18f,4.5f),ground,station);
-            for(int i=0;i<4;i++)b.Cube("Outpost lit window",new Vector3(5.4f+i,1.6f,14.97f),new Vector3(.48f,.58f,.02f),b.warm,station,false);
-            b.Rod("Radio mast",new Vector3(8,2.8f,17),new Vector3(8,7.8f,17),.045f,b.metal,station);
-            b.Rod("Mast brace",new Vector3(7,2.8f,17),new Vector3(8,7.8f,17),.02f,b.metal,station);
-            b.Primitive("Mast warning lamp",PrimitiveType.Sphere,new Vector3(8,7.8f,17),Vector3.one*.13f,b.warm,station,false);
+            var relay=b.Group("Emergency relay mast",g);
+            var beacon=b.Mat("Relay obstruction beacon",new Color(.6f,.025f,.015f));
+            for(int level=0;level<4;level++)
+            {
+                float y=level*1.8f,next=y+1.8f;
+                float width=.7f*(1-level*.2f),upper=.7f*(1-(level+1)*.2f);
+                foreach(float sign in new[]{-1f,1f})
+                {
+                    b.Rod("Relay upright",new Vector3(8+sign*width,y,17),new Vector3(8+sign*upper,next,17),.035f,b.metal,relay);
+                    b.Rod("Relay lattice brace",new Vector3(8+sign*width,y,17),new Vector3(8-sign*upper,next,17),.018f,b.metal,relay);
+                }
+            }
+            b.Rod("Emergency aerial",new Vector3(8,7.2f,17),new Vector3(8,8.1f,17),.022f,b.metal,relay);
+            b.Primitive("Relay warning lamp",PrimitiveType.Sphere,new Vector3(8,8.1f,17),Vector3.one*.10f,beacon,relay,false);
         }
 
         private static void Weather(Builder b)
