@@ -60,7 +60,9 @@ namespace Signal.Editor
                         if (app.Stage != AppStage.Room) return;
                         Require(app.CurrentRoom.Powered, "Room did not power on during arrival");
                         Require(Vector3.Distance(app.CurrentRoom.WorldCamera.transform.position, new Vector3(0, 1.63f, -.83f)) < .1f, "Arrival camera missed desk pose");
-                        Capture("02-room"); Advance(3, 1); break;
+                        Capture("02-room");
+                        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-signal-art-review")>=0)CaptureArtReview(app);
+                        Advance(3, 1); break;
                     case 3:
                         app.TogglePause(); Require(app.IsPaused && Time.timeScale == 0, "Pause failed");
                         app.ShowSettings(); Require(app.UI.GetComponent<UIDocument>().rootVisualElement.Q<Slider>() != null, "Settings slider missing");
@@ -83,6 +85,25 @@ namespace Signal.Editor
                 }
             }
             catch (Exception exception) { Finish(false, exception.ToString()); }
+        }
+
+        private static void CaptureArtReview(StationDirector app)
+        {
+            var go=new GameObject("Art review camera");var view=go.AddComponent<Camera>();view.CopyFrom(app.CurrentRoom.WorldCamera);view.enabled=false;
+            var target=RenderTexture.GetTemporary(1280,720,24,RenderTextureFormat.ARGB32);
+            var image=new Texture2D(1280,720,TextureFormat.RGB24,false);var previous=RenderTexture.active;
+            try
+            {
+                view.targetTexture=target;
+                for(int i=0;i<2;i++)
+                {
+                    view.transform.position=i==0?new Vector3(-2.03f,2.13f,-.32f):new Vector3(0,1.63f,-.83f);
+                    view.transform.LookAt(i==0?new Vector3(-3.39f,2.13f,-.32f):new Vector3(0,1.53f,1.55f));
+                    view.Render();RenderTexture.active=target;image.ReadPixels(new Rect(0,0,1280,720),0,0);image.Apply();
+                    File.WriteAllBytes("Builds/SmokeTest/"+(i==0?"plan-art-review.png":"window-art-review.png"),image.EncodeToPNG());
+                }
+            }
+            finally{RenderTexture.active=previous;view.targetTexture=null;RenderTexture.ReleaseTemporary(target);UnityEngine.Object.Destroy(image);UnityEngine.Object.Destroy(go);}
         }
 
         private static void Advance(int stage, double delay)

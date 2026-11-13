@@ -903,6 +903,82 @@
     {
       "source": "Сохранение недоступно или несовместимо с этой версией.",
       "english": "The save is unavailable or incompatible with this version."
+    },
+    {
+      "source": "ЗОНА К-17",
+      "english": "ZONE K-17"
+    },
+    {
+      "source": "МАТЕРИАЛЫ НАБЛЮДЕНИЙ",
+      "english": "OBSERVATION RECORDS"
+    },
+    {
+      "source": "СЕВЕР-7 / ЭКЗ. 02\n\nДОСТУП ПО СПИСКУ\n\nНЕ ВЫНОСИТЬ С ПОСТА",
+      "english": "NORTH-7 / COPY 02\n\nAUTHORIZED STAFF ONLY\n\nKEEP AT THIS STATION"
+    },
+    {
+      "source": "Закрытая папка · зона К-17",
+      "english": "Restricted file · Zone K-17"
+    },
+    {
+      "source": "СЕВЕР-7 / ВНУТРЕННИЙ КОНТРОЛЬ",
+      "english": "NORTH-7 / INTERNAL REVIEW"
+    },
+    {
+      "source": "ЖУРНАЛ ПРОВЕРОК\n\nПРОВЕРКА 01       02:14\nПРОВЕРКА 02       02:14\nПРОВЕРКА 03       02:14",
+      "english": "INSPECTION LOG\n\nINSPECTION 01     02:14\nINSPECTION 02     02:14\nINSPECTION 03     02:14"
+    },
+    {
+      "source": "КОПИЯ. ОРИГИНАЛ ИЗЪЯТ",
+      "english": "COPY. ORIGINAL WITHHELD"
+    },
+    {
+      "source": "Часы заменили. Время то же.",
+      "english": "New clock. Same time."
+    },
+    {
+      "source": "Извещение внутреннего контроля",
+      "english": "Internal review notice"
+    },
+    {
+      "source": "К-17 / КОНТРОЛЬ ПЕРИМЕТРА",
+      "english": "K-17 / PERIMETER CONTROL"
+    },
+    {
+      "source": "СХЕМА 04 · СЛУЖЕБНОЕ ПОЛЬЗОВАНИЕ",
+      "english": "PLAN 04 · INTERNAL USE ONLY"
+    },
+    {
+      "source": "К-17",
+      "english": "K-17"
+    },
+    {
+      "source": "ПРОХОД ЗАКРЫТ",
+      "english": "ACCESS CLOSED"
+    },
+    {
+      "source": "Схема контроля зоны К-17",
+      "english": "Zone K-17 control plan"
+    },
+    {
+      "source": "П-01",
+      "english": "CP-01"
+    },
+    {
+      "source": "П-02",
+      "english": "CP-02"
+    },
+    {
+      "source": "П-03",
+      "english": "CP-03"
+    },
+    {
+      "source": "ГРАНИЦА / ПОСТ / ПРОХОД",
+      "english": "BOUNDARY / POST / ACCESS"
+    },
+    {
+      "source": "С",
+      "english": "N"
     }
   ]
 }

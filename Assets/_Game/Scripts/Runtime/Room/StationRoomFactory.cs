@@ -125,9 +125,9 @@ namespace Signal.Room
             }
             for(int i=-2;i<=2;i++)b.Cube("Ceiling beam",new Vector3(i*1.5f,3.43f,0),new Vector3(.11f,.18f,7),b.wood,g);
             var window=b.Group("Window",g);
-            foreach(float x in new[]{-2.4f,0f,2.4f})b.Cube("Window upright",new Vector3(x,2.4f,3.4f),new Vector3(.09f,1.62f,.15f),b.metal,window);
-            foreach(float y in new[]{1.63f,3.17f})b.Cube("Window sill",new Vector3(0,y,3.4f),new Vector3(4.9f,.10f,.30f),b.wood,window);
-            b.Cube("Window crossbar",new Vector3(0,2.4f,3.4f),new Vector3(4.8f,.045f,.08f),b.metal,window);
+            var frameMesh=WindowFrameMesh.Create();b.owned.Add(frameMesh);
+            var frame=new GameObject("Continuous three-section frame");frame.transform.SetParent(window,false);
+            frame.AddComponent<MeshFilter>().sharedMesh=frameMesh;frame.AddComponent<MeshRenderer>().sharedMaterial=b.metal;
             // The opening is real geometry, not a painted room background.
             var door=b.Group("Entrance door",g);
             b.Cube("Door frame",new Vector3(-2.25f,1.32f,-3.38f),new Vector3(1.3f,2.64f,.10f),b.wood,door);
@@ -414,11 +414,6 @@ namespace Signal.Room
             var g=b.Group("Signs of the operator");
             var leather=b.Mat("Worn desk leather",new Color(.075f,.11f,.10f),0,.18f);
             b.Cube("Desk writing mat",new Vector3(.34f,1.115f,.65f),new Vector3(1.38f,.009f,.67f),leather,g,false);
-            for(int i=0;i<4;i++)
-            {
-                var paper=b.Cube("Loose form",new Vector3(1.65f,1.111f+i*.0025f,.66f),new Vector3(.31f,.002f,.4f),b.paper,g,false);
-                paper.transform.localRotation=Quaternion.Euler(0,-8+i*3,0);
-            }
             var note=b.Cube("Routine checklist",new Vector3(0,.5f,-.018f),new Vector3(.23f,.28f,.008f),b.paper,b.root.Find("Room props/Cabinet door"),false);
             note.transform.localRotation=Quaternion.Euler(0,0,-5);
             b.Text("Checklist text","ПЕРЕД СМЕНОЙ\n\n01  ПИТАНИЕ\n02  СВЯЗЬ\n03  ЖУРНАЛ",new Vector3(0,0,-.005f),.012f,new Color(.13f,.18f,.16f),note.transform);
