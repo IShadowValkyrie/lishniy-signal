@@ -19,6 +19,7 @@ Shader "Signal/CRT"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+            #include "CRTPower.cginc"
             struct appdata { float4 vertex:POSITION; float2 uv:TEXCOORD0; };
             struct v2f { float4 vertex:SV_POSITION; float2 uv:TEXCOORD0; };
             sampler2D _MainTex;
@@ -67,7 +68,7 @@ Shader "Signal/CRT"
                 }
                 image+=float3(.16,.73,.48)*overlay;
                 float scan=.98+.02*sin(uv.y*920);
-                float startup=smoothstep(0,.24,_Power)*smoothstep(0,.08,_Power-abs(center.y)*1.5);
+                float startup=SignalCRTPower(center.y,_Power);
                 float noise=frac(sin(dot(uv,float2(12.1,31.7)))*4375.3);
                 float3 c=(image*scan+noise*.0025)*(.8+.2*edge)*startup;
                 c+=float3(.003,.009,.009);

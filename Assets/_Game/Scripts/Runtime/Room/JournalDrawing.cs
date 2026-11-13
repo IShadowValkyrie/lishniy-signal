@@ -152,7 +152,7 @@ namespace Signal.Room
                     for(int j=i+1;j<contour.Count;j++)closed.Add(contour[j]);
                     if(Area(closed)>20){EraseClosed();return;}
                 }
-                if(contour.Count>=6&&Vector2.Distance(point,contour[0])<7)
+                if(contour.Count>=3&&Vector2.Distance(point,contour[0])<7)
                 {
                     closed.Clear();closed.AddRange(contour);
                     if(Area(closed)>20){EraseClosed();return;}

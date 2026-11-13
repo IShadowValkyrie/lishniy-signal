@@ -95,7 +95,7 @@ namespace Signal.Room
             b.warm=b.Mat("Amber indicator",new Color(1,.48f,.11f),0,.1f,2);
             b.cool=b.Mat("Green indicator",new Color(.22f,.8f,.6f),0,.1f,1.5f);
             b.glass=b.Mat("Night glass",new Color(.025f,.06f,.09f),.7f,.85f);
-            Architecture(b);Desk(b);Equipment(b);Props(b);PersonalDetails(b);Exterior(b);Weather(b);Lighting(b);CreateCamera(b);
+            Architecture(b);Desk(b);DeskDrawers.Prepare(root,owned);Equipment(b);Props(b);PersonalDetails(b);Exterior(b);Weather(b);Lighting(b);CreateCamera(b);
         }
 
         private static void Architecture(Builder b)

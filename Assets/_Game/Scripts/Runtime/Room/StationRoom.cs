@@ -43,6 +43,8 @@ namespace Signal.Room
             app = director;
             if (transform.Find("Architecture") == null) StationRoomFactory.Build(transform, director.Settings, ownedAssets);
             else StationLighting.Configure(transform,director.Settings);
+            DeskDrawers.Prepare(transform,ownedAssets);
+            foreach(var drawer in GetComponentsInChildren<StationDrawer>())drawer.Initialize(director);
             WorldCamera = GetComponentInChildren<Camera>();
             rig = WorldCamera.GetComponent<StationCameraRig>();
             rig.Initialize(director);
@@ -77,6 +79,23 @@ namespace Signal.Room
                 marker.GetComponent<Renderer>().sharedMaterial = material;
                 screenMaterials.Add(material); ownedAssets.Add(material);
                 material.SetFloat("_Power", 0);
+                // Font atlas UVs describe glyphs, so derive the glass Y coordinate from world position.
+                var bounds=marker.GetComponent<MeshFilter>().sharedMesh.bounds;
+                var screenY=marker.transform.worldToLocalMatrix.GetRow(1)/bounds.size.y;
+                screenY.w-=bounds.center.y/bounds.size.y;
+                var fonts=new Dictionary<Material,Material>();
+                foreach(var label in screenTexts)
+                {
+                    if(!label.transform.IsChildOf(marker.transform.parent))continue;
+                    var source=label.sharedMaterial;
+                    if(!fonts.TryGetValue(source,out var font))
+                    {
+                        font=new Material(source){shader=Shader.Find("Signal/CRTText"),name="Powered CRT font"};
+                        font.SetVector("_ScreenY",screenY);font.SetFloat(PowerId,0);
+                        fonts.Add(source,font);screenMaterials.Add(font);ownedAssets.Add(font);
+                    }
+                    label.sharedMaterial=font;
+                }
             }
             Radio=gameObject.AddComponent<StationRadioDisplay>();Radio.Initialize(this);
             Signals=gameObject.AddComponent<StationSignalDisplay>();Signals.Initialize(this,director);
@@ -133,7 +152,7 @@ namespace Signal.Room
                 hovered = target; app.UI.SetTooltip(target == null ? null : target.displayName, target == null ? null : target.prompt);
             }
             if(target!=null && target.action==RoomAction.TuneFrequency && Mathf.Abs(Input.mouseScrollDelta.y)>.01f){if(Radio.StepFrequency(Input.mouseScrollDelta.y>0?1:-1))app.Sound.PlayClick();}
-            if (target != null && Input.GetMouseButtonDown(0)) Execute(target.action);
+            if (target != null && Input.GetMouseButtonDown(0)) Activate(target);
         }
 
         private void UpdateVisuals(bool powerChanged)
@@ -143,7 +162,7 @@ namespace Signal.Room
             if (warmBounce != null) warmBounce.intensity = lampOn ? bounceIntensity : 0;
             if (exteriorLight != null) exteriorLight.intensity = exteriorOn ? exteriorIntensity : 0;
             if (crtLight != null) crtLight.intensity = powerBlend * crtIntensity;
-            foreach (var label in screenTexts) label.enabled = powerBlend > .3f;
+            foreach (var label in screenTexts) label.enabled = powerBlend > 0;
             if (lampBulb != null)
             {
                 lampProperties.SetColor("_Color", lampOn ? new Color(.95f,.78f,.5f) : new Color(.15f,.14f,.11f));
@@ -156,6 +175,17 @@ namespace Signal.Room
             ledProperties.SetColor("_EmissionColor", monitorsOn ? new Color(.33f,1.2f,.9f) : Color.black);
             foreach (var led in screenLeds) led.SetPropertyBlock(ledProperties);
             if (switches != null) foreach (var item in switches) item.Show(item.action == RoomAction.ToggleLamp ? lampOn : item.action == RoomAction.ToggleMonitors ? monitorsOn : exteriorOn);
+        }
+
+        public void Activate(StationInteractable target)
+        {
+            if(target==null||app.Stage!=AppStage.Room||app.IsOverlayOpen||app.UI.IsAuditOpen)return;
+            if(target.action==RoomAction.ToggleDrawer)
+            {
+                var drawer=target.GetComponentInParent<StationDrawer>();
+                if(drawer!=null&&drawer.Toggle()){app.Sound.PlayClick();Focus(drawer.focusId);}
+            }
+            else Execute(target.action);
         }
 
         private void Execute(RoomAction action)

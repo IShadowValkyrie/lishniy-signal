@@ -45,6 +45,8 @@ namespace Signal.Room
                 case "communications": targetPosition=new Vector3(.79f,1.68f,.5f); targetLook=new Vector3(.91f,1.66f,1.4f); break;
                 case "radio": targetPosition = new Vector3(-.95f, 1.4f, .46f); targetLook = new Vector3(-.95f, 1.23f, .95f); break;
                 case "checklist": targetPosition=new Vector3(2.69f,1.58f,1.66f); targetLook=new Vector3(2.69f,1.58f,2.215f); break;
+                case "drawer-left": targetPosition=new Vector3(-1.8f,1.30f,-.08f);targetLook=new Vector3(-1.8f,.68f,.10f);break;
+                case "drawer-right": targetPosition=new Vector3(1.8f,1.30f,-.08f);targetLook=new Vector3(1.8f,.68f,.10f);break;
                 case "journal": targetPosition = new Vector3(.34f, 1.70f, .49f); targetLook = new Vector3(.34f, 1.12f, .57f); break;
                 default: DeskView(); break;
             }
