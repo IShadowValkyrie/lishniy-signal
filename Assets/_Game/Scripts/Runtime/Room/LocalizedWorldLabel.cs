@@ -10,6 +10,12 @@ namespace Signal.Room
         private TextMesh label;
         private string source;
         private float characterSize;
+        public Vector2 MaximumSize { get; private set; }
+        public static void Fit(TextMesh label,Vector2 maximum)
+        {
+            Set(label,label.text);
+            var binding=label.GetComponent<LocalizedWorldLabel>();binding.MaximumSize=maximum;binding.Refresh();
+        }
         public static void Set(TextMesh label,string source)
         {
             if(label==null)return;
@@ -28,6 +34,12 @@ namespace Signal.Room
             // Preserve the authored footprint of notes and small instrument engravings.
             int before=LongestLine(source),after=LongestLine(label.text);
             label.characterSize=characterSize*Mathf.Min(1,(float)Mathf.Max(before,8)/Mathf.Max(after,1));
+            if(MaximumSize.x>0&&MaximumSize.y>0)
+            {
+                var size=label.GetComponent<Renderer>().localBounds.size;
+                float fit=Mathf.Min(1,MaximumSize.x/Mathf.Max(size.x,.0001f),MaximumSize.y/Mathf.Max(size.y,.0001f));
+                label.characterSize*=fit;
+            }
         }
         private static int LongestLine(string value)
         {

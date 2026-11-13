@@ -44,6 +44,9 @@ namespace Signal.Room
                 case "camera": targetPosition = new Vector3(0, 1.64f, .45f); targetLook = new Vector3(0, 1.6f, 1.4f); break;
                 case "communications": targetPosition=new Vector3(.79f,1.68f,.5f); targetLook=new Vector3(.91f,1.66f,1.4f); break;
                 case "radio": targetPosition = new Vector3(-.95f, 1.4f, .46f); targetLook = new Vector3(-.95f, 1.23f, .95f); break;
+                case "restricted-file": targetPosition=new Vector3(1.65f,1.83f,.35f); targetLook=new Vector3(1.65f,1.13f,.66f); break;
+                case "zone-plan": targetPosition=new Vector3(-2.03f,2.13f,-.32f); targetLook=new Vector3(-3.39f,2.13f,-.32f); break;
+                case "incident-board": targetPosition=new Vector3(1.90f,2.15f,-.3f); targetLook=new Vector3(3.39f,2.15f,-.3f); break;
                 case "checklist": targetPosition=new Vector3(2.69f,1.58f,1.66f); targetLook=new Vector3(2.69f,1.58f,2.215f); break;
                 case "drawer-left": targetPosition=new Vector3(-1.8f,1.30f,-.08f);targetLook=new Vector3(-1.8f,.68f,.10f);break;
                 case "drawer-right": targetPosition=new Vector3(1.8f,1.30f,-.08f);targetLook=new Vector3(1.8f,.68f,.10f);break;

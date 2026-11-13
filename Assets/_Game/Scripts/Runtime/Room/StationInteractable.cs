@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Signal.Room
 {
-    public enum RoomAction { FocusMap, FocusCamera, FocusRadio, FocusJournal, ToggleLamp, ToggleMonitors, ToggleExterior, ToggleReceiver, PreviousDossier, NextDossier, FocusCommunications, OpenAudit, TuneFrequency, FocusChecklist, ToggleDrawer }
+    public enum RoomAction { FocusMap, FocusCamera, FocusRadio, FocusJournal, ToggleLamp, ToggleMonitors, ToggleExterior, ToggleReceiver, PreviousDossier, NextDossier, FocusCommunications, OpenAudit, TuneFrequency, FocusChecklist, ToggleDrawer, FocusRestrictedFile, FocusIncidentBoard, FocusZonePlan }
 
     public sealed class StationInteractable : MonoBehaviour
     {

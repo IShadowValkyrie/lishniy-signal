@@ -46,9 +46,9 @@ namespace Signal.Room
             {
                 float x=side==0?-1.8f:1.8f;
                 var shell=b.Group(side==0?"Left pedestal shell":"Right pedestal shell",root);
-                foreach(float sign in new[]{-1f,1f})b.Box("Carcass side",new Vector3(x+sign*.3125f,.49f,1.13f),new Vector3(.025f,.95f,1.35f),paint,shell,true);
-                b.Box("Carcass back",new Vector3(x,.49f,1.7925f),new Vector3(.60f,.95f,.025f),paint,shell,true);
-                b.Box("Carcass base",new Vector3(x,.0275f,1.13f),new Vector3(.60f,.025f,1.35f),paint,shell,true);
+                foreach(float sign in new[]{-1f,1f})b.Box("Carcass side",new Vector3(x+sign*.3125f,.5025f,1.13f),new Vector3(.025f,.925f,1.35f),paint,shell,true);
+                b.Box("Carcass back",new Vector3(x,.5025f,1.7925f),new Vector3(.60f,.925f,.025f),paint,shell,true);
+                b.Box("Carcass base",new Vector3(x,.0525f,1.13f),new Vector3(.60f,.025f,1.35f),paint,shell,true);
                 b.Box("Pedestal top fascia",new Vector3(x,.915f,.463f),new Vector3(.60f,.10f,.024f),paint,shell,true);
                 b.Box("Carcass top",new Vector3(x,.9525f,1.13f),new Vector3(.60f,.025f,1.35f),paint,shell,true);
                 b.Box("Drawer lower shelf",new Vector3(x,.622f,.82f),new Vector3(.60f,.018f,.73f),paint,shell);

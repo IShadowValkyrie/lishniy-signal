@@ -14,6 +14,7 @@ namespace Signal.Core
         private string output;
         private float started;
         private bool finished;
+        private bool detailsOnly;
         private GameLanguage originalLanguage;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -22,9 +23,12 @@ namespace Signal.Core
             if (Application.isEditor) return;
             var args = Environment.GetCommandLineArgs();
             int flag = Array.IndexOf(args, "-signal-smoke-output");
+            bool detailsOnly=flag<0;
+            if(detailsOnly)flag=Array.IndexOf(args,"-signal-room-details-output");
             if (flag < 0 || flag + 1 >= args.Length) return;
             var runner = new GameObject("[Development smoke test]").AddComponent<DevelopmentSmokeTest>();
             DontDestroyOnLoad(runner.gameObject);
+            runner.detailsOnly=detailsOnly;
             runner.output = Path.GetFullPath(args[flag + 1]);
             Directory.CreateDirectory(runner.output);
         }
@@ -35,6 +39,21 @@ namespace Signal.Core
             yield return WaitFor(() => StationDirector.Instance != null);
             var app = StationDirector.Instance;
             app.UI.AcceptPhysicalInput=false;originalLanguage=app.Preferences.Language;app.Preferences.SetLanguage(GameLanguage.Russian);
+            if(detailsOnly)
+            {
+                yield return WaitFor(()=>app.Stage==AppStage.Title&&!app.IsTransitioning);
+                app.StartShift();
+                while(app.Stage!=AppStage.Room){if(app.Stage==AppStage.Intro)app.Intro.Skip();yield return null;}
+                yield return new WaitForSecondsRealtime(1);
+                yield return CheckRestrictedRecords(app);
+                yield return Capture("window-three-sections");
+                yield return CaptureRoomView("pedestal-floor-clearance",new Vector3(-2.6f,.35f,-.1f),new Vector3(-1.8f,.065f,.8f));
+                yield return CaptureRoomView("folder-side-profile",new Vector3(2.02f,1.21f,-.03f),new Vector3(1.65f,1.114f,.66f));
+                yield return CaptureRoomView("mug-smooth-handle",new Vector3(-.90f,1.60f,.40f),new Vector3(-.52f,1.19f,1.0f));
+                yield return CaptureRoomView("drawer-text-depth",new Vector3(-1.8f,.70f,-.10f),new Vector3(-1.8f,1.05f,1.1f));
+                yield return CaptureRoomView("cabinet-text-depth",new Vector3(.55f,1.62f,.5f),new Vector3(2.69f,1.58f,2.23f));
+                Finish(true,"Environmental clues, both locales, quiet pause, text depth and mug inspection passed");yield break;
+            }
             yield return WaitFor(() => app.Stage == AppStage.Splash);
             yield return new WaitForSecondsRealtime(1.9f);
             yield return Capture("00-splash");
@@ -59,6 +78,7 @@ namespace Signal.Core
             yield return CaptureRoomView("pencil-sharpened",new Vector3(.88f,1.43f,.24f),new Vector3(.745f,1.1255f,.49f));
             yield return CaptureRoomView("bookshelf-grounded",new Vector3(-2.65f,1.1f,-1.1f),new Vector3(-2.775f,1.1f,1.45f));
             CheckTranscript(app);
+            yield return CheckRestrictedRecords(app);
             yield return CheckCommunications(app);
             yield return CaptureRoomView("power-lamp-feed",new Vector3(-2.54f,1.90f,.15f),new Vector3(-1.87f,1.22f,1.52f));
             yield return CaptureRoomView("power-rear-connections",new Vector3(-.8f,2.8f,3.12f),new Vector3(-.8f,1.35f,1.66f));
@@ -378,6 +398,34 @@ namespace Signal.Core
             yield return new WaitForSecondsRealtime(.3f);
             Require(room.Signals.SpeakingWeights==Vector4.zero,"Speech did not return to idle after resume");
             Debug.Log("SIGNAL AUDIT: independent post-prologue speech, idle, quiet pause, tuning, transcript event isolation and one presenter per session passed");
+        }
+
+        private IEnumerator CheckRestrictedRecords(StationDirector app)
+        {
+            Debug.Log("SIGNAL TEXT SHADER: "+app.CurrentRoom.transform.Find("Restricted records/Restricted folder/Folder cover print/Restricted area").GetComponent<Renderer>().sharedMaterial.shader.name);
+            WorldTextDepthChecks.Run(app.CurrentRoom.transform.Find("Restricted records/Restricted folder/Folder cover print/Restricted area").GetComponent<TextMesh>(),Require);
+            foreach(var part in app.CurrentRoom.GetComponentsInChildren<Renderer>())
+                if(part.name=="Carcass base")Require(part.bounds.min.y>=.0399f&&part.bounds.max.y>.06f,"Pedestal base overlaps the floor top plane");
+            app.ToggleQuietPause();
+            foreach(string id in new[]{"Restricted folder","Incident board","Zone control plan"})
+            {
+                var prop=app.CurrentRoom.transform.Find("Restricted records/"+id);
+                Require(prop!=null,"Environmental clue missing: "+id);
+                var control=prop.GetComponent<StationInteractable>();
+                app.CurrentRoom.Activate(control);
+                yield return new WaitForSecondsRealtime(2.5f);
+                Require(app.CurrentRoom.CurrentFocus==(id=="Restricted folder"?"restricted-file":id=="Incident board"?"incident-board":"zone-plan"),"Environmental focus failed");
+                var collider=prop.GetComponent<BoxCollider>();
+                var ray=new Ray(app.CurrentRoom.WorldCamera.transform.position,collider.bounds.center-app.CurrentRoom.WorldCamera.transform.position);
+                Require(Physics.Raycast(ray,out var hit,8)&&hit.collider.GetComponentInParent<StationInteractable>()==control,"Environmental clue is occluded");
+                yield return Capture(id=="Restricted folder"?"restricted-folder":id=="Incident board"?"incident-board":"zone-plan");
+                app.Preferences.SetLanguage(GameLanguage.English);
+                yield return Capture(id=="Restricted folder"?"restricted-folder-en":id=="Incident board"?"incident-board-en":"zone-plan-en");
+                app.Preferences.SetLanguage(GameLanguage.Russian);
+                Require(app.IsPaused,"Reading a room clue cancelled quiet pause");
+            }
+            app.CurrentRoom.ReturnToDesk();yield return new WaitForSecondsRealtime(1.5f);
+            app.ToggleQuietPause();
         }
 
         private IEnumerator CheckMoonLayers(StationDirector app)

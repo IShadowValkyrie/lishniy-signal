@@ -60,6 +60,7 @@ namespace Signal.Room
             switches = GetComponentsInChildren<StationToggleVisual>();
             CommunicationsTerminal.Prepare(this);
             RoomInspectionDetails.Prepare(this);
+            RestrictedRoomDetails.Prepare(transform,ownedAssets);
             RoomPowerWiring.Prepare(transform,ownedAssets);
             foreach (var label in GetComponentsInChildren<TextMesh>())
                 if (label.name == "Screen heading" || label.name == "Screen footer" || label.name == "Map node number" || label.name == "Channel index" || label.name == "Audit shortcut" || label.name == "Base annotation") screenTexts.Add(label.GetComponent<Renderer>());
@@ -105,6 +106,7 @@ namespace Signal.Room
             Drawing=gameObject.AddComponent<JournalDrawing>();Drawing.Initialize(this,director);
             foreach(var label in GetComponentsInChildren<TextMesh>(true))
                 if(label.name!="Dossier text")LocalizedWorldLabel.Set(label,label.text);
+            gameObject.AddComponent<WorldTextDepth>().Initialize(ownedAssets);
             if (app.Stage == AppStage.Loading || app.Stage == AppStage.Splash) SetTitleView();
         }
 
@@ -198,6 +200,9 @@ namespace Signal.Room
             switch (action)
             {
                 case RoomAction.FocusChecklist: Focus("checklist"); break;
+                case RoomAction.FocusRestrictedFile: Focus("restricted-file"); break;
+                case RoomAction.FocusIncidentBoard: Focus("incident-board"); break;
+                case RoomAction.FocusZonePlan: Focus("zone-plan"); break;
                 case RoomAction.FocusMap: Focus("map"); break;
                 case RoomAction.FocusCamera: Focus("camera"); break;
                 case RoomAction.FocusCommunications: Focus("communications"); break;
