@@ -26,8 +26,9 @@ namespace Signal.Room
             display.SetFloat(ReceptionId,received?1:0);
             if(manual)
             {
-                footer.text=room.Radio.IsEmergency?"АВАРИЙНЫЙ / DW":"РАБОЧИЙ / DW";
-                if(!received)footer.text+=" · ШУМ";
+                string caption=room.Radio.IsEmergency?"АВАРИЙНЫЙ / DW":"РАБОЧИЙ / DW";
+                if(!received)caption+=" · ШУМ";
+                LocalizedWorldLabel.Set(footer,caption);
                 app.Sound.SetReceiver(room.ReceiverOn);
             }
             app.Sound.SetTuningNoise(manual && !received);

@@ -38,11 +38,11 @@ namespace Signal.Presentation
         }
         private static Label Label(VisualElement parent,string text,string style)
         {
-            var label=new Label(text) {pickingMode=PickingMode.Ignore};label.AddToClassList(style);parent.Add(label);return label;
+            var label=new Label(Localization.Text(text)) {pickingMode=PickingMode.Ignore};label.AddToClassList(style);parent.Add(label);return label;
         }
         private static Button AddButton(VisualElement parent,string caption,Action action,Action<Button,Action> register)
         {
-            var button=new Button {text=caption,focusable=false};button.clickable=null;button.AddToClassList("menu-button");register(button,action);parent.Add(button);return button;
+            var button=new Button {text=Localization.Text(caption),focusable=false};button.clickable=null;button.AddToClassList("menu-button");register(button,action);parent.Add(button);return button;
         }
         private void Refresh()
         {
@@ -50,9 +50,9 @@ namespace Signal.Presentation
             bool timeJump=beat.kind=="jump", line=beat.kind=="line";
             jump.style.display=timeJump?DisplayStyle.Flex:DisplayStyle.None;
             subtitle.style.display=line&&!string.IsNullOrEmpty(beat.text)?DisplayStyle.Flex:DisplayStyle.None;
-            speaker.text=beat.speaker;
-            index.text=beat.speaker=="ГОЛОС"?"СИГНАЛ "+(app.Intro.CurrentSignalSlot+1).ToString("00"):beat.speaker=="ДЕЖУРНЫЙ"?"ПЕРЕДАЧА / СЕВЕР-7":"ПРИЁМ";
-            body.text=beat.text;
+            speaker.text=Localization.Text(beat.speaker);
+            index.text=beat.speaker=="ГОЛОС"?Localization.Text("СИГНАЛ ")+(app.Intro.CurrentSignalSlot+1).ToString("00"):beat.speaker=="ДЕЖУРНЫЙ"?Localization.Text("ПЕРЕДАЧА / СЕВЕР-7"):Localization.Text("ПРИЁМ");
+            body.text=Localization.Text(beat.text);
             next.style.display=line?DisplayStyle.Flex:DisplayStyle.None;next.SetEnabled(!app.IsPaused);
         }
         public void Tick()

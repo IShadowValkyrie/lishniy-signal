@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Signal.Communications;
+using Signal.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -63,20 +64,20 @@ namespace Signal.Presentation
             foreach(var entry in log.Entries)if(state.Filter==-2||entry.Slot==state.Filter)visible.Add(entry);
             int pages=Mathf.Max(1,(visible.Count+PageSize-1)/PageSize);state.Page=Mathf.Clamp(state.Page,0,pages-1);
             rows.Clear();empty.style.display=visible.Count==0?DisplayStyle.Flex:DisplayStyle.None;
-            if(visible.Count==0)empty.text=log.Entries.Count==0?"Радиообмен ещё не записан.":"Для этого сигнала записей пока нет.";
+            if(visible.Count==0)empty.text=Localization.Text(log.Entries.Count==0?"Радиообмен ещё не записан.":"Для этого сигнала записей пока нет.");
             for(int i=state.Page*PageSize;i<Mathf.Min(visible.Count,(state.Page+1)*PageSize);i++)
             {
                 var entry=visible[i];var row=new VisualElement();row.AddToClassList("audit-row");if(i%2==1)row.AddToClassList("audit-row-alternate");rows.Add(row);
-                AddLabel(row,entry.Time,"audit-time");AddLabel(row,entry.Source,"audit-source");AddLabel(row,entry.Text,"audit-text");
+                AddLabel(row,entry.Time,"audit-time");AddLabel(row,Localization.TransmissionSource(entry.Source),"audit-source");AddLabel(row,entry.Text,"audit-text");
             }
             for(int i=0;i<filters.Count;i++)filters[i].EnableInClassList("audit-selected",i-2==state.Filter);
-            counter.text=(state.Page+1)+" / "+pages+"   ·   Записей: "+visible.Count;
+            counter.text=(state.Page+1)+" / "+pages+Localization.Text("   ·   Записей: ")+visible.Count;
             previous.SetEnabled(state.Page>0);next.SetEnabled(state.Page<pages-1);
         }
         private static Label AddLabel(VisualElement parent,string text,string style)
-        {var label=new Label(text){pickingMode=PickingMode.Ignore};label.AddToClassList(style);parent.Add(label);return label;}
+        {var label=new Label(Localization.Text(text)){pickingMode=PickingMode.Ignore};label.AddToClassList(style);parent.Add(label);return label;}
         private static Button AddButton(VisualElement parent,string text,Action action,Action<Button,Action> register)
-        {var b=new Button{text=text,focusable=false};b.clickable=null;b.AddToClassList("menu-button");register(b,action);parent.Add(b);return b;}
+        {var b=new Button{text=Localization.Text(text),focusable=false};b.clickable=null;b.AddToClassList("menu-button");register(b,action);parent.Add(b);return b;}
         public bool Scroll(Vector2 screenPosition,float wheel)
         {
             if(panel.panel==null || Mathf.Abs(wheel)<.01f)return false;

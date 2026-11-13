@@ -14,6 +14,7 @@ namespace Signal.Core
         private string output;
         private float started;
         private bool finished;
+        private GameLanguage originalLanguage;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
@@ -33,11 +34,12 @@ namespace Signal.Core
             started = Time.realtimeSinceStartup;
             yield return WaitFor(() => StationDirector.Instance != null);
             var app = StationDirector.Instance;
-            app.UI.AcceptPhysicalInput=false;
+            app.UI.AcceptPhysicalInput=false;originalLanguage=app.Preferences.Language;app.Preferences.SetLanguage(GameLanguage.Russian);
             yield return WaitFor(() => app.Stage == AppStage.Splash);
             yield return new WaitForSecondsRealtime(1.9f);
             yield return Capture("00-splash");
             yield return WaitFor(() => app.Stage == AppStage.Title && app.UI.Fade < .01f);
+            yield return LocalizationChecks.Title(app,Require,Click,Capture);
             yield return Capture("01-title");
             app.ToggleQuietPause();Require(!app.IsPaused,"Middle mouse must not pause title");
             yield return Click("Достижения");Require(app.IsOverlayOpen,"Collection did not open on first click");
@@ -90,6 +92,7 @@ namespace Signal.Core
             Require(app.CurrentRoom.WorldCamera.transform.position.z>0,"Map focus failed");yield return Capture("04-map");
             yield return Click("Досье");yield return new WaitForSecondsRealtime(1.5f);yield return Capture("05-journal");
             yield return JournalDrawingChecks.Run(app,Require,Capture);
+            yield return LocalizationChecks.Notebook(app,Require,Click,Capture,CaptureRoomView);
             var journal=app.CurrentRoom.Journal;Require(journal.PageCount==24,"Journal must have 24 spreads");
             foreach(var page in new[]{journal.leftPage,journal.rightPage})
             {
@@ -554,7 +557,7 @@ namespace Signal.Core
         {
             yield return new WaitForEndOfFrame();
             var root=StationDirector.Instance.UI.GetComponent<UIDocument>().rootVisualElement;
-            var button=root.Query<Button>().ToList().Find(b=>b.text==caption);
+            var button=root.Query<Button>().ToList().Find(b=>b.text==Localization.Text(caption));
             Require(button!=null,"Button missing: "+caption);
             var origin=RuntimePanelUtils.ScreenToPanel(root.panel,Vector2.zero);
             var edge=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(Screen.width,Screen.height));
@@ -623,6 +626,7 @@ namespace Signal.Core
         {
             if (finished) return;
             finished = true;
+            StationDirector.Instance?.Preferences.SetLanguage(originalLanguage);
             File.WriteAllText(Path.Combine(output, "result.txt"), (passed ? "PASS\n" : "FAIL\n") + message + "\nUnity " + Application.unityVersion + "\n");
             Debug.Log("SIGNAL PLAYER SMOKE " + (passed ? "PASS: " : "FAIL: ") + message);
             Application.Quit(passed ? 0 : 1);

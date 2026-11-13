@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Signal.Core;
 
 namespace Signal.Room
 {
@@ -67,7 +68,7 @@ namespace Signal.Room
             ruleMaterial=new Material(Shader.Find("Unlit/Color")){name="Dossier printed ink",color=new Color(.020f,.034f,.027f)};
             Rule(leftContent,.169f,.0015f);Rule(leftContent,-.093f,.0005f);
             Rule(leftContent,-.173f,.0006f);Rule(rightContent,-.173f,.0006f);
-            Show();
+            Localization.Changed+=Show;Show();
         }
         private Transform Content(Transform page,string title)
         {
@@ -91,19 +92,19 @@ namespace Signal.Room
             bool filled=(CurrentPage>=0&&CurrentPage<entries.Length)||CurrentPage==LastSpread;
             foreach(Transform child in leftContent)child.gameObject.SetActive(filled||child==labels[4].transform);
             foreach(Transform child in rightContent)child.gameObject.SetActive(filled||child==labels[7].transform);
-            string previous=CurrentPage==FirstSpread?"НАЧАЛО БЛОКНОТА":"← ПРЕДЫДУЩИЙ РАЗВОРОТ";
-            string next=CurrentPage==LastSpread?"КОНЕЦ БЛОКНОТА":"ДАЛЕЕ →";
+            string previous=CurrentPage==FirstSpread?Localization.Text("НАЧАЛО БЛОКНОТА"):Localization.Text("← ПРЕДЫДУЩИЙ РАЗВОРОТ");
+            string next=CurrentPage==LastSpread?Localization.Text("КОНЕЦ БЛОКНОТА"):Localization.Text("ДАЛЕЕ →");
             string folio=(CurrentPage-FirstSpread+1)+" / "+PageCount+"          "+next;
             if(!filled){labels[4].text=previous;labels[7].text=folio;return;}
             if(CurrentPage==LastSpread)
             {
                 portraitMaterial.mainTexture=secretPortrait;portraitMaterial.mainTextureScale=Vector2.one;portraitMaterial.mainTextureOffset=Vector2.zero;
-                string[] secret={"ВКЛЕЙКА / БЕЗ НОМЕРА","Особый консультант","В списке экспедиции не значится.","Запись на обороте:\n«Совпадение? Вряд ли». ","← НАЗАД К ДОСЬЕ","СОВЕРШЕННО НЕСЕКРЕТНО\n\nЭтот человек знает,\nпочему здесь четыре сигнала.\n\nНо пока ничего не объясняет.","ПРИМЕЧАНИЕ ДЕЖУРНОГО\n\nФотографию не выбрасывать.\n\nНа всякий случай.","КОНЕЦ БЛОКНОТА"};
+                string[] secret={Localization.Text("ВКЛЕЙКА / БЕЗ НОМЕРА"),Localization.Text("Особый консультант"),Localization.Text("В списке экспедиции не значится."),Localization.Text("Запись на обороте:\n«Совпадение? Вряд ли». "),Localization.Text("← НАЗАД К ДОСЬЕ"),Localization.Text("СОВЕРШЕННО НЕСЕКРЕТНО\n\nЭтот человек знает,\nпочему здесь четыре сигнала.\n\nНо пока ничего не объясняет."),Localization.Text("ПРИМЕЧАНИЕ ДЕЖУРНОГО\n\nФотографию не выбрасывать.\n\nНа всякий случай."),Localization.Text("КОНЕЦ БЛОКНОТА")};
                 for(int i=0;i<labels.Count;i++)labels[i].text=secret[i];labels[4].text=previous;labels[7].text=folio;FormatSections(true);return;
             }
             portraitMaterial.mainTexture=personnelPortraits;portraitMaterial.mainTextureScale=new Vector2(1f/3f,1);
             var person=entries[CurrentPage];
-            string[] text={person.id,person.name,person.role,person.bio,"← ПРЕДЫДУЩЕЕ ДОСЬЕ",person.marks,person.facts,(CurrentPage+1)+" / "+entries.Length+"                 ДАЛЕЕ →"};
+            string[] text={Localization.Text(person.id),Localization.Text(person.name),Localization.Text(person.role),Localization.Text(person.bio),Localization.Text("← ПРЕДЫДУЩЕЕ ДОСЬЕ"),Localization.Text(person.marks),Localization.Text(person.facts),(CurrentPage+1)+" / "+entries.Length+Localization.Text("                 ДАЛЕЕ →")};
             for(int i=0;i<labels.Count;i++)labels[i].text=text[i];
             labels[4].text=previous;labels[7].text=folio;
 
@@ -119,8 +120,8 @@ namespace Signal.Room
                 heads[i].text="0"+(i+1)+" / "+(split<0?value:value.Substring(0,split));
                 labels[5+i].text=split<0?"":value.Substring(split).TrimStart('\n');
             }
-            caseNumber.text=secret?"Б/Н":"№ "+(CurrentPage+1).ToString("00");
-            archiveStamp.text=secret?"ВЛОЖЕНИЕ / БЕЗ РЕГИСТРАЦИИ":"СЕВЕР-7 / ПРОВЕРКА ЛИЧНОСТИ";
+            caseNumber.text=secret?Localization.Text("Б/Н"):"№ "+(CurrentPage+1).ToString("00");
+            archiveStamp.text=secret?Localization.Text("ВЛОЖЕНИЕ / БЕЗ РЕГИСТРАЦИИ"):Localization.Text("СЕВЕР-7 / ПРОВЕРКА ЛИЧНОСТИ");
         }
         private void Rule(Transform parent,float z,float thickness)
         {
@@ -131,6 +132,7 @@ namespace Signal.Room
         }
         private void OnDestroy()
         {
+            Localization.Changed-=Show;
             if(portraitMaterial!=null)Destroy(portraitMaterial);if(portraitMesh!=null)Destroy(portraitMesh);
             if(pageMaterial!=null)Destroy(pageMaterial);if(ruleMaterial!=null)Destroy(ruleMaterial);foreach(var mesh in rules)if(mesh!=null)Destroy(mesh);
         }
