@@ -979,6 +979,106 @@
     {
       "source": "С",
       "english": "N"
+    },
+    {
+      "source": "Недоигранная партия",
+      "english": "Unfinished chess game"
+    },
+    {
+      "source": "Семейная фотография",
+      "english": "Family photograph"
+    },
+    {
+      "source": "Рыбалка с Кремнем",
+      "english": "Fishing with Flint"
+    },
+    {
+      "source": "Праздник на станции",
+      "english": "Station celebration"
+    },
+    {
+      "source": "К1 / Первый слой",
+      "english": "K1 / First layer"
+    },
+    {
+      "source": "К2 / Второй слой",
+      "english": "K2 / Second layer"
+    },
+    {
+      "source": "К3 / Третий слой",
+      "english": "K3 / Third layer"
+    },
+    {
+      "source": "К4 / Четвёртый слой",
+      "english": "K4 / Fourth layer"
+    },
+    {
+      "source": "К5 / Последняя запись",
+      "english": "K5 / Final record"
+    },
+    {
+      "source": "ОТКРЫТЬ ЗАПИСИ",
+      "english": "OPEN RECORDS"
+    },
+    {
+      "source": "ОСМОТРЕТЬ СКРЫТЫЙ ОТСЕК",
+      "english": "INSPECT HIDDEN COMPARTMENT"
+    },
+    {
+      "source": " / 06   ДОСТИЖЕНИЙ",
+      "english": " / 06   ACHIEVEMENTS"
+    },
+    {
+      "source": "Отдельная записка / K5",
+      "english": "Separate note / K5"
+    },
+    {
+      "source": "Необязательные записи. Расшифровка не требуется для возвращения экспедиции.",
+      "english": "Optional records. Deciphering them is not required to bring the expedition back."
+    },
+    {
+      "source": "Эта страница уже расшифрована.",
+      "english": "This page has already been deciphered."
+    },
+    {
+      "source": "После расшифровки скопируйте 32-буквенный код подтверждения из записи.",
+      "english": "After deciphering, copy the 32-letter confirmation code from the record."
+    },
+    {
+      "source": "СКОПИРОВАТЬ ШИФРОТЕКСТ",
+      "english": "COPY CIPHERTEXT"
+    },
+    {
+      "source": "Шифротекст скопирован.",
+      "english": "Ciphertext copied."
+    },
+    {
+      "source": "ВСТАВИТЬ И ПРОВЕРИТЬ КОД",
+      "english": "PASTE AND CHECK CODE"
+    },
+    {
+      "source": "Расшифровка подтверждена. Достижение открыто.",
+      "english": "Deciphering confirmed. Achievement unlocked."
+    },
+    {
+      "source": "Код не подошёл. Проверьте расшифровку и выбранную страницу.",
+      "english": "Code not accepted. Check the deciphered record and the selected page."
+    },
+    {
+      "source": "ЗАКРЫТЬ ЗАПИСИ",
+      "english": "CLOSE RECORDS"
+    },
+    {
+      "source": "Сложенная записка / K5",
+      "english": "Folded note / K5"
+    },
+    {
+      "source": "ШИФРОВАННЫЕ ЗАПИСИ",
+      "english": "ENCRYPTED RECORDS"
+    },
+    {
+      "source": "TOP SECRET · зашифрованные записи",
+      "english": "TOP SECRET / encrypted records"
     }
   ]
 }

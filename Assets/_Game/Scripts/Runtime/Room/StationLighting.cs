@@ -13,6 +13,8 @@ namespace Signal.Room
             foreach(string name in new[]{"Moon","Desk lamp light","Window fill","Ceiling fill","Warm desk bounce","CRT bounce","Exterior lamp light"})
             {
                 var light=new GameObject(name).AddComponent<Light>();light.transform.SetParent(group,false);
+                // Match the Dispatch scene default without overwriting scene-authored shadow tuning on load.
+                if(name=="Desk lamp light")light.shadowNearPlane=.48f;
             }
             Configure(room,settings);
         }
@@ -33,7 +35,9 @@ namespace Signal.Room
             lamp.transform.localRotation=Quaternion.LookRotation(direction);
             lamp.spotAngle=72;lamp.innerSpotAngle=25;lamp.shadows=LightShadows.Soft;
             lamp.shadowStrength=.82f;lamp.shadowBias=.018f;lamp.shadowNormalBias=.08f;
-            lamp.shadowNearPlane=.04f;lamp.renderMode=LightRenderMode.ForcePixel;
+            // Shadow near plane is authored per scene: it excludes the shade close to the bulb.
+            // Resetting it here cancels the scene fix and changes the spot shadow projection.
+            lamp.renderMode=LightRenderMode.ForcePixel;
             lamp.shadowResolution=LightShadowResolution.High;
             // Keep the visible shade, diffuser and reflector aligned with the real light cone.
             var shade=room.Find("Instruments/Desk lamp/Lamp shade");

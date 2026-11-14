@@ -22,3 +22,13 @@ Recordings/
 # Editor crash-recovery copies are not game scenes.
 Assets/_Recovery/
 Assets/_Recovery.meta
+
+# Author-only cipher solutions, keys and generators stay outside this repository.
+**/Криптоблокнот_секреты*/
+**/private-pack.json
+**/Ответы_и_ключи*
+**/К5_ключевой_лист*
+**/cipher-test-proofs.json
+**/К1-К5_шифротексты_и_расшифровки*
+**/К1-К5_тексты_и_скриншоты*
+**/authoring.py
