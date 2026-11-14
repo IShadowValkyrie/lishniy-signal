@@ -136,3 +136,24 @@
 .language-options { flex-direction: row; margin-top: 6px; margin-bottom: 8px; }
 .language-options .menu-button { margin-right: 12px; min-width: 150px; border-width: 1px; border-color: rgb(52,82,74); border-radius: 3px; -unity-text-align: middle-center; height: 38px; font-size: 17px; }
 .language-options .language-selected { background-color: rgb(30,60,53); border-color: rgb(113,163,143); color: rgb(220,234,218); }
+
+.cipher-modal { width: 1000px; max-height: 94%; }
+.cipher-tabs, .cipher-actions { flex-direction: row; flex-shrink: 0; }
+.cipher-tabs .menu-button { flex-grow: 1; -unity-text-align: middle-center; }
+.cipher-tabs .cipher-selected { background-color: rgb(48, 72, 66); color: rgb(239, 232, 205); }
+.cipher-paper { height: 320px; flex-shrink: 1; background-color: rgb(30, 37, 34); border-width: 1px; border-color: rgb(85, 94, 77); padding: 18px; margin-top: 12px; margin-bottom: 10px; }
+.ciphertext { white-space: normal; font-size: 16px; color: rgb(222, 216, 188); }
+.cipher-actions .menu-button { flex-grow: 1; font-size: 14px; }
+.cipher-feedback { white-space: normal; font-size: 14px; color: rgb(171, 191, 175); margin-top: 10px; }
+.cipher-achievements { margin-top: 12px; }
+.cipher-achievement { flex-direction: row; align-items: center; padding: 9px 12px; margin-top: 5px; border-width: 1px; border-color: rgb(51, 70, 63); background-color: rgb(23, 34, 33); }
+.cipher-achievement-id { font-size: 16px; width: 48px; color: rgb(177, 198, 174); }
+.cipher-achievement-name { flex-grow: 1; font-size: 16px; color: rgb(216, 216, 195); }
+
+.discoveries-modal { max-height: 94%; }
+.discoveries-modal .eyebrow { margin-bottom: 14px; }
+.discovery-scroll { max-height: 380px; flex-shrink: 1; }
+.discovery-scroll .unity-scroll-view__content-container { padding-right: 10px; }
+.discovery-scroll .discovery-card { flex-shrink: 0; }
+.cipher-achievement { flex-shrink: 0; min-height: 42px; }
+.cipher-achievement-name { white-space: normal; flex-shrink: 1; }

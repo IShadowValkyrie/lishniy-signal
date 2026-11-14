@@ -61,6 +61,8 @@ namespace Signal.Room
             CommunicationsTerminal.Prepare(this);
             RoomInspectionDetails.Prepare(this);
             RestrictedRoomDetails.Prepare(transform,ownedAssets);
+            StationMemoryProps.Prepare(transform,ownedAssets);
+            gameObject.AddComponent<CipherNoteInDrawer>().Initialize(director,ownedAssets);
             RoomPowerWiring.Prepare(transform,ownedAssets);
             foreach (var label in GetComponentsInChildren<TextMesh>())
                 if (label.name == "Screen heading" || label.name == "Screen footer" || label.name == "Map node number" || label.name == "Channel index" || label.name == "Audit shortcut" || label.name == "Base annotation") screenTexts.Add(label.GetComponent<Renderer>());
@@ -182,9 +184,23 @@ namespace Signal.Room
             if (switches != null) foreach (var item in switches) item.Show(item.action == RoomAction.ToggleLamp ? lampOn : item.action == RoomAction.ToggleMonitors ? monitorsOn : exteriorOn);
         }
 
+        public bool CanInspectCipherNote
+        {
+            get
+            {
+                var record=app.Discoveries.FifthRecord;if(record==null||CurrentFocus!=record.drawerFocus)return false;
+                foreach(var drawer in GetComponentsInChildren<StationDrawer>())if(drawer.focusId==record.drawerFocus)return drawer.IsOpen;
+                return false;
+            }
+        }
+
         public void Activate(StationInteractable target)
         {
             if(target==null||app.Stage!=AppStage.Room||app.IsOverlayOpen||app.UI.IsAuditOpen)return;
+            if(target.action==RoomAction.OpenCipherNote)
+            {
+                var drawer=target.GetComponentInParent<StationDrawer>();if(drawer!=null&&drawer.IsOpen){Focus(drawer.focusId);app.OpenCipherNotebook(true);}return;
+            }
             if(target.action==RoomAction.ToggleDrawer)
             {
                 var drawer=target.GetComponentInParent<StationDrawer>();
@@ -202,6 +218,10 @@ namespace Signal.Room
                 case RoomAction.FocusChecklist: Focus("checklist"); break;
                 case RoomAction.FocusRestrictedFile: Focus("restricted-file"); break;
                 case RoomAction.FocusIncidentBoard: Focus("incident-board"); break;
+                case RoomAction.FocusChess: Focus("chess"); break;
+                case RoomAction.FocusFamilyPhoto: Focus("family-photo"); break;
+                case RoomAction.FocusFishingPhoto: Focus("fishing-photo"); break;
+                case RoomAction.FocusPartyPhoto: Focus("party-photo"); break;
                 case RoomAction.FocusZonePlan: Focus("zone-plan"); break;
                 case RoomAction.FocusMap: Focus("map"); break;
                 case RoomAction.FocusCamera: Focus("camera"); break;

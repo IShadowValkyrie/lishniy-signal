@@ -60,3 +60,18 @@ for name,section in [("IntroScript","beats"),("ExpeditionDossiers","people")]:
             if isinstance(value,str) and re.search("[А-Яа-яЁё]",value):
                 assert value in translations, f"Missing translation in {name}: {value}"
 print(f"PASS: {len(translations)} English translations; UI, room literals, intro and dossiers covered")
+
+# The optional notebook export has a strict ciphertext-only schema. Author packs stay external.
+import base64
+notebook=json.loads((root / "Assets/_Game/Resources/Settings/SecretNotebook.json").read_text())
+assert set(notebook)=={"version","pages","sealedK5"} and notebook["version"]==1
+assert len(notebook["pages"])==4
+for index,page in enumerate(notebook["pages"],1):
+    assert set(page)=={"id","ciphertext","proofHash"}, "Unexpected notebook field: keep author data outside Git"
+    assert page["id"]==f"K{index}" and len(page["ciphertext"])>100
+    assert re.fullmatch("[0-9a-f]{64}",page["proofHash"]), "Invalid random proof-code verifier"
+envelope=notebook["sealedK5"]
+assert set(envelope)=={"iv","ciphertext","mac"}
+iv,ciphertext,mac=[base64.b64decode(envelope[field],validate=True) for field in ("iv","ciphertext","mac")]
+assert len(iv)==16 and len(ciphertext)>0 and len(ciphertext)%16==0 and len(mac)==32
+print("PASS: ciphertext-only notebook export and sealed fifth-record structure")

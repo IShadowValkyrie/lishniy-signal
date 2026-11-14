@@ -31,9 +31,9 @@ namespace Signal.Room
             b.Box("Stamp top",face,new Vector3(0,.187f,0),new Vector3(.31f,.0017f,.0002f),seal);
             b.Box("Stamp bottom",face,new Vector3(0,.136f,0),new Vector3(.31f,.0017f,.0002f),seal);
             b.Text("Restricted area","ЗОНА К-17",face,new Vector3(0,.075f,-.0003f),.027f,ink);
-            b.Text("Folder subtitle","МАТЕРИАЛЫ НАБЛЮДЕНИЙ",face,new Vector3(0,.033f,-.0003f),.012f,ink);
+            b.Text("Folder subtitle","ШИФРОВАННЫЕ ЗАПИСИ",face,new Vector3(0,.033f,-.0003f),.012f,ink);
             b.Text("Folder register","СЕВЕР-7 / ЭКЗ. 02\n\nДОСТУП ПО СПИСКУ\n\nНЕ ВЫНОСИТЬ С ПОСТА",face,new Vector3(0,-.067f,-.0003f),.0115f,ink);
-            b.Hit(folder,new Vector3(0,.014f,0),new Vector3(.40f,.035f,.50f),RoomAction.FocusRestrictedFile,"Закрытая папка · зона К-17");
+            b.Hit(folder,new Vector3(0,.014f,0),new Vector3(.40f,.035f,.50f),RoomAction.FocusRestrictedFile,"TOP SECRET · зашифрованные записи");
 
             // Replace the former blank chart, retaining the wall and the rest of the authored room.
             var obsolete=new List<GameObject>();

@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 namespace Signal.Presentation
 {
     [DefaultExecutionOrder(-1000)]
-    public sealed class StationUI : MonoBehaviour
+    public sealed partial class StationUI : MonoBehaviour
     {
         private StationDirector app;
         private VisualElement root, screens, fade, tooltip;
@@ -39,6 +39,7 @@ namespace Signal.Presentation
                 case "Pause":ShowPause();break;
                 case "Title":ShowTitle();break;
                 case "Discoveries":ShowDiscoveries();break;
+                case "CipherNotebook":ShowCipherNotebook(cipherFifth);break;
                 case "Intro":ShowIntro();break;
                 case "Room":ShowRoom();break;
                 case "Arrival":ShowArrival();break;
@@ -174,6 +175,15 @@ namespace Signal.Presentation
                 Label(tools,"ПУ-03 / ТЕРМИНАЛ СВЯЗИ","section-caption");
                 Button(tools,"Журнал аудита",ToggleAudit);
             }
+            if(app.CurrentRoom.CurrentFocus=="restricted-file")
+            {
+                var tools=new VisualElement{name="comms-tools"};screens.Add(tools);Label(tools,"TOP SECRET / K1–K4","section-caption");
+                Button(tools,"ОТКРЫТЬ ЗАПИСИ",()=>app.OpenCipherNotebook());
+            }
+            if(app.CurrentRoom.CanInspectCipherNote)
+            {
+                var tools=new VisualElement{name="comms-tools"};screens.Add(tools);Button(tools,"ОСМОТРЕТЬ СКРЫТЫЙ ОТСЕК",()=>app.OpenCipherNotebook(true));
+            }
             if(IsAuditOpen)BuildAudit();
         }
 
@@ -257,9 +267,10 @@ namespace Signal.Presentation
         {
             currentView="Discoveries";
             bool found=app.Discoveries.ConsultantFound;
-            var panel=Modal("Достижения", "Находки, сделанные во время смены.");
-            Label(panel,(found?"01":"00")+Localization.Text(" / 01   ДОСТИЖЕНИЙ"),"collection-progress");
-            var card=new VisualElement();card.AddToClassList("discovery-card");panel.Add(card);
+            var panel=Modal("Достижения", "Находки, сделанные во время смены.");panel.AddToClassList("discoveries-modal");
+            Label(panel,((found?1:0)+app.Discoveries.CipherCount).ToString("00")+Localization.Text(" / 06   ДОСТИЖЕНИЙ"),"collection-progress");
+            var scroll=new ScrollView(ScrollViewMode.Vertical);scroll.AddToClassList("discovery-scroll");panel.Add(scroll);
+            var card=new VisualElement();card.AddToClassList("discovery-card");scroll.Add(card);
             if(found)
             {
                 var portrait=new Image {image=Resources.Load<Texture2D>("Art/SecretPortraitCutout"),scaleMode=ScaleMode.ScaleToFit,pickingMode=PickingMode.Ignore};portrait.AddToClassList("discovery-portrait");card.Add(portrait);
@@ -270,16 +281,20 @@ namespace Signal.Presentation
             Label(content,found?"Особый консультант":"Неизвестное достижение","discovery-title");
             Label(content,found?"Найдена незарегистрированная вклейка в конце блокнота. Совпадение? Вряд ли.":"Осматривайте комнату и заглядывайте туда, где, казалось бы, уже ничего нет.","discovery-description");
             Label(content,found?"ОТКРЫТО":"НЕ ОТКРЫТО","discovery-status");
+            AddCipherAchievements(scroll);
             Divider(panel);Button(panel,"НАЗАД  →",app.CloseDiscoveries,true);
         }
         private void HideToast(){if(toast!=null)toast.style.display=DisplayStyle.None;}
-        public void ShowDiscoveryToast()
+        public void ShowDiscoveryToast(){BuildDiscoveryToast("Особый консультант");}
+        public void ShowCipherDiscoveryToast(string id)
+        {int index=id=="K1"?0:id=="K2"?1:id=="K3"?2:id=="K4"?3:4;BuildDiscoveryToast(CipherNotebook.AchievementName(index));}
+        private void BuildDiscoveryToast(string title)
         {
             if(app.Stage!=AppStage.Room)return;
             app.Sound.PlayConfirm();toast.Clear();toastStarted=Time.unscaledTime;toast.style.display=DisplayStyle.Flex;
             var badge=new VisualElement();badge.AddToClassList("toast-badge");badge.pickingMode=PickingMode.Ignore;toast.Add(badge);Label(badge,"✦","toast-star");
             var copy=new VisualElement {pickingMode=PickingMode.Ignore};copy.AddToClassList("toast-copy");toast.Add(copy);
-            Label(copy,"ДОСТИЖЕНИЕ ОТКРЫТО","toast-eyebrow");Label(copy,"Особый консультант","toast-title");Label(copy,"Сохранено в списке достижений","toast-description");
+            Label(copy,"ДОСТИЖЕНИЕ ОТКРЫТО","toast-eyebrow");Label(copy,title,"toast-title");Label(copy,"Сохранено в списке достижений","toast-description");
         }
         /// <summary>The real mouse and regression checks share this pixel-coordinate route.</summary>
         public bool ProcessAuditScroll(Vector2 position,float wheel)

@@ -34,6 +34,7 @@ namespace Signal.Core
         public bool IntroCompleted { get; private set; }
         public event Action StateChanged;
         private bool busy;
+        private PauseMode notebookPreviousPause;
 
         private void Awake()
         {
@@ -54,6 +55,7 @@ namespace Signal.Core
             Saves=gameObject.AddComponent<ShiftPersistence>();Saves.Initialize(this);
             Discoveries=new DiscoveryCollection();
             Discoveries.Found+=UI.ShowDiscoveryToast;
+            Discoveries.CipherFound+=UI.ShowCipherDiscoveryToast;
         }
 
         private IEnumerator Start()
@@ -171,6 +173,18 @@ namespace Signal.Core
             else {IsOverlayOpen=true;UI.ShowPause();}
         }
 
+        public void OpenCipherNotebook(bool fifth=false)
+        {
+            if(busy||Stage!=AppStage.Room||IsOverlayOpen)return;
+            if(fifth&&!CurrentRoom.CanInspectCipherNote)return;
+            notebookPreviousPause=PauseState;PauseState=PauseMode.Quiet;Time.timeScale=0;IsOverlayOpen=true;
+            if(fifth)Discoveries.RevealFifthNote();UI.ShowCipherNotebook(fifth);Notify();
+        }
+        public void CloseCipherNotebook()
+        {
+            IsOverlayOpen=false;PauseState=notebookPreviousPause;Time.timeScale=IsPaused?0:1;UI.ShowRoom();Notify();
+        }
+
         public void ShowDiscoveries()
         {
             if(busy || Stage!=AppStage.Title)return;
@@ -230,7 +244,7 @@ namespace Signal.Core
             if (Instance != this) return;
             Preferences?.Flush();
             if(Intro!=null)Intro.Cancel();
-            if(Discoveries!=null){Discoveries.Found-=UI.ShowDiscoveryToast;Discoveries.Dispose();}
+            if(Discoveries!=null){Discoveries.Found-=UI.ShowDiscoveryToast;Discoveries.CipherFound-=UI.ShowCipherDiscoveryToast;Discoveries.Dispose();}
             Time.timeScale = 1; Instance = null;
         }
     }

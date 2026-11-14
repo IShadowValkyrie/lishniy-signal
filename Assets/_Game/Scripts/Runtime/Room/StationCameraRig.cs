@@ -45,6 +45,10 @@ namespace Signal.Room
                 case "communications": targetPosition=new Vector3(.79f,1.68f,.5f); targetLook=new Vector3(.91f,1.66f,1.4f); break;
                 case "radio": targetPosition = new Vector3(-.95f, 1.4f, .46f); targetLook = new Vector3(-.95f, 1.23f, .95f); break;
                 case "restricted-file": targetPosition=new Vector3(1.65f,1.83f,.35f); targetLook=new Vector3(1.65f,1.13f,.66f); break;
+                case "chess": targetPosition=new Vector3(-3.20f,1.48f,-1.48f); targetLook=new Vector3(-2.85f,.84f,-.82f); break;
+                case "family-photo": targetPosition=new Vector3(1.88f,1.48f,.51f); targetLook=new Vector3(1.88f,1.24f,1.12f); break;
+                case "fishing-photo": targetPosition=new Vector3(-2.77f,2.28f,.43f); targetLook=new Vector3(-2.77f,2.20f,1.27f); break;
+                case "party-photo": targetPosition=new Vector3(-2.40f,2.18f,-1.85f); targetLook=new Vector3(-3.37f,2.18f,-1.85f); break;
                 case "zone-plan": targetPosition=new Vector3(-2.03f,2.13f,-.32f); targetLook=new Vector3(-3.39f,2.13f,-.32f); break;
                 case "incident-board": targetPosition=new Vector3(1.90f,2.15f,-.3f); targetLook=new Vector3(3.39f,2.15f,-.3f); break;
                 case "checklist": targetPosition=new Vector3(2.69f,1.58f,1.66f); targetLook=new Vector3(2.69f,1.58f,2.215f); break;
