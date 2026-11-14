@@ -5,7 +5,7 @@ Generated using the built-in image_gen tool (imagegen skill), from the team's ca
 ## Integrated assets
 
 - `Assets/_Game/Resources/Art/MountainRelief.png`: 1448 × 1086 colored line-art map; snow and exposed rock, three peaks and a deep canyon, one relay tower. No drawn trails, GPS positions or baked labels.
-- `Assets/_Game/Resources/Art/MountainNightRelay.png`: 1774 × 887 moonless painted panorama of the same canyon, three principal peaks and one emergency radio tower. No inhabited outpost or lit windows.
+- `Assets/_Game/Resources/Art/MountainNightRelay.png`: 2149 × 732 moonless painted panorama of the same canyon, three principal peaks and one emergency radio tower. No inhabited outpost or lit windows.
 - `Assets/_Game/Art/Generated/063_CRT_display_0.asset`: baked monitor texture, refreshed in place to retain its GUID and authored room references. `TerrainArtTools.RefreshMapTexture` can refresh this asset without rebuilding scenes.
 
 Seven fixed landmarks are overlaid by `MonitorTextureFactory`: station/base, peaks 1–3, canyon points 4–5, relay point 6. There are no connecting route lines and no live expedition tracking. Base label position uses the same normalized node coordinate as its marker. The map is an oblique terrain schematic, rather than a GPS survey.
@@ -31,3 +31,9 @@ Precise-object-edit of this panorama for a game sky backdrop. Remove ONLY the si
 Final camera edit prompt (built-in image_gen):
 
 Use case: precise-object-edit. Edit this exact snowy security-camera painting. Change ONLY the distant inhabited station complex on the LEFT hillside BEHIND the gate: remove all distant buildings with lit windows, the radar dome, and all its various masts, and replace that whole distant complex with natural snow-covered rugged rock and ONE solitary slender lattice radio relay antenna tower with a tiny dim red beacon. The single tower is grounded directly on the snowy rocky ledge, no cabin/building/windows/radar dome beneath it. Leave absolutely everything in the FOREGROUND unchanged: chain-link double gate and fence, barbed wire, concrete posts, RIGHT foreground guard booth with its lit window, curved streetlamp, tracks and footprints, snowbanks. Preserve exact camera viewpoint, 4:3 framing, cold dark blue-grey palette, existing snowfall and subtle CCTV horizontal scanlines, painterly realism. Mountain scenery remains recognizable; remove no foreground architecture. No extra structures, no text, no labels, no collage. Full complete image.
+
+## Wide outpaint for the full window (2026-11-14)
+
+At the user's request, the selected canyon image was expanded using the imagegen skill, retaining the blue-grey style, canyon and single red-beacon relay mast, and adding mountain scenery at both sides. The new panorama is 2149 × 732 pixels. It fills the entire three-pane window without stretching or side margins; the small difference between image and aperture aspect ratios is handled by slight vertical cropping. The source is copied unchanged into the existing texture asset. The moon shader accounts for panorama aspect so its disc remains circular. No buildings or additional masts were added. The desk texture remains unchanged.
+
+Verification: C# and asset/localization checks passed. Editor Play Mode passed for the wide panorama and again with the final worn desktop texture (wide-canyon-outpaint-review.log, desktop-worn-review.log). The final desk texture matches the supplied attachment byte-for-byte. Preview players and ZIP archives have not been rebuilt for these texture changes.

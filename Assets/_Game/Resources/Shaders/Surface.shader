@@ -7,6 +7,8 @@ Shader "Signal/Surface"
         _Glossiness ("Smoothness", Range(0,1)) = .25
         [HDR] _EmissionColor ("Emission", Color) = (0,0,0,0)
         _SurfaceKind ("Grain: 0 paint, 1 wood, 2 paper", Float) = 0
+        _UseDesktopTex ("Use painted desktop", Range(0,1)) = 0
+        _DesktopTex ("Painted desktop color", 2D) = "white" {}
         _Wear ("Varnish wear", Range(0,1)) = 0
         _WearMap ("Scratches / stains / worn varnish", 2D) = "black" {}
     }
@@ -20,6 +22,7 @@ Shader "Signal/Surface"
         struct Input { float3 worldPos; float3 worldNormal; };
         fixed4 _Color; half _Metallic, _Glossiness, _SurfaceKind, _Wear; half4 _EmissionColor;
         sampler2D _WearMap; float4 _WearMap_ST;
+        sampler2D _DesktopTex; float4 _DesktopTex_ST; half _UseDesktopTex;
         float hash(float3 p) { p=frac(p*.1031); p+=dot(p,p.yzx+33.33); return frac((p.x+p.y)*p.z); }
         float noise(float3 p)
         {
@@ -39,6 +42,12 @@ Shader "Signal/Surface"
             else if(_SurfaceKind>1.5) variation=.93+fine*.07;
             else variation=.93+noise(p*6)*.10+fine*.045;
             o.Albedo=_Color.rgb*variation;
+            if(_UseDesktopTex>.5)
+            {
+                float top=saturate((abs(IN.worldNormal.y)-.65)*3);
+                float3 painted=tex2D(_DesktopTex,p.xz*_DesktopTex_ST.xy+_DesktopTex_ST.zw).rgb;
+                o.Albedo=lerp(o.Albedo,painted,top);
+            }
             o.Metallic=_Metallic; o.Smoothness=saturate(_Glossiness+(fine-.5)*.07);
             // World-space detail survives the build-time mesh combining without stretching.
             // Disabled on other room materials; no decals, extra geometry or update loop.

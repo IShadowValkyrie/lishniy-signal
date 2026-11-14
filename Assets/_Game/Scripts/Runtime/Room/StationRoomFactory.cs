@@ -140,7 +140,11 @@ namespace Signal.Room
         {
             var g=b.Group("Desk");
             var desktop=b.Mat("Walnut desktop patina",b.settings.wood,0,.28f);
-            desktop.SetFloat("_Wear",.75f);
+            desktop.SetFloat("_Wear",0);
+            desktop.SetFloat("_UseDesktopTex",1);
+            desktop.SetTexture("_DesktopTex",Resources.Load<Texture2D>("Textures/DesktopArtist"));
+            desktop.SetTextureScale("_DesktopTex",new Vector2(1/4.58f,1/1.7325f));
+            desktop.SetTextureOffset("_DesktopTex",new Vector2(.5f,-.2f/1.7325f));
             desktop.SetTexture("_WearMap",Resources.Load<Texture2D>("Textures/DesktopWear"));
             desktop.SetTextureScale("_WearMap",new Vector2(1/4.6f,1/1.8f));
             desktop.SetTextureOffset("_WearMap",new Vector2(.5f,-.2f/1.8f));
@@ -446,7 +450,11 @@ namespace Signal.Room
             var panorama=Resources.Load<Texture2D>("Art/MountainNightRelay");
             if(panorama!=null)
             {
-                var material=new Material(Shader.Find("Unlit/Texture")){name="Painted mountain night",mainTexture=panorama};b.owned.Add(material);
+                var material=new Material(Resources.Load<Shader>("Shaders/NightSky")){name="Painted mountain night",mainTexture=panorama};b.owned.Add(material);
+                material.SetTexture("_MoonTex",Resources.Load<Texture2D>("Art/MountainNight"));
+                material.SetFloat("_PanoramaAspect",StationNightSky.PanoramaAspect);
+                material.mainTextureScale=StationNightSky.PanoramaTiling;
+                material.mainTextureOffset=StationNightSky.PanoramaOffset;
                 var backdrop=b.Quad("Mountain night panorama",new Vector3(0,2.1f,4.1f),new Vector2(6.6f,3.3f),material,g);
                 backdrop.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
                 return;
