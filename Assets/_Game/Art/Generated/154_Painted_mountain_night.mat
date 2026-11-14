@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: 154_Painted_mountain_night
-  m_Shader: {fileID: 10752, guid: 0000000000000000f000000000000000, type: 0}
+  m_Shader: {fileID: 4800000, guid: d14e9b9a55c045b3b9bf3786d90b7660, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -25,10 +25,15 @@ Material:
     m_TexEnvs:
     - _MainTex:
         m_Texture: {fileID: 2800000, guid: ef435442d23141dcb485681681c393a2, type: 3}
+        m_Scale: {x: 1.1952042, y: 1.7544357}
+        m_Offset: {x: -0.0976021, y: -0.6072927}
+    - _MoonTex:
+        m_Texture: {fileID: 2800000, guid: 3dc3f23c74a14583918cc4222bdfcb2e, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _PanoramaAspect: 2.9357923
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1
