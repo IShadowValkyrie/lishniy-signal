@@ -7,6 +7,7 @@ Shader "Signal/Surface"
         _Glossiness ("Smoothness", Range(0,1)) = .25
         [HDR] _EmissionColor ("Emission", Color) = (0,0,0,0)
         _SurfaceKind ("Grain: 0 paint, 1 wood, 2 paper", Float) = 0
+        [Toggle] _GrainAlongZ ("Wood grain along world Z", Float) = 0
         _UseDesktopTex ("Use painted desktop", Range(0,1)) = 0
         _DesktopTex ("Painted desktop color", 2D) = "white" {}
         _Wear ("Varnish wear", Range(0,1)) = 0
@@ -20,7 +21,7 @@ Shader "Signal/Surface"
         #pragma surface surf Standard fullforwardshadows
         #pragma target 3.0
         struct Input { float3 worldPos; float3 worldNormal; };
-        fixed4 _Color; half _Metallic, _Glossiness, _SurfaceKind, _Wear; half4 _EmissionColor;
+        fixed4 _Color; half _Metallic, _Glossiness, _SurfaceKind, _Wear, _GrainAlongZ; half4 _EmissionColor;
         sampler2D _WearMap; float4 _WearMap_ST;
         sampler2D _DesktopTex; float4 _DesktopTex_ST; half _UseDesktopTex;
         float hash(float3 p) { p=frac(p*.1031); p+=dot(p,p.yzx+33.33); return frac((p.x+p.y)*p.z); }
@@ -36,8 +37,10 @@ Shader "Signal/Surface"
             float variation;
             if(_SurfaceKind>.5 && _SurfaceKind<1.5)
             {
-                float grain=sin(p.z*240+noise(float3(p.x*.8,p.y*3,p.z*12))*15)*.5+.5;
-                variation=.78+grain*.12+noise(float3(p.x*1.2,p.y*5,p.z*70))*.19;
+                // Floor planks run along Z; swap only the wood sampling axes for their materials.
+                float3 grainPos=lerp(p,p.zyx,saturate(_GrainAlongZ));
+                float grain=sin(grainPos.z*240+noise(float3(grainPos.x*.8,grainPos.y*3,grainPos.z*12))*15)*.5+.5;
+                variation=.78+grain*.12+noise(float3(grainPos.x*1.2,grainPos.y*5,grainPos.z*70))*.19;
             }
             else if(_SurfaceKind>1.5) variation=.93+fine*.07;
             else variation=.93+noise(p*6)*.10+fine*.045;
