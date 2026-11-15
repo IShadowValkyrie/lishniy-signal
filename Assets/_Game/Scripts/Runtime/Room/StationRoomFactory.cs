@@ -24,6 +24,7 @@ namespace Signal.Room
                 if(shader==null)shader=Shader.Find("Standard");
                 var m=new Material(shader){name=name,color=color};
                 m.SetFloat("_SurfaceKind",name.Contains("Walnut")||name.Contains("Board tone")||name.Contains("Floor boards")?1:name=="Paper"?2:0);
+                m.SetFloat("_GrainAlongZ",name.Contains("Board tone")||name.Contains("Floor boards")?1:0);
                 m.SetFloat("_Metallic",metallic);m.SetFloat("_Glossiness",smooth);
                 if(emission>0){m.EnableKeyword("_EMISSION");m.SetColor("_EmissionColor",color*emission);}
                 owned.Add(m);return m;
