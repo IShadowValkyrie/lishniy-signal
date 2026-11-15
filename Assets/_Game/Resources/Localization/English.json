@@ -1042,7 +1042,7 @@
     },
     {
       "source": "После расшифровки скопируйте 32-буквенный код подтверждения из записи.",
-      "english": "After deciphering, copy the 32-letter confirmation code from the record."
+      "english": "After decryption, copy the 32-letter confirmation code from the English record."
     },
     {
       "source": "СКОПИРОВАТЬ ШИФРОТЕКСТ",
@@ -1079,6 +1079,838 @@
     {
       "source": "TOP SECRET · зашифрованные записи",
       "english": "TOP SECRET / encrypted records"
+    },
+    {
+      "source": "Полки · архив и оборудование",
+      "english": "Shelves · archive and equipment"
+    },
+    {
+      "source": "ЭЛЕКТРОТЕХНИКА",
+      "english": "ELECTRICAL ENGINEERING"
+    },
+    {
+      "source": "МЕТЕО",
+      "english": "METEOROLOGY"
+    },
+    {
+      "source": "мА",
+      "english": "mA"
+    },
+    {
+      "source": "КОНТРОЛЬ ЛИНИИ",
+      "english": "LINE TEST"
+    },
+    {
+      "source": "ЗИП",
+      "english": "SPARES"
+    },
+    {
+      "source": "ПИТАНИЕ / СВЯЗЬ",
+      "english": "POWER / COMMS"
+    },
+    {
+      "source": "12 В",
+      "english": "12 V"
+    },
+    {
+      "source": "ДЕЖУРСТВА",
+      "english": "DUTY ROSTER"
+    },
+    {
+      "source": "Горный маршрут",
+      "english": "Mountain route"
+    },
+    {
+      "source": "Зарисовка хребта",
+      "english": "Ridge sketch"
+    },
+    {
+      "source": "Зарисовка радиомачты",
+      "english": "Radio mast sketch"
+    },
+    {
+      "source": "Север-7 принимает. Каждый назовёт имя и укрытие. Подробности — после переклички. Аварийные номера обозначают вызовы, а не удостоверенные рации.",
+      "english": "North-7 receiving. Name and shelter, one at a time. Details after roll call. Emergency numbers identify calls, not authenticated radios."
+    },
+    {
+      "source": "Два контакта называют себя одним сотрудником. Пока обращаюсь по номерам. Свидетельства и исходные ответы остаются в журнале.",
+      "english": "Two contacts claim the same identity. I will use call numbers. Testimony and original answers remain in the log."
+    },
+    {
+      "source": "Встретить могу. Только по лицу второго не отличу, если он такой же.",
+      "english": "I can meet them. But a matching face will not tell us which one is ours."
+    },
+    {
+      "source": "Сначала встречи, затем проверка. У ворот есть два отдельных тёплых отсека. Сначала раздельное размещение, потом допуск сопровождающих.",
+      "english": "We meet first, then verify. The checkpoint has two separate heated rooms. Separate the claimants before admitting their escorts."
+    },
+    {
+      "source": "Через {minutes} минут. Первый спутник дошёл до выбранного укрытия.",
+      "english": "{minutes} minutes later. The first escort reaches the chosen shelter."
+    },
+    {
+      "source": "К пятнадцатой минуте собралась вторая группа. Первая ждала в своём укрытии; никто не шёл напрямую через осыпь.",
+      "english": "By the fifteenth minute the second group is together. The first waited under cover; nobody crossed the scree directly."
+    },
+    {
+      "source": "Мы вместе. Узнаю лицо и голос. Но второй говорит то же самое.",
+      "english": "We are together. I recognise the face and voice. But the other one says the same things."
+    },
+    {
+      "source": "У меня тоже наш человек по виду. Проверяйте события, не мою уверенность.",
+      "english": "Mine looks like our colleague too. Check the events, not how certain I sound."
+    },
+    {
+      "source": "Мы на морозе. Человек рядом со мной устал. Кто-то выдаёт себя за меня — не ведите нас к нему через склон.",
+      "english": "We are freezing. The person beside me is exhausted. Someone is impersonating me. Do not take us across the slope to meet them."
+    },
+    {
+      "source": "Возвращаться надо. Но дверь не открывайте только потому, что нас узнали.",
+      "english": "We must return. But do not open the door merely because someone recognised us."
+    },
+    {
+      "source": "Обе группы к проверочному посту. Внутрь станции пока не заходить. Держитесь вместе до освещённой площадки.",
+      "english": "Both groups, go to the checkpoint. Do not enter the station yet. Stay together until the lit courtyard."
+    },
+    {
+      "source": "Пятнадцать минут спустя. Четверо у ворот.",
+      "english": "Fifteen minutes later. Four people at the gate."
+    },
+    {
+      "source": "Поднимите руку по номеру вызова. Камера должна связать номер с человеком, а не решить, кто настоящий.",
+      "english": "Raise your hand when I call your number. The camera links calls to people; it cannot decide who is genuine."
+    },
+    {
+      "source": "Вижу вторую группу. Оба похожи. Я остаюсь рядом, пока ты не скажешь порядок.",
+      "english": "I see the other group. Both look right. I will stay until you give the order."
+    },
+    {
+      "source": "Можно впустить хотя бы тех, кого уже знаете? Потом и со мной разберётесь.",
+      "english": "Can you let in the people you already know? You can deal with me afterwards."
+    },
+    {
+      "source": "Сначала реши, кто с кем останется снаружи. Не оставляй нас без преграды.",
+      "english": "First decide who will remain outside together. Do not leave us without a barrier."
+    },
+    {
+      "source": "Каждый проверяемый — в свой отсек. Наружные двери закрыть; внутренние остаются запертыми. Сопровождающие наблюдают с площадки.",
+      "english": "Each claimant to a separate room. Close the outer doors; keep the inner doors locked. Escorts watch from the courtyard."
+    },
+    {
+      "source": "Захожу. Со мной никого нет.",
+      "english": "Going in. Nobody is with me."
+    },
+    {
+      "source": "Лучше бы вместе со своим. Но хорошо, захожу.",
+      "english": "I would rather stay with our colleague. But fine, I am going in."
+    },
+    {
+      "source": "Наружные двери закрыты. Прохода между отсеками нет. Оба контакта раздельно.",
+      "english": "Outer doors closed. There is no passage between rooms. Both contacts are separated."
+    },
+    {
+      "source": "Обогрев включён в обоих отсеках. Проверка датчиков: температура растёт, наружные и внутренние двери заперты.",
+      "english": "Heating is on in both rooms. Sensors confirm rising temperatures; inner and outer doors are locked."
+    },
+    {
+      "source": "Тепло пошло. Можно думать, не отбивая зубами каждое слово.",
+      "english": "It is getting warm. We can think without our teeth chattering."
+    },
+    {
+      "source": "Тогда хватит времени окончательно решить. Я не исчезну из-за закрытой двери.",
+      "english": "Then you have time to decide. A closed door will not make me disappear."
+    },
+    {
+      "source": "Контакт прошёл внутренний порог. Дверь закрыта. Проверка остальных продолжается.",
+      "english": "Contact crossed the inner threshold. Door closed. The remaining contacts are still being checked."
+    },
+    {
+      "source": "Все трое сотрудников внутри. Оставшийся контакт изолирован снаружи, доступ на станцию закрыт. Служба станции вызвана.",
+      "english": "All three crew members are inside. The remaining contact is isolated outside with no station access. Station security has been called."
+    },
+    {
+      "source": "Спасибо, что дослушал. Даже когда мне самому нечем было объяснить второй голос.",
+      "english": "Thank you for hearing me out, even when I could not explain the second voice."
+    },
+    {
+      "source": "Ты ведь мог ошибиться.",
+      "english": "You could have been wrong."
+    },
+    {
+      "source": "Мог. Поэтому проверял.",
+      "english": "I could. That is why I checked."
+    },
+    {
+      "source": "Два сотрудника внутри. Два претендента раздельно в тёплых отсеках. Проверка и исходные записи переданы следующей смене.",
+      "english": "Two crew members are inside. Both claimants are in separate heated rooms. The investigation and original recordings have been handed to the next shift."
+    },
+    {
+      "source": "Пальцы уже слушаются. Только скажи смене: все мои ответы здесь. Я ничего не прячу.",
+      "english": "I can feel my fingers again. Tell the next shift all my answers are here. I am not hiding anything."
+    },
+    {
+      "source": "Мы оба говорим, что мы свои. До утра что-нибудь изменится?",
+      "english": "We both say we belong here. Will anything change by morning?"
+    },
+    {
+      "source": "До утра никто к другому не подойдёт.",
+      "english": "Until morning, neither of you can reach the other."
+    },
+    {
+      "source": "Спасибо. Отсюда я дорогу знаю.",
+      "english": "Thank you. I know the way from here."
+    },
+    {
+      "source": "Север-7, я всё ещё снаружи. Ты меня слышишь?",
+      "english": "North-7, I am still outside. Can you hear me?"
+    },
+    {
+      "source": "Слышу.",
+      "english": "I hear you."
+    },
+    {
+      "source": "Тогда почему открыл мне?",
+      "english": "Then why did you open the door for me?"
+    },
+    {
+      "source": "Внутренняя дверь закрылась. На станцию прошёл лишний.",
+      "english": "The inner door closed. The extra contact entered the station."
+    },
+    {
+      "source": "Второй сотрудник вошёл. Во дворе остались двое без преграды.",
+      "english": "The second crew member entered. Two remain in the courtyard without a barrier."
+    },
+    {
+      "source": "Теперь можно и нас.",
+      "english": "Now you can let us in."
+    },
+    {
+      "source": "Север-7, он перекрыл проход. Не открывайте обоим!",
+      "english": "North-7, the passage is blocked. Do not open for both of us!"
+    },
+    {
+      "source": "В эфире удар и падение рации. Камера остаётся включённой. Один из оставшихся больше не поднимается; помощь не успевает.",
+      "english": "A blow, then a radio falls. The camera stays on. One of those outside does not get up; help arrives too late."
+    },
+    {
+      "source": "Позже. После подтверждённого отказа люди остались снаружи без обогрева.",
+      "english": "Later. After the confirmed refusal, the group remained outside without heating."
+    },
+    {
+      "source": "Он больше не отвечает. Мы были у самой станции. Просили только открыть тёплый пост.",
+      "english": "No response anymore. We were right outside the station. All we asked was for you to open the heated checkpoint."
+    },
+    {
+      "source": "Прибывшая смена подтверждает: одного из сотрудников спасти не удалось.",
+      "english": "The relief team confirms that one crew member could not be saved."
+    },
+    {
+      "source": "Кедр, Илья Морозов. {Hsite}. Шрам на правой брови, часы справа. Людей не вижу, рация работает.",
+      "english": "Cedar, Ilya Morozov. {Hsite}. Scar on my right eyebrow, watch on my right wrist. Nobody in sight. Radio works."
+    },
+    {
+      "source": "Кедр, Илья Морозов. {Msite}. Когда снег пошёл, у таблички мачты ещё мигал огонь. Потом ушёл под стену. Сова, могу встретить.",
+      "english": "Cedar, Ilya Morozov. {Msite}. When the snow started, the light above the mast sign was still flashing. Then I took shelter. Owl, I can meet you."
+    },
+    {
+      "source": "Сова, Анна Белова. Под навесом. Подвернула ногу, идти могу, быстро — нет. Аптечка со мной.",
+      "english": "Owl, Anna Belova. Under the overhang. Twisted my ankle. I can walk, but slowly. Medical kit with me."
+    },
+    {
+      "source": "Кремень, Виктор Лебедев. Верхний обход. Один. Рацию держу под курткой, чтобы снова не погасла.",
+      "english": "Flint, Viktor Lebedev. Upper bypass. Alone. Keeping the radio under my coat so it does not die again."
+    },
+    {
+      "source": "Сначала события до бури. Кто был у мачты, что делали с рацией?",
+      "english": "Events before the storm first. Who was at the mast? What happened to the radio?"
+    },
+    {
+      "source": "Запасной блок отдал Виктору, у него рация отключалась. На блоке жёлтая изоляция. Номер не помню.",
+      "english": "I gave Viktor the spare battery. His radio kept cutting out. Yellow tape on the battery. I cannot recall its number."
+    },
+    {
+      "source": "У меня стоит. Б-418. Старый отдельно. У мачты держал Илье лестницу: он снял весь перегоревший маячок над табличкой.",
+      "english": "It is installed in mine. B-418. Old one separate. At the mast I held the ladder while Ilya removed the whole burnt-out beacon above the sign."
+    },
+    {
+      "source": "Лестницу видела и свёрток после неё. Сам прибор в руках не держала.",
+      "english": "I saw the ladder and the bundle afterwards. I did not handle the device myself."
+    },
+    {
+      "source": "Мог за огонь принять станцию через снег. Табличку видел, но не стоял прямо под ней. Он тоже во времени может ошибиться.",
+      "english": "I may have mistaken the station lights through the snow. I saw the sign, but was not right under it. He can misjudge things too."
+    },
+    {
+      "source": "Я и правда думал, что четверть часа прошло. По журналу восемь — значит, восемь. Но маячок мы сняли целиком.",
+      "english": "I did think fifteen minutes had passed. If the log says eight, then eight. But we removed the entire beacon."
+    },
+    {
+      "source": "Вместе с контактом {H}. По виду Илья. Мой рюкзак взял, идём медленно.",
+      "english": "Together with contact {H}. Looks like Ilya. Took my pack; we are moving slowly."
+    },
+    {
+      "source": "Лицо можно повторить. Лучше сверим, кто где был.",
+      "english": "A face can be copied. Better compare where we have been."
+    },
+    {
+      "source": "Вместе с контактом {M}. Лицо, голос, часы Ильи. Помог на подъёме.",
+      "english": "Together with contact {M}. Ilya's face, voice and watch. Helped me uphill."
+    },
+    {
+      "source": "Сова подвернула ногу. Мы на морозе, теряем время. Не ведите её навстречу второму мне.",
+      "english": "Owl twisted her ankle. We are freezing and wasting time. Do not take her to meet another me."
+    },
+    {
+      "source": "Второй Кедр со мной, контакт {M}. Тоже узнаю. Теперь обе группы на связи.",
+      "english": "Second Cedar with me, contact {M}. I recognise him too. Both groups are connected now."
+    },
+    {
+      "source": "Контакт {H} у меня. Илья видит меня и рацию. Жёлтый блок стоит у меня, не у него.",
+      "english": "Contact {H} with me. Ilya can see me and the radio. The yellow battery is in mine, not his."
+    },
+    {
+      "source": "Спутники, каждый осмотрите рюкзак своего Кедра. Ничего не подсказывайте заранее.",
+      "english": "Escorts, each inspect your Cedar's pack. Do not prompt the answer."
+    },
+    {
+      "source": "Показываю. Оранжевое стекло и основание в тряпке. Это снятый маячок. Можно проверить у Виктора.",
+      "english": "Here. Orange glass and a base wrapped in cloth. The removed beacon. Check with Viktor."
+    },
+    {
+      "source": "Такого свёртка у меня нет. Мог оставить у мачты. За ним полчаса идти — человека рядом оставлять ждать?",
+      "english": "I have no such bundle. May have left it at the mast. Half an hour to get it. Should the person beside me wait?"
+    },
+    {
+      "source": "Назад за предметом никого не отправляю. Сравню исходное наблюдение с тем, что сняли и где нашли.",
+      "english": "Nobody is going back for an object. I will compare the original observation with what was removed and where it was found."
+    },
+    {
+      "source": "Мы утром партию бросили. Кто позвал тебя от доски?",
+      "english": "We left our chess game unfinished this morning. Who called you away?"
+    },
+    {
+      "source": "Виктор. Сказал тебе часы не трогать, вернусь — доиграем. Только ход сейчас считать не проси.",
+      "english": "Viktor. I told you to leave the clock alone; we would finish when I returned. Do not ask me to calculate a move now."
+    },
+    {
+      "source": "Я пришёл за ним. Ты сидел напротив, про часы слышал.",
+      "english": "I came to fetch him. You were across the table. I heard him mention the clock."
+    },
+    {
+      "source": "Виктор позвал, а на мачту отправил дежурный. Теперь по каждому слову разбирать будете?",
+      "english": "Viktor called, the dispatcher sent me to the mast. Are we going to dissect every word?"
+    },
+    {
+      "source": "Повтор после подсказки не считаю новым подтверждением.",
+      "english": "A repetition after a prompt is not independent confirmation."
+    },
+    {
+      "source": "Нога ещё держит, но пальцы перестаю чувствовать. Если проверка затянется — нужен обогрев, не открытый двор.",
+      "english": "My ankle still holds, but I am losing feeling in my toes. If this takes longer, I need heating, not an open courtyard."
+    },
+    {
+      "source": "Сова, Анна Белова. {Hsite}. Аптечка со мной. Виктор, колено не нагружай.",
+      "english": "Owl, Anna Belova. {Hsite}. Kit with me. Viktor, keep weight off that knee."
+    },
+    {
+      "source": "Сова, Анна Белова. {Msite}. Илья, большой фонарь ты у мачты в верхний карман убрал. Проверь перед дорогой.",
+      "english": "Owl, Anna Belova. {Msite}. Ilya, you put your large torch in your top pocket at the mast. Check it before you move."
+    },
+    {
+      "source": "Кедр. Под навесом. Рация со мной, фонаря нет. Рюкзак проверял, не нашёл.",
+      "english": "Cedar. Under the overhang. Radio with me, torch missing. Checked the pack; it is not there."
+    },
+    {
+      "source": "Кремень. Верхний обход. Колено после падения хуже, но стоять могу. Не спускаюсь, жду маршрут.",
+      "english": "Flint. Upper bypass. Knee worse after the fall, but I can stand. Not descending; waiting for a route."
+    },
+    {
+      "source": "Что делали у мачты? Отделите то, что видели, от предположений.",
+      "english": "What happened at the mast? Separate what you saw from what you assume."
+    },
+    {
+      "source": "Ремень наколенника треснул. Заменила фиксацию эластичным бинтом, одеяло отдала Виктору под куртку. Раньше заметила ремень и решила, что дотянем. Это моя ошибка.",
+      "english": "The knee-brace strap broke. I used an elastic bandage and gave Viktor the thermal blanket under his coat. I had noticed the strap earlier and thought it would last. My mistake."
+    },
+    {
+      "source": "На колене бинт, старый ремешок в кармане. Одеяло на мне. Мы упаковку разорвали, половина ярлыка зацепилась под красной полоской на повязке.",
+      "english": "Bandage on my knee, old strap in my pocket. Blanket on me. We tore the wrapper; half its label got caught under the red strip on the dressing."
+    },
+    {
+      "source": "Я светил. Потом у низкой ступени отдал Анне большой фонарь. В рюкзак не убирал.",
+      "english": "I held the light. Later, at the low step, I handed Anna the large torch. Did not put it in my pack."
+    },
+    {
+      "source": "Могла не увидеть, как потом достал. Про карман так запомнила. У вас тоже бывают неправильные воспоминания.",
+      "english": "I may not have seen you take it out again. That is how I remembered the pocket. You have false memories too."
+    },
+    {
+      "source": "Контакт {H} со мной. Анна, узнаю. И мой большой фонарь у неё, со светлой изоляцией на ручке.",
+      "english": "Contact {H} with me. Anna, I recognise her. My large torch is with her, pale tape around its handle."
+    },
+    {
+      "source": "Он в руке был, когда спросила про чужой свет справа. Никуда за ним не возвращалась.",
+      "english": "It was in my hand when I asked about the strange light on the right. I did not go back for it."
+    },
+    {
+      "source": "Контакт {M} со мной. Анна по виду и голосу. Дала маленький фонарь с аптечки. Большого нет.",
+      "english": "Contact {M} with me. Anna's face and voice. Gave me the small kit torch. No large one."
+    },
+    {
+      "source": "Я же сказала, его у меня нет. Зато теперь ты не идёшь один в темноте. Давайте к базе.",
+      "english": "I said I did not have it. But now you are not walking alone in the dark. Let us head for base."
+    },
+    {
+      "source": "Контакт {M} у меня. По виду Анна. Колено закрепила аккуратно, помочь умеет.",
+      "english": "Contact {M} with me. Looks like Anna. Adjusted the dressing neatly. She knows how to help."
+    },
+    {
+      "source": "Контакт {H} у меня. Анна осмотрела повязку. Большой фонарь с ней.",
+      "english": "Contact {H} with me. Anna examined the dressing. She has the large torch."
+    },
+    {
+      "source": "Проверьте большой фонарь и остатки упаковки бинта. Спутники, описывайте сами.",
+      "english": "Check the large torch and the torn bandage wrapper. Escorts, describe them yourselves."
+    },
+    {
+      "source": "Большой фонарь Ильи здесь. В аптечке обрывок ярлыка: Е-27, край порван по диагонали, посередине надрыв.",
+      "english": "Ilya's large torch is here. A label fragment in my kit: E-27, diagonal tear and a notch in the middle."
+    },
+    {
+      "source": "На повязке у меня вторая половина. Когда группы у поста, можно сопоставить края, не подпуская двойников друг к другу.",
+      "english": "The other half is on my dressing. At the checkpoint we can compare the edges without bringing the duplicates together."
+    },
+    {
+      "source": "У контакта {H} фонарь с моей изоляцией и обрывок с надрывом. У контакта {M} только маленький фонарь, обрывка нет. Спутник второй группы подтверждает описание.",
+      "english": "Contact {H} has my taped torch and the notched fragment. Contact {M} has only the small torch and no fragment. The other group's escort confirms the description."
+    },
+    {
+      "source": "Она могла подобрать фонарь и упаковку. Это ещё не делает её мной.",
+      "english": "She could have picked up the torch and wrapper. That does not make her me."
+    },
+    {
+      "source": "Могла. Поэтому сверяйте ещё, когда и кто что передавал. Ни одеяла, ни нового эластичного бинта у меня уже нет.",
+      "english": "She could. That is why you must also compare who handed over what, and when. I no longer have the blanket or a fresh elastic bandage."
+    },
+    {
+      "source": "У полок лист с мачтой. Зачем ты его оставила?",
+      "english": "The mast drawing by the shelves. Why did you keep it?"
+    },
+    {
+      "source": "Из старой учебной тетради. Ты коробку выбросить хотел, а мне рисунки жалко стало. По листу станцию не починишь.",
+      "english": "From an old training notebook. You wanted to throw the box out; I could not bear losing the drawings. The sheet will not fix the station."
+    },
+    {
+      "source": "Чтобы ты азбуку не забывал. Там внизу Морзе, да? Я там жила и лист видела.",
+      "english": "To keep you from forgetting Morse. There is Morse at the bottom, right? I lived there and saw the sheet."
+    },
+    {
+      "source": "Видимую деталь можно знать. Этот вопрос сам по себе не подтверждает личность.",
+      "english": "A visible detail can be known. This question alone cannot confirm identity."
+    },
+    {
+      "source": "На ступеньку без руки уже не поднимусь, снова трясёт. Мне сейчас в тепло, не ещё один круг по двору.",
+      "english": "I cannot climb a step unaided now. Shivering again. I need warmth, not another lap of the courtyard."
+    },
+    {
+      "source": "Кремень, Виктор Лебедев. {Hsite}. Цел. Илья, не тащи тяжёлое, пока бок болит.",
+      "english": "Flint, Viktor Lebedev. {Hsite}. Unhurt. Ilya, do not carry anything heavy while your side hurts."
+    },
+    {
+      "source": "Кремень, Виктор Лебедев. {Msite}. От навеса шёл первым, не сворачивал. Камни отдал Анне уже потом, на ходу.",
+      "english": "Flint, Viktor Lebedev. {Msite}. Led the way from the overhang, never turned off. Gave Anna the rocks later, while walking."
+    },
+    {
+      "source": "Кедр. Под навесом. Боком ударился, дышать больно. Идти могу, если без бега.",
+      "english": "Cedar. Under the overhang. Hurt my side; breathing is painful. I can walk if we do not rush."
+    },
+    {
+      "source": "Сова. Верхний обход. Илья, если станет тяжелее дышать, сразу скажи. Не жди моего вызова.",
+      "english": "Owl. Upper bypass. Ilya, tell me immediately if breathing gets harder. Do not wait for my call."
+    },
+    {
+      "source": "Последняя остановка перед бурей. Кто уходил от навеса и зачем?",
+      "english": "The last stop before the storm. Who left the overhang, and why?"
+    },
+    {
+      "source": "Перчатку искал... Нет. За камнями полез у стенки. Сказал про перчатку, чтобы не признаться: сам ушёл с маршрута.",
+      "english": "I was looking for a glove... No. I went for rocks by the wall. Said it was a glove because I did not want to admit I had left the route."
+    },
+    {
+      "source": "Я за ним пошла. Мешок порвало, три крупных камня сложили в мой контейнер. Крышку закрепили красной лентой, вернулись к Илье.",
+      "english": "I followed him. His bag tore. We put three large rocks in my container, secured the lid with red tape, then returned to Ilya."
+    },
+    {
+      "source": "Я ждал их под навесом. Коробку с красной полосой Анна поставила рядом со мной ещё до нашего общего выхода. Не знал, что внутри.",
+      "english": "I waited under the overhang. Anna put the red-taped box beside me before we set off together. Did not know what was inside."
+    },
+    {
+      "source": "Может, я другую остановку называю навесом. Мы трижды у стены стояли. В темноте легко перепутать.",
+      "english": "Perhaps I mean a different stop by the overhang. We stopped by a wall three times. Easy to confuse them in the dark."
+    },
+    {
+      "source": "Про причину ухода соврал я. Но упаковку и возвращение они описали без меня.",
+      "english": "I lied about why I left. But they described the packing and return without me."
+    },
+    {
+      "source": "Контакт {H} со мной. Виктор. Рюкзак забрал, помогает идти. Узнать узнаю, второй голос не объясню.",
+      "english": "Contact {H} with me. Viktor. Took my pack and is helping me walk. I recognise him, but cannot explain the other voice."
+    },
+    {
+      "source": "Контакт {M} со мной. Виктор по виду и голосу. Помог дойти, без него шёл бы дольше.",
+      "english": "Contact {M} with me. Viktor's face and voice. Helped me along. Would have taken longer without him."
+    },
+    {
+      "source": "У него каждый подъём через боль. Кто-то выдаёт себя за меня — встречаться с ним на склоне не собираюсь. Веди к базе.",
+      "english": "Every climb hurts him. Someone is impersonating me. I am not meeting them on a slope. Take us to base."
+    },
+    {
+      "source": "Контакт {M} у меня. По виду Виктор. Мешок при нём, целый. Остальное сверим.",
+      "english": "Contact {M} with me. Looks like Viktor. Has a bag, intact. We will check the rest."
+    },
+    {
+      "source": "Контакт {H} здесь. Порванный мешок у него. Видела, как сложил его после осыпания.",
+      "english": "Contact {H} is here. Has the torn bag. I saw him fold it after the scree fell."
+    },
+    {
+      "source": "Анна, опиши контейнер. Спутники, осмотрите мешок каждого претендента.",
+      "english": "Anna, describe the container. Escorts, inspect each claimant's bag."
+    },
+    {
+      "source": "Три камня, крышка на красной ленте. Упаковали у стенки до того, как вернулись к Илье.",
+      "english": "Three rocks, lid secured with red tape. We packed them by the wall before returning to Ilya."
+    },
+    {
+      "source": "Мой мешок пустой, шов до дна разошёлся. Его сложил обратно, Анна видела.",
+      "english": "My bag is empty, seam split down to the bottom. Folded it back into my pack. Anna saw it."
+    },
+    {
+      "source": "У меня целый мешок, был запасной. Порванный выбросил. Наличие другого мешка ничего не доказывает.",
+      "english": "Mine is intact. I had a spare. Threw the torn one away. A different bag proves nothing."
+    },
+    {
+      "source": "Я видел коробку закрытой до общего выхода. Не знал, что в ней. После выхода на ходу её не открывали при мне.",
+      "english": "I saw the box closed before we set off together. Did not know its contents. I never saw it opened while we walked."
+    },
+    {
+      "source": "Сопоставить можно исходную последовательность, упаковку у стенки и коробку, которую Илья видел раньше. Решение о допуске остаётся за мной.",
+      "english": "I can compare the original sequence, the packing by the wall and the box Ilya saw earlier. The admission decision is mine."
+    },
+    {
+      "source": "Термос у полок твой? Что с крышкой?",
+      "english": "Is the flask on the shelves yours? What is wrong with the lid?"
+    },
+    {
+      "source": "Мой. Резьба тугая, не дави. Отдельную кружку возьми, если не пойдёт.",
+      "english": "Mine. Tight thread; do not force it. Use a separate cup if it sticks."
+    },
+    {
+      "source": "Да, мой. Сильнее доверни — закроется.",
+      "english": "Yes, mine. Turn harder and it will close."
+    },
+    {
+      "source": "Он вчера всем запрещал доворачивать. Но забыть тоже мог. Не заменяйте этим вопросом разговор о маршруте.",
+      "english": "Yesterday he told everyone not to force it. He might forget too. Do not substitute this for checking the route."
+    },
+    {
+      "source": "На весь выдох уже не хватает слов. На ветру хуже. Дайте сесть внутри, проверяйте потом сколько надо.",
+      "english": "I cannot finish a sentence on one breath now. Worse in the wind. Let me sit in warmth; check me as long as you need afterwards."
+    },
+    {
+      "source": "Нижний изгиб",
+      "english": "Lower bend"
+    },
+    {
+      "source": "Укрытие со стороны мачты",
+      "english": "Shelter by the mast approach"
+    },
+    {
+      "source": "Начать перекличку",
+      "english": "Begin roll call"
+    },
+    {
+      "source": "Восстановить события до бури",
+      "english": "Reconstruct events before the storm"
+    },
+    {
+      "source": "Попросить спутников проверить вещи",
+      "english": "Ask escorts to inspect belongings"
+    },
+    {
+      "source": "Спросить о вещи в диспетчерской",
+      "english": "Ask about an object in the room"
+    },
+    {
+      "source": "Обе группы к проверочному посту",
+      "english": "Send both groups to the checkpoint"
+    },
+    {
+      "source": "Контакт {H} в левый отсек, {M} в правый",
+      "english": "Contact {H} to the left room, {M} to the right"
+    },
+    {
+      "source": "Контакт {M} в левый отсек, {H} в правый",
+      "english": "Contact {M} to the left room, {H} to the right"
+    },
+    {
+      "source": "Включить и проверить обогрев обоих отсеков",
+      "english": "Enable and verify heating in both rooms"
+    },
+    {
+      "source": "Допуск на станцию: ",
+      "english": "Admit to station: "
+    },
+    {
+      "source": "Передать проверку следующей смене",
+      "english": "Hand the investigation to the next shift"
+    },
+    {
+      "source": "Отказать в допуске и укрытии",
+      "english": "Refuse admission and shelter"
+    },
+    {
+      "source": "ПЕРЕГОВОРЫ",
+      "english": "RADIO CONTACTS"
+    },
+    {
+      "source": "Проверка контактов",
+      "english": "Contact verification"
+    },
+    {
+      "source": "Продолжить переговоры",
+      "english": "Continue radio contact"
+    },
+    {
+      "source": "Далее →",
+      "english": "Next →"
+    },
+    {
+      "source": "Осмотреть комнату",
+      "english": "Inspect the room"
+    },
+    {
+      "source": "Журнал переговоров",
+      "english": "Transmission log"
+    },
+    {
+      "source": "Назад к переговорам",
+      "english": "Back to contacts"
+    },
+    {
+      "source": "Обогрев подтверждён",
+      "english": "Heating verified"
+    },
+    {
+      "source": "Обогрев не включён",
+      "english": "Heating not enabled"
+    },
+    {
+      "source": "Внутри станции",
+      "english": "Inside station"
+    },
+    {
+      "source": "Во дворе",
+      "english": "In courtyard"
+    },
+    {
+      "source": "Левый отсек",
+      "english": "Left room"
+    },
+    {
+      "source": "Правый отсек",
+      "english": "Right room"
+    },
+    {
+      "source": "На маршруте",
+      "english": "On route"
+    },
+    {
+      "source": "Подтвердить допуск?",
+      "english": "Confirm admission?"
+    },
+    {
+      "source": "Откроется внутренний проход выбранному контакту. После входа отменить решение нельзя.",
+      "english": "The inner passage will open for this contact. Entry cannot be undone."
+    },
+    {
+      "source": "После этого допуска снаружи останутся двое без преграды. Если один — подмена, второй останется с ним один на один. Сначала разделите проверяемых.",
+      "english": "This admission leaves two outside without a barrier. If one is an impostor, the other will be alone with them. Separate the claimants first."
+    },
+    {
+      "source": "Подтвердить отказ?",
+      "english": "Confirm refusal?"
+    },
+    {
+      "source": "Люди уже сообщили об ухудшении. Без допуска и тёплого укрытия один из наших не переживёт ожидание. Это не пауза проверки.",
+      "english": "Their condition is worsening. Without admission or warm shelter one of our crew will not survive the wait. This does not pause the investigation."
+    },
+    {
+      "source": "Подтвердить",
+      "english": "Confirm"
+    },
+    {
+      "source": "Отмена",
+      "english": "Cancel"
+    },
+    {
+      "source": "ХОРОШАЯ КОНЦОВКА",
+      "english": "GOOD ENDING"
+    },
+    {
+      "source": "НЕЙТРАЛЬНАЯ КОНЦОВКА",
+      "english": "NEUTRAL ENDING"
+    },
+    {
+      "source": "ПЛОХАЯ КОНЦОВКА",
+      "english": "BAD ENDING"
+    },
+    {
+      "source": "Трое вернулись. Лишний остался за дверью.",
+      "english": "Three returned. The extra contact stayed outside."
+    },
+    {
+      "source": "Все наши живы. Возвращение не завершено.",
+      "english": "All crew are alive. Their return is not complete."
+    },
+    {
+      "source": "Решение привело к допуску угрозы или гибели сотрудника.",
+      "english": "The decision admitted the threat or cost a crew member their life."
+    },
+    {
+      "source": "Вернуться к комнате",
+      "english": "Return to room"
+    },
+    {
+      "source": "Правила допуска",
+      "english": "Admission procedure"
+    },
+    {
+      "source": "Сначала раздельное размещение, проверка дверей и обогрева. Затем допуск сопровождающих. Номер контакта не доказывает личность. Чтение не продвигает время.",
+      "english": "Separate claimants first, verify doors and heating, then admit escorts. Call numbers do not prove identity. Reading does not advance events."
+    },
+    {
+      "source": "События продвигаются только вашими решениями.",
+      "english": "Events advance only through your decisions."
+    },
+    {
+      "source": "До следующей смены наш человек останется за дверью. Завершить смену с неоконченной проверкой?",
+      "english": "One crew member will remain outside until the next shift. End this shift with the investigation unresolved?"
+    },
+    {
+      "source": "Подтвердить передачу смене?",
+      "english": "Confirm handover?"
+    },
+    {
+      "source": "Контакт в левый отсек",
+      "english": "Contact to left room"
+    },
+    {
+      "source": "Контакт в правый отсек",
+      "english": "Contact to right room"
+    },
+    {
+      "source": "Спутник контакта {H} описал оранжевое стекло, два провода и пустое гнездо нижнего винта. Именно такой маячок снимали. По радио передаём описание, не изображение.",
+      "english": "Contact {H}'s escort described orange glass, two wires and an empty lower screw socket. Exactly what we removed. There is no camera on these radios; this is a spoken description."
+    },
+    {
+      "source": "В эфире крик. Камера остаётся включённой: контакт приблизился к оставшемуся человеку, тот падает. Связь с ним обрывается. Прибывшая помощь подтверждает гибель.",
+      "english": "A cry over the radio. The camera stays on: one contact approaches the remaining person, who falls. Their radio goes silent. The responding team confirms the death."
+    },
+    {
+      "source": "Контакт {M} в левый отсек",
+      "english": "Contact {M} to the left room"
+    },
+    {
+      "source": "Контакт {M} в правый отсек",
+      "english": "Contact {M} to the right room"
+    },
+    {
+      "source": "Контакт {A} в левый отсек, {B} в правый",
+      "english": "Contact {A} to the left room, {B} to the right"
+    },
+    {
+      "source": "Контакт {B} в левый отсек, {A} в правый",
+      "english": "Contact {B} to the left room, {A} to the right"
+    },
+    {
+      "source": "Нет приёма аварийной группы. Включите приёмник и настройте радио на частоту группы. Журнал услышанного доступен; новые события пока не продвигаются.",
+      "english": "No reception from the emergency group. Switch on the receiver and tune to the group frequency. The log remains available; new events are not advancing."
+    },
+    {
+      "source": "Двое сотрудников внутри. Во дворе остались двое без преграды. Проход между ними уже перекрыт.",
+      "english": "Two crew members are inside. Two remain in the courtyard without a barrier. The passage between them is blocked."
+    },
+    {
+      "source": "Север-7, не могу пройти к отсеку. Он стоит передо мной. Не открывайте обоим!",
+      "english": "North-7, I cannot reach the room. The other one is blocking me. Do not open for both of us!"
+    },
+    {
+      "source": "Впускай нас. Теперь уже хватит проверок.",
+      "english": "Let us in. Enough checking now."
+    },
+    {
+      "source": "Оставить обоих снаружи",
+      "english": "Keep both outside"
+    },
+    {
+      "source": "Лишний вошёл на станцию.",
+      "english": "The extra contact entered the station."
+    },
+    {
+      "source": "Один из наших не вернулся.",
+      "english": "One of our crew did not return."
+    },
+    {
+      "source": "У поста сопоставим ярлыки. Если Сова уже в отсеке, поднесёт свою половину к смотровому стеклу; свидетели смотрят с безопасной стороны. Двери не открывать.",
+      "english": "At the checkpoint, compare the labels. If Owl is in a room, she holds her half to the observation glass; witnesses watch from the safe side. Keep the doors locked."
+    },
+    {
+      "source": "У контакта {H} диагональный край и надрыв совпали с половиной Виктора. Е-27 — номер партии, он один ничего не доказывает. Совпал именно рваный край.",
+      "english": "Contact {H} has the matching diagonal edge and notch from Viktor's half. E-27 is a batch number and proves nothing alone. It is the torn edge that matches."
+    },
+    {
+      "source": "Подтверждаю. Эту половину держу с момента перевязки, другой снаружи никто не подбирал. У контакта {M} подходящей части нет.",
+      "english": "Confirmed. I have kept this half since the dressing was applied. Nobody picked the other part up outside. Contact {M} has no matching piece."
+    },
+    {
+      "source": "Значит, у неё правильные вещи. Я всё равно прошу проверить и мой рассказ. Не оставляйте своего только из-за клочка бумаги.",
+      "english": "So she has the right belongings. I still ask you to check my account too. Do not leave your colleague outside over a scrap of paper."
+    },
+    {
+      "source": "Сопоставить обрывки упаковки у поста",
+      "english": "Compare the wrapper fragments at the checkpoint"
+    },
+    {
+      "source": "У навеса перчатку искал. Сам отошёл, Илья ни при чём. Потом вернулись на маршрут.",
+      "english": "I was looking for a glove by the overhang. Left on my own. Ilya had nothing to do with it. Then we returned to the route."
+    },
+    {
+      "source": "Подтверждаю. Свою половину храню с момента перевязки. Края и надрыв совпадают. У контакта {M} подходящей части нет.",
+      "english": "Confirmed. I have kept my half since the dressing was applied. The edges and notch match. Contact {M} has no matching piece."
+    },
+    {
+      "source": "Оставшийся проверяемый — в назначенный отсек. Наружную дверь закрыть, внутреннюю не открывать.",
+      "english": "The remaining claimant goes to the assigned room. Close the outer door; keep the inner door locked."
+    },
+    {
+      "source": "Захожу. Только не забывайте, что я здесь.",
+      "english": "Going in. Just do not forget I am here."
+    },
+    {
+      "source": "Наружная дверь закрыта. Оставшийся контакт отделён от вошедших на станцию.",
+      "english": "Outer door closed. The remaining contact is separated from those inside the station."
+    },
+    {
+      "source": "Нет приёма · включите радио и настройте 156,800 МГц в аварийном диапазоне.",
+      "english": "No reception · turn on the receiver and tune to 156.800 MHz on the emergency band."
+    },
+    {
+      "source": "Чтение досье · разговор приостановлен",
+      "english": "Reading dossiers · conversation on hold"
+    },
+    {
+      "source": "ДЕЖУРНЫЙ · ВЫБЕРИТЕ ОТВЕТ",
+      "english": "DISPATCH · CHOOSE A RESPONSE"
     }
   ]
 }

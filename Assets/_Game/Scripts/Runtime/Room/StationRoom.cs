@@ -44,6 +44,8 @@ namespace Signal.Room
             app = director;
             if (transform.Find("Architecture") == null) StationRoomFactory.Build(transform, director.Settings, ownedAssets);
             else StationLighting.Configure(transform,director.Settings);
+            ArticulatedDeskLamp.Prepare(transform,ownedAssets);
+            StationMonitorHousing.Prepare(transform,ownedAssets);
             DeskDrawers.Prepare(transform,ownedAssets);
             foreach(var drawer in GetComponentsInChildren<StationDrawer>())drawer.Initialize(director);
             WorldCamera = GetComponentInChildren<Camera>();
@@ -61,6 +63,7 @@ namespace Signal.Room
             CommunicationsTerminal.Prepare(this);
             RoomInspectionDetails.Prepare(this);
             RestrictedRoomDetails.Prepare(transform,ownedAssets);
+            StationWallShelves.Prepare(transform,ownedAssets);
             StationMemoryProps.Prepare(transform,ownedAssets);
             gameObject.AddComponent<CipherNoteInDrawer>().Initialize(director,ownedAssets);
             RoomPowerWiring.Prepare(transform,ownedAssets);
@@ -116,7 +119,7 @@ namespace Signal.Room
         public void SetArrivalView() { rig.ArrivalView(); monitorsOn = false; Powered = false; powerBlend = 0; visualStateDirty = true; }
         public void SnapToDesk() { CurrentFocus="desk";journalFocused=false;rig.DeskView(true); }
         public void ReturnToDesk() { if (!app.IsOverlayOpen) {journalFocused=false;CurrentFocus="desk";rig.DeskView();app.UI.RefreshSession();} }
-        public void Focus(string id) { if (!app.IsOverlayOpen) {journalFocused=id=="journal";CurrentFocus=id;rig.Focus(id);app.UI.RefreshSession();} }
+        public void Focus(string id) { if (!app.IsOverlayOpen) {journalFocused=id=="journal";CurrentFocus=id;app.Investigation?.NoticeFocus(id);rig.Focus(id);app.UI.RefreshSession();} }
         public void PowerOn() { monitorsOn = true; Powered = true; visualStateDirty = true; app.Sound.PlayPower(); }
 
         public IEnumerator PlayArrival(float seconds)
@@ -175,7 +178,8 @@ namespace Signal.Room
                 lampProperties.SetColor("_Color", lampOn ? new Color(.95f,.78f,.5f) : new Color(.15f,.14f,.11f));
                 lampProperties.SetColor("_EmissionColor", lampOn ? new Color(1.15f,.95f,.6f) : Color.black);
                 lampBulb.SetPropertyBlock(lampProperties);
-                lampProperties.SetColor("_EmissionColor", lampOn ? new Color(.35f,.25f,.12f) : Color.black);
+                lampProperties.SetColor("_Color", new Color(.79f,.78f,.69f));
+                lampProperties.SetColor("_EmissionColor", lampOn ? new Color(.12f,.10f,.06f) : Color.black);
                 if (lampLiner != null) lampLiner.SetPropertyBlock(lampProperties);
             }
             ledProperties.SetColor("_Color", monitorsOn ? new Color(.22f,.8f,.6f) : new Color(.04f,.06f,.05f));
@@ -218,6 +222,10 @@ namespace Signal.Room
                 case RoomAction.FocusChecklist: Focus("checklist"); break;
                 case RoomAction.FocusRestrictedFile: Focus("restricted-file"); break;
                 case RoomAction.FocusIncidentBoard: Focus("incident-board"); break;
+                case RoomAction.FocusMountainSketch: Focus("mountain-sketch"); break;
+                case RoomAction.FocusRidgeSketch: Focus("ridge-sketch"); break;
+                case RoomAction.FocusAntennaSketch: Focus("antenna-sketch"); break;
+                case RoomAction.FocusStationShelves: Focus("station-shelves"); break;
                 case RoomAction.FocusChess: Focus("chess"); break;
                 case RoomAction.FocusFamilyPhoto: Focus("family-photo"); break;
                 case RoomAction.FocusFishingPhoto: Focus("fishing-photo"); break;
@@ -243,6 +251,9 @@ namespace Signal.Room
         {
             if(journalFocused)Journal.Turn(direction);else Focus("journal");
         }
+
+        public void AttachCheckpoint(Signal.Narrative.MimicInvestigation investigation)
+        {var view=GetComponent<CheckpointView>();if(view==null)view=gameObject.AddComponent<CheckpointView>();view.Initialize(this,investigation);}
 
         public void Capture(ShiftSnapshot save)
         {

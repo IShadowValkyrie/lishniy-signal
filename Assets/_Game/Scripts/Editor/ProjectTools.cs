@@ -140,6 +140,12 @@ namespace Signal.Editor
 
         [MenuItem("Лишний сигнал/Собрать Linux-прототип")]
         public static void BuildLinux() { Build(BuildTarget.StandaloneLinux64, "Builds/Linux/LishniySignal.x86_64"); }
+        [MenuItem("Лишний сигнал/Собрать Linux для игры")]
+        public static void BuildLinuxRelease()
+        {
+            ValidateProject();
+            Build(BuildTarget.StandaloneLinux64, "Builds/Release/Linux/LishniySignal.x86_64", BuildOptions.CleanBuildCache);
+        }
         public static void BuildOptimizationProbe() { Build(BuildTarget.StandaloneLinux64, "Builds/Linux/LishniySignal.x86_64", BuildOptions.Development | BuildOptions.CleanBuildCache); }
         [MenuItem("Лишний сигнал/Собрать Windows-прототип")]
         public static void BuildWindows() { Build(BuildTarget.StandaloneWindows64, "Builds/Windows/LishniySignal.exe"); }

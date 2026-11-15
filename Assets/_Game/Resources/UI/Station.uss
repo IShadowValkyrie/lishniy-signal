@@ -157,3 +157,44 @@
 .discovery-scroll .discovery-card { flex-shrink: 0; }
 .cipher-achievement { flex-shrink: 0; min-height: 42px; }
 .cipher-achievement-name { white-space: normal; flex-shrink: 1; }
+
+/* Radio investigation: one scroll owner and stable mouse-only actions. */
+#investigation-panel { width: 1100px; max-height: 90%; background-color: rgb(14, 24, 27); border-top-width: 2px; border-top-color: rgb(113, 160, 145); padding: 26px 34px; }
+.investigation-header { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.investigation-header .modal-title { font-size: 30px; }
+#investigation-scroll { flex-shrink: 1; min-height: 180px; }
+#investigation-panel .menu-button { height: auto; min-height: 45px; white-space: normal; font-size: 18px; padding: 10px 16px; margin: 3px 0; background-color: rgba(74, 100, 96, .15); }
+#investigation-panel .primary-button { height: 52px; margin-top: 16px; margin-bottom: 8px; font-size: 19px; }
+.investigation-help { white-space: normal; color: rgb(162, 181, 172); font-size: 17px; margin-bottom: 18px; }
+.investigation-speech { white-space: normal; font-size: 25px; color: rgb(231, 226, 204); margin: 20px 8px; }
+.investigation-contact { white-space: normal; color: rgb(164, 189, 176); font-size: 17px; margin-bottom: 6px; }
+.investigation-footer { flex-direction: row; justify-content: space-between; margin-top: 14px; }
+#room-dock { flex-wrap: wrap; }
+
+/* Illustrated epilogues: images remain undistorted, captions advance by mouse. */
+#ending-stage { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgb(2, 5, 7); }
+#ending-art { position: absolute; left: 0; right: 0; top: 0; bottom: 0; transition-property: opacity; transition-duration: 450ms; }
+#ending-top { position: absolute; top: 18px; left: 35px; right: 35px; flex-direction: row; justify-content: space-between; align-items: center; }
+#ending-top .menu-button { background-color: rgba(4, 9, 12, .6); padding: 5px 18px; height: 42px; font-size: 16px; }
+.ending-counter { color: rgb(186, 198, 191); font-size: 15px; }
+#ending-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 21px 60px 22px; background-color: rgba(3, 8, 10, .85); }
+.ending-source { font-size: 14px; color: rgb(146, 181, 168); margin-bottom: 8px; }
+.ending-copy { white-space: normal; font-size: 23px; color: rgb(234, 231, 215); margin-bottom: 9px; }
+.ending-title { white-space: normal; font-size: 29px; color: rgb(223, 220, 199); margin-bottom: 6px; }
+#ending-caption .primary-button { height: 43px; width: 325px; align-self: flex-end; font-size: 17px; padding: 8px 18px; margin: 0; }
+
+/* Ambient radio dialogue leaves the room interactive. Only this bounded panel owns input. */
+#radio-dialogue { position: absolute; bottom: 140px; left: 18%; right: 18%; max-height: 40%; padding: 16px 22px; background-color: rgba(7, 14, 17, .88); border-top-width: 1px; border-top-color: rgb(76, 137, 123); }
+.radio-source { color: rgb(140, 185, 170); font-size: 15px; letter-spacing: 1px; margin-bottom: 8px; }
+.radio-speech { white-space: normal; color: rgb(237, 232, 212); font-size: 22px; }
+.radio-status { white-space: normal; color: rgb(164, 181, 175); font-size: 14px; margin-bottom: 6px; }
+#radio-choices { max-height: 270px; flex-shrink: 1; min-height: 35px; }
+#radio-choices .menu-button { height: auto; min-height: 40px; margin: 2px 0; padding: 8px 12px; font-size: 18px; white-space: normal; background-color: rgba(74, 100, 96, .16); }
+#radio-choices .menu-button:hover { background-color: rgba(82, 123, 113, .40); color: rgb(245, 236, 213); }
+#tooltip { bottom: auto; right: auto; width: 290px; padding: 9px 13px; font-size: 15px; align-items: flex-start; }
+#tooltip Label { white-space: normal; }
+
+#radio-choices .unity-scroller--vertical { width: 12px; }
+#radio-choices .unity-scroller__low-button, #radio-choices .unity-scroller__high-button { display: none; }
+#radio-choices .unity-base-slider__tracker { background-color: rgb(19, 35, 35); border-width: 0; }
+#radio-choices .unity-base-slider__dragger { background-color: rgb(90, 127, 115); border-width: 0; border-radius: 2px; }

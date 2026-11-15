@@ -22,7 +22,7 @@ namespace Signal.Presentation
             }
             var scroll=new ScrollView(ScrollViewMode.Vertical);scroll.AddToClassList("cipher-paper");panel.Add(scroll);
             var text=new Label(page.ciphertext){name="ciphertext",pickingMode=PickingMode.Ignore};text.AddToClassList("ciphertext");
-            text.style.unityFontDefinition=FontDefinition.FromFont(Resources.Load<Font>("Fonts/DejaVuSansMono"));scroll.Add(text);
+            text.style.unityFontDefinition=FontDefinition.FromFont(Resources.Load<Font>("Fonts/LiberationMono"));scroll.Add(text);
             var actions=new VisualElement();actions.AddToClassList("cipher-actions");panel.Add(actions);
             var feedback=Label(panel,app.Discoveries.CipherSolved(fifth?4:cipherIndex)?"Эта страница уже расшифрована.":"После расшифровки скопируйте 32-буквенный код подтверждения из записи.","cipher-feedback");
             Button(actions,"СКОПИРОВАТЬ ШИФРОТЕКСТ",()=>{GUIUtility.systemCopyBuffer=page.ciphertext;feedback.text=Localization.Text("Шифротекст скопирован.");});

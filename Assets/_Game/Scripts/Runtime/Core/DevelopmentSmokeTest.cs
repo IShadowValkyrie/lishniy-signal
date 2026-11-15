@@ -15,6 +15,7 @@ namespace Signal.Core
         private float started;
         private bool finished;
         private bool detailsOnly;
+        private bool ambientOnly;
         private GameLanguage originalLanguage;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -25,10 +26,12 @@ namespace Signal.Core
             int flag = Array.IndexOf(args, "-signal-smoke-output");
             bool detailsOnly=flag<0;
             if(detailsOnly)flag=Array.IndexOf(args,"-signal-room-details-output");
+            bool ambientOnly=false;
+            if(flag<0){flag=Array.IndexOf(args,"-signal-ambient-output");ambientOnly=flag>=0;}
             if (flag < 0 || flag + 1 >= args.Length) return;
             var runner = new GameObject("[Development smoke test]").AddComponent<DevelopmentSmokeTest>();
             DontDestroyOnLoad(runner.gameObject);
-            runner.detailsOnly=detailsOnly;
+            runner.detailsOnly=detailsOnly;runner.ambientOnly=ambientOnly;
             runner.output = Path.GetFullPath(args[flag + 1]);
             Directory.CreateDirectory(runner.output);
         }
@@ -39,6 +42,7 @@ namespace Signal.Core
             yield return WaitFor(() => StationDirector.Instance != null);
             var app = StationDirector.Instance;
             app.UI.AcceptPhysicalInput=false;originalLanguage=app.Preferences.Language;app.Preferences.SetLanguage(GameLanguage.Russian);
+            if(ambientOnly){yield return CheckAmbientPlayer(app);yield break;}
             if(detailsOnly)
             {
                 yield return WaitFor(()=>app.Stage==AppStage.Title&&!app.IsTransitioning);
@@ -77,6 +81,11 @@ namespace Signal.Core
             yield return CaptureRoomView("desktop-patina",new Vector3(-.5f,1.72f,-.17f),new Vector3(-.38f,1.11f,.77f));
             yield return CaptureRoomView("pencil-sharpened",new Vector3(.88f,1.43f,.24f),new Vector3(.745f,1.1255f,.49f));
             yield return CaptureRoomView("bookshelf-grounded",new Vector3(-2.65f,1.1f,-1.1f),new Vector3(-2.775f,1.1f,1.45f));
+            var lamp=app.CurrentRoom.transform.Find("Instruments/Desk lamp");
+            Require(lamp.GetComponent<DynamicRoomGeometry>()!=null,"Runtime-replaced lamp was allowed into build-time static clusters");
+            foreach(Transform child in lamp)if(child.name.StartsWith("Legacy ",StringComparison.Ordinal))Require(!child.gameObject.activeSelf,"Old desk lamp remains active in player");
+            yield return CaptureRoomView("lamp-player-full-side",new Vector3(-3.10f,2.0f,-.15f),new Vector3(-1.70f,1.62f,1.02f));
+            yield return CaptureRoomView("lamp-player-mount",new Vector3(-2.0f,2.00f,.50f),new Vector3(-1.78f,1.88f,1.02f));
             CheckTranscript(app);
             yield return CheckRestrictedRecords(app);
             yield return CheckCommunications(app);
@@ -180,6 +189,40 @@ namespace Signal.Core
             Finish(true, "Intro timeline/quiet pause/modal restore and pause at next-line boundary, analogue band number changes, relay tuning, no system subtitles, working/emergency physical frequency, Dual Watch, handover, skip, cancellation and restart; build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, animated drawers with reversal and pause safety; notebook pencil/closed-contour eraser, per-leaf notes and drawing input isolation; immediate achievement with in-session toast, duplicate suppression, immediate persistence, collection and restart passed.");
         }
 
+        private IEnumerator CheckAmbientPlayer(StationDirector app)
+        {
+            yield return WaitFor(()=>app.Stage==AppStage.Title&&!app.IsTransitioning);
+            app.StartShift();while(app.Stage!=AppStage.Room){if(app.Stage==AppStage.Intro)app.Intro.Skip();yield return null;}
+            yield return new WaitForSecondsRealtime(1);
+            var model=app.Investigation;Require(model.State.started&&model.Current!=null,"Player did not automatically start radio dialogue");
+            Require(!app.IsOverlayOpen,"Ambient dialogue blocks room interaction");
+            foreach(string name in new[]{"Map terminal","Security terminal","Radio terminal"})
+            {
+                var monitor=app.CurrentRoom.transform.Find("Instruments/"+name);
+                var old=monitor.Find("CRT housing");
+                Require(old.GetComponent<DynamicRoomGeometry>()!=null&&!old.GetComponent<Renderer>().enabled,"Old monitor shell was baked or remains visible");
+                Require(monitor.Find("Tapered monitor housing/Tapered CRT shell")!=null,"New monitor shell missing from player");
+                var size=monitor.Find("Stand base").GetComponent<MeshFilter>().sharedMesh.bounds.size;
+                Require((size-new Vector3(.52f,.07f,.40f)).sqrMagnitude<.000001f,"Monitor stand footprint changed");
+            }
+            yield return CaptureRoomView("monitor-player-side",new Vector3(-2.45f,1.62f,1.67f),new Vector3(-.55f,1.48f,1.67f));
+            yield return Capture("ambient-room");
+            string first=model.Current.id;app.TickInvestigation(model.SpeechDuration);Require(model.Current.id!=first,"Player automatic line change failed");
+            app.UI.ToggleAudit();float elapsed=model.State.speechElapsed;yield return new WaitForSecondsRealtime(.5f);Require(model.State.speechElapsed==elapsed,"Journal did not hold speech");app.UI.ToggleAudit();
+            while(model.Current!=null)model.Next();yield return null;
+            yield return Capture("ambient-player-choices");
+            yield return Click("Восстановить события до бури");Require(model.Current!=null,"Mouse choice did not start speech");
+            app.CurrentRoom.Focus("map");yield return new WaitForSecondsRealtime(1.5f);Require(!app.IsOverlayOpen,"Map inspection blocked");yield return Capture("ambient-player-map");
+            app.CurrentRoom.Focus("journal");elapsed=model.State.speechElapsed;yield return new WaitForSecondsRealtime(1.5f);Require(model.State.speechElapsed==elapsed,"Dossier did not hold speech");yield return Capture("ambient-player-dossier");
+            app.CurrentRoom.ReturnToDesk();app.ToggleQuietPause();
+            foreach(var drawer in app.CurrentRoom.GetComponentsInChildren<StationDrawer>())if(drawer.focusId=="drawer-right")drawer.Restore(true);
+            Transform reminder=null;foreach(var t in app.CurrentRoom.GetComponentsInChildren<Transform>())if(t.name=="Used protocol reminder")reminder=t;
+            Require(reminder!=null,"Reminder missing");
+            var paper=reminder.Find("Protocol reminder").GetComponent<MeshFilter>();Require(paper.sharedMesh.bounds.size.y<.002f,"Authored reminder upgrade was not applied");
+            yield return CaptureRoomView("reminder-readable",reminder.TransformPoint(new Vector3(0,.37f,-.12f)),reminder.position);
+            Finish(true,"Standalone ambient dialogue, automatic speech, real mouse response, journal/dossier holds, map inspection, and authored reminder surface passed.");
+        }
+
         private void CheckTranscript(StationDirector app)
         {
             var beats=JsonUtility.FromJson<IntroScript>(Resources.Load<TextAsset>("Settings/IntroScript").text).beats;
@@ -188,14 +231,14 @@ namespace Signal.Core
             {
                 Require(expected<entries.Count && entries[expected].Text==beat.text,"Skip omitted or duplicated a transcript line");expected++;
             }
-            Require(entries.Count==expected,"Transcript length differs after skip/completion");
-            app.Intro.Skip();Require(entries.Count==expected,"Repeated skip duplicated transcript");
+            Require(entries.Count>=expected,"Transcript length differs after skip/completion");
+            int beforeSkip=entries.Count;app.Intro.Skip();Require(entries.Count==beforeSkip,"Repeated skip duplicated transcript");
             for(int slot=0;slot<4;slot++)
             {
                 bool found=false;foreach(var entry in entries)if(entry.Slot==slot)found=true;
                 Require(found,"Skipped intro left an empty signal filter "+slot);
             }
-            Require(entries[entries.Count-1].Time.StartsWith("00:"),"Skipped transcript lost two-hour time jump");
+            Require(entries[expected-1].Time.StartsWith("00:"),"Skipped transcript lost two-hour time jump");
         }
 
         private IEnumerator CheckIntro(StationDirector app)

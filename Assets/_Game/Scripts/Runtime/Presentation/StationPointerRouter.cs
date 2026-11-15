@@ -27,10 +27,19 @@ namespace Signal.Presentation
         {
             return RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(position.x, Screen.height - position.y));
         }
+        private static bool VisibleAt(VisualElement element,Vector2 point)
+        {
+            for(var node=element;node!=null;node=node.parent)
+            {
+                if(node.resolvedStyle.display==DisplayStyle.None||node.resolvedStyle.visibility==Visibility.Hidden)return false;
+                if(node is ScrollView scroll&&!scroll.contentViewport.worldBound.Contains(point))return false;
+            }
+            return true;
+        }
         private Button ButtonAt(Vector2 point)
         {
             foreach (var pair in commands)
-                if (pair.Key.panel != null && pair.Key.enabledInHierarchy && pair.Key.resolvedStyle.display != DisplayStyle.None && pair.Key.worldBound.Contains(point)) return pair.Key;
+                if (pair.Key.panel != null && pair.Key.enabledInHierarchy && pair.Key.resolvedStyle.display != DisplayStyle.None && pair.Key.worldBound.Contains(point)&&VisibleAt(pair.Key,point)) return pair.Key;
             return null;
         }
         public bool Process(Vector2 position, bool down, bool up)
@@ -59,6 +68,8 @@ namespace Signal.Presentation
             if (root.panel == null) return false;
             var point = PanelPoint(position);
             if (ButtonAt(point) != null) return true;
+            var dialogue=root.Q("radio-dialogue");
+            if(dialogue!=null&&dialogue.resolvedStyle.display!=DisplayStyle.None&&dialogue.worldBound.Contains(point))return true;
             var subtitles=root.Q("intro-subtitle");
             if(subtitles!=null && subtitles.resolvedStyle.display!=DisplayStyle.None && subtitles.worldBound.Contains(point))return true;
             var picked = root.panel.Pick(point);

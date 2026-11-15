@@ -1,0 +1,55 @@
+using System.Collections.Generic;
+using Signal.Narrative;
+using UnityEngine;
+using Object=UnityEngine.Object;
+namespace Signal.Room
+{
+    /// <summary>Single illustrated CCTV still for the checkpoint; further story frames can be added later.</summary>
+    public sealed class CheckpointView : MonoBehaviour
+    {
+        private MimicInvestigation model;
+        private Transform set;
+        private Camera view;
+        private RenderTexture image;
+        private Material screen,artMaterial;
+        private Texture original;
+        private readonly List<Object> owned=new List<Object>();
+        public RenderTexture Image=>image;
+        public bool Bound=>screen!=null;
+        public void Initialize(StationRoom room,MimicInvestigation investigation)
+        {
+            if(model!=null)model.Changed-=Refresh;
+            model=investigation;
+            if(set==null)Build(room);
+            model.Changed+=Refresh;Refresh();
+        }
+        private void Build(StationRoom room)
+        {
+            set=new GameObject("Checkpoint CCTV illustration").transform;set.SetParent(transform,false);set.localPosition=new Vector3(1000,1000,1000);
+            var art=Resources.Load<Texture2D>("Art/Endings/MimicNeutralRooms");
+            if(art==null)throw new MissingReferenceException("Checkpoint illustration is missing");
+            var quad=GameObject.CreatePrimitive(PrimitiveType.Quad);quad.name="Checkpoint single illustrated frame";quad.layer=30;quad.transform.SetParent(set,false);
+            const float distance=10f,fieldOfView=48f;float height=2*distance*Mathf.Tan(fieldOfView*.5f*Mathf.Deg2Rad)*.75f;
+            quad.transform.localPosition=Vector3.zero;quad.transform.localScale=new Vector3(height*art.width/art.height,height,1);
+            Object.Destroy(quad.GetComponent<Collider>());
+            artMaterial=new Material(Shader.Find("Unlit/Texture")){name="Checkpoint illustration"};artMaterial.mainTexture=art;owned.Add(artMaterial);
+            quad.GetComponent<Renderer>().sharedMaterial=artMaterial;
+            var goCam=new GameObject("Checkpoint security camera");goCam.layer=30;goCam.transform.SetParent(set,false);view=goCam.AddComponent<Camera>();view.enabled=false;view.cullingMask=1<<30;view.clearFlags=CameraClearFlags.SolidColor;view.backgroundColor=new Color(.006f,.010f,.015f);view.fieldOfView=fieldOfView;view.nearClipPlane=.1f;view.farClipPlane=45;goCam.transform.localPosition=new Vector3(0,0,-distance);goCam.transform.localRotation=Quaternion.identity;
+            image=new RenderTexture(1024,768,24,RenderTextureFormat.ARGB32){name="Checkpoint CCTV still"};image.Create();view.targetTexture=image;view.Render();
+            foreach(var marker in room.GetComponentsInChildren<MonitorSurface>())if(marker.transform.parent.name=="Security terminal"){screen=marker.GetComponent<Renderer>().sharedMaterial;original=screen.mainTexture;break;}
+        }
+        private void Refresh()
+        {
+            bool atGate=model.AtGate;
+            if(screen!=null)screen.mainTexture=atGate?image:original;
+        }
+        private void OnDestroy()
+        {
+            if(model!=null)model.Changed-=Refresh;
+            if(screen!=null)screen.mainTexture=original;
+            if(view!=null)view.targetTexture=null;
+            if(image!=null){image.Release();Destroy(image);}
+            foreach(var item in owned)if(item!=null)Destroy(item);
+        }
+    }
+}

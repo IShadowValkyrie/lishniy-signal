@@ -68,7 +68,7 @@ namespace Signal.Presentation
             for(int i=state.Page*PageSize;i<Mathf.Min(visible.Count,(state.Page+1)*PageSize);i++)
             {
                 var entry=visible[i];var row=new VisualElement();row.AddToClassList("audit-row");if(i%2==1)row.AddToClassList("audit-row-alternate");rows.Add(row);
-                AddLabel(row,entry.Time,"audit-time");AddLabel(row,Localization.TransmissionSource(entry.Source),"audit-source");AddLabel(row,entry.Text,"audit-text");
+                AddLabel(row,entry.Time,"audit-time");AddLabel(row,Localization.TransmissionSource(entry.Source),"audit-source");AddLabel(row,string.IsNullOrEmpty(entry.Template)?entry.Text:Localization.Narrative(entry.Template,entry.Tokens),"audit-text");
             }
             for(int i=0;i<filters.Count;i++)filters[i].EnableInClassList("audit-selected",i-2==state.Filter);
             counter.text=(state.Page+1)+" / "+pages+Localization.Text("   ·   Записей: ")+visible.Count;

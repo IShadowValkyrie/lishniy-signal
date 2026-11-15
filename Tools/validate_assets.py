@@ -75,3 +75,35 @@ assert set(envelope)=={"iv","ciphertext","mac"}
 iv,ciphertext,mac=[base64.b64decode(envelope[field],validate=True) for field in ("iv","ciphertext","mac")]
 assert len(iv)==16 and len(ciphertext)>0 and len(ciphertext)%16==0 and len(mac)==32
 print("PASS: ciphertext-only notebook export and sealed fifth-record structure")
+
+# Investigation dialogue is authored data and must have full localization and stable keys.
+mimic=json.loads((root / "Assets/_Game/Resources/Settings/MimicScript.json").read_text())
+assert mimic["version"]==1 and len(mimic["lines"])>100
+line_ids=set()
+for line in mimic["lines"]:
+    assert set(line)=={"id","speaker","text"} and line["id"] not in line_ids
+    line_ids.add(line["id"])
+    assert -1<=line["speaker"]<=6 and line["text"] in translations
+    assert set(re.findall(r"\{([^{}]+)\}",line["text"]))<= {"H","M","C","W","Hsite","Msite","minutes","Cname","Wname","A","B"}
+for identity in range(3):
+    for group in ["open0","open1","open2","open3","history","objects","memory","meetTrue","meetMimic","secondTrue","secondMimic","medical"]:
+        assert f"c{identity}.{group}.0" in line_ids
+print(f"PASS: {len(line_ids)} localized investigation lines, three cases and both first meetings")
+
+assert "c1.match.0" in line_ids
+for name in ["MimicGoodArrival","MimicGoodTea","MimicNeutralRooms","MimicNeutralWindow","MimicBadEntry","MimicBadOutside","MimicBadRadio"]:
+    assert (root / f"Assets/_Game/Resources/Art/Endings/{name}.png").exists()
+print("PASS: seven ending illustrations and the additional Owl evidence check")
+
+# English puzzles have their own ciphertexts and sealed K5, never translated at display time.
+english_notebook=json.loads((root / "Assets/_Game/Resources/Settings/SecretNotebookEnglish.json").read_text())
+assert set(english_notebook)=={"version","pages","sealedK5"} and english_notebook["version"]==1
+assert len(english_notebook["pages"])==4
+for i,page in enumerate(english_notebook["pages"]):
+    assert set(page)=={"id","language","ciphertext","proofHash"}
+    assert page["id"]==f"K{i+1}" and page["language"]=="en"
+    assert len(page["proofHash"])==64 and re.fullmatch("[0-9a-f]{64}",page["proofHash"])
+    assert re.fullmatch("[A-Z0-9 \n]+",page["ciphertext"])
+assert set(english_notebook["sealedK5"])=={"iv","ciphertext","mac"}
+assert english_notebook["sealedK5"]!=json.loads((root / "Assets/_Game/Resources/Settings/SecretNotebook.json").read_text())["sealedK5"]
+print("PASS: separate English ciphertext-only notebook and independent sealed fifth record")
