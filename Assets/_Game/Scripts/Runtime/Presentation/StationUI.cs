@@ -34,6 +34,10 @@ namespace Signal.Presentation
         {
             switch(currentView)
             {
+                case "Ending":ShowMimicEnding();break;
+                case "InvestigationConfirm":
+                case "InvestigationAudit":
+                case "Investigation":ShowInvestigation();break;
                 case "Settings":ShowSettings();break;
                 case "NewShift":ShowNewShiftConfirmation();break;
                 case "Pause":ShowPause();break;
@@ -65,7 +69,7 @@ namespace Signal.Presentation
             root.name = "signal-root"; root.pickingMode = PickingMode.Ignore;
             var style = Resources.Load<StyleSheet>("UI/Station");
             if (style != null) root.styleSheets.Add(style);
-            var font = Resources.Load<Font>("Fonts/DejaVuSans");
+            var font = Resources.Load<Font>("Fonts/LiberationSans");
             if (font != null) root.style.unityFontDefinition = FontDefinition.FromFont(font);
             screens = new VisualElement { name = "screens", pickingMode = PickingMode.Ignore };
             root.Add(screens);
@@ -167,6 +171,7 @@ namespace Signal.Presentation
             Button(dock, "Связь", () => app.CurrentRoom.Focus("communications"));
             Button(dock, "Радио", () => app.CurrentRoom.Focus("radio"));
             Button(dock, "Досье", () => app.CurrentRoom.Focus("journal"));
+            Button(dock,"Журнал переговоров",ToggleAudit);
             Button(dock, "Общий вид", () => app.CurrentRoom.ReturnToDesk());
             Label(dock, app.CurrentRoom.CurrentFocus=="journal"?"ЛКМ: карандаш · ПКМ: контур стирания · Внизу страниц: листать":"ПКМ: обзор  ·  СКМ: тихая пауза", "dock-hint");
             if(app.CurrentRoom.CurrentFocus=="communications")
@@ -184,6 +189,7 @@ namespace Signal.Presentation
             {
                 var tools=new VisualElement{name="comms-tools"};screens.Add(tools);Button(tools,"ОСМОТРЕТЬ СКРЫТЫЙ ОТСЕК",()=>app.OpenCipherNotebook(true));
             }
+            BuildRoomDialogue();
             if(IsAuditOpen)BuildAudit();
         }
 
@@ -313,6 +319,12 @@ namespace Signal.Presentation
             if(app.Stage==AppStage.Intro){title=null;action=null;}
             tooltip.style.display = string.IsNullOrEmpty(title) ? DisplayStyle.None : DisplayStyle.Flex;
             tooltipTitle.text = Localization.Text(title ?? ""); tooltipAction.text = Localization.Text(action ?? "");
+            if(root.panel!=null)
+            {
+                var point=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y));
+                tooltip.style.left=Mathf.Clamp(point.x+22,15,Mathf.Max(15,root.resolvedStyle.width-315));
+                tooltip.style.top=Mathf.Clamp(point.y+25,85,Mathf.Max(85,root.resolvedStyle.height-120));
+            }
         }
 
         public bool IsPointerOverControl(Vector2 screenPosition) => pointer != null && pointer.IsOverControl(screenPosition);
@@ -344,6 +356,7 @@ namespace Signal.Presentation
         {
             UpdateViewport();
             introPanel?.Tick();
+            TickRoomDialogue();
             InputConsumedThisFrame=false;
             if(AcceptPhysicalInput)
             {
@@ -358,6 +371,7 @@ namespace Signal.Presentation
                 toast.style.right=35+Mathf.Pow(1-Mathf.Clamp01(elapsed/.4f),3)*45;
                 if(elapsed>=6)toast.style.display=DisplayStyle.None;
             }
+            app.TickInvestigation(Time.unscaledDeltaTime);
             if (splashMark != null)
             {
                 float t = Time.unscaledTime - splashStarted;

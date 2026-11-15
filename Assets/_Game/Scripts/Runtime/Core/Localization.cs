@@ -31,6 +31,12 @@ namespace Signal.Core
             }
             return english.TryGetValue(source,out var value)?value:source;
         }
+        public static string Narrative(string template,string[] tokens)
+        {
+            string value=Text(template);
+            if(tokens!=null)for(int i=0;i+1<tokens.Length;i+=2)value=value.Replace("{"+tokens[i]+"}",Text(tokens[i+1]));
+            return value;
+        }
         public static string TransmissionSource(string source)
         {
             int split=source.IndexOf(" · ",StringComparison.Ordinal);

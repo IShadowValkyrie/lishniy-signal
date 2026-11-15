@@ -29,9 +29,11 @@ namespace Signal.Core
         public StationAudio Sound { get; private set; }
         public StationUI UI { get; private set; }
         public DiscoveryCollection Discoveries { get; private set; }
+        public MimicInvestigation Investigation {get;private set;}
         public IntroSequence Intro { get; private set; }
         public ShiftPersistence Saves { get; private set; }
         public bool IntroCompleted { get; private set; }
+        public bool InvestigationOpen {get;private set;}
         public event Action StateChanged;
         private bool busy;
         private PauseMode notebookPreviousPause;
@@ -62,7 +64,7 @@ namespace Signal.Core
         {
             if (SceneManager.GetActiveScene().name == "Dispatch")
             {
-                BindRoom(); CurrentRoom.SnapToDesk();
+                BindRoom(); InitializeInvestigation(); IntroCompleted=true; CurrentRoom.SnapToDesk();
                 Stage = AppStage.Room; UI.ShowRoom(); UI.SetFade(0);
                 CurrentRoom.PowerOn(); Notify(); yield break;
             }
@@ -107,17 +109,17 @@ namespace Signal.Core
         }
         private IEnumerator RestoreShift(ShiftSnapshot save)
         {
-            busy=true;Saves.Restoring=true;Stage=AppStage.Loading;IsOverlayOpen=false;UI.HideScreens();
+            InvestigationOpen=false;busy=true;Saves.Restoring=true;Stage=AppStage.Loading;IsOverlayOpen=false;UI.HideScreens();
             yield return Fade(1,.5f);yield return LoadRoomScene("Dispatch");
             PauseState=PauseMode.Quiet;Time.timeScale=0;IntroCompleted=save.introCompleted;
             Stage=save.introCompleted?AppStage.Room:AppStage.Intro;
-            Intro.Restore(save);CurrentRoom.Restore(save);ShowActiveView();Notify();
+            Intro.Restore(save);CurrentRoom.Restore(save);InitializeInvestigation(save.mimic);ShowActiveView();Notify();
             yield return Fade(0,.7f);Saves.Restoring=false;busy=false;
         }
         public void StartShift()
         {
             if (busy || Stage != AppStage.Title) return;
-            IntroCompleted = false;IsOverlayOpen=false;
+            IntroCompleted = false;InvestigationOpen=false;IsOverlayOpen=false;
             StartCoroutine(EnterRoom());
         }
 
@@ -126,6 +128,7 @@ namespace Signal.Core
             busy = true; Stage = AppStage.Arrival; UI.HideScreens(); Sound.PlayConfirm();
             yield return Fade(1, .65f);
             yield return LoadRoomScene("Dispatch");
+            InitializeInvestigation();
             CurrentRoom.SetArrivalView();
             UI.ShowArrival();
             yield return Fade(0, .85f);
@@ -134,14 +137,43 @@ namespace Signal.Core
             Intro.Begin(); UI.ShowIntro(); Notify();Saves.Save();
         }
 
+        public void OpenInvestigation()
+        {if(busy||Stage!=AppStage.Room||IsOverlayOpen||Investigation==null)return;UI.ShowRoom();}
+        public void CloseInvestigation()
+        {InvestigationOpen=false;IsOverlayOpen=false;UI.ShowRoom();Saves.Save();}
+        private void InitializeInvestigation(MimicState save=null)
+        {
+            Investigation=save==null?new MimicInvestigation(CurrentRoom.Communications,Guid.NewGuid().GetHashCode()):new MimicInvestigation(CurrentRoom.Communications,save);
+            Investigation.Changed+=InvestigationChanged;
+            CurrentRoom.AttachCheckpoint(Investigation);
+        }
+        private void InvestigationChanged()
+        {
+            if(Stage==AppStage.Room)
+            {
+                if(Investigation.State.outcome>0&&!InvestigationOpen){InvestigationOpen=true;IsOverlayOpen=true;}
+                UI.RefreshInvestigation();Saves.Save();
+            }
+        }
         public void CompleteIntro()
         {
             if (Stage != AppStage.Intro) return;
             IntroCompleted = true; PauseState = PauseMode.None; Time.timeScale = 1; IsOverlayOpen = false;
             Stage = AppStage.Room; CurrentRoom.SnapToDesk(); UI.ShowRoom(); Notify();Saves.Save();
         }
+        public void TickInvestigation(float delta)
+        {
+            if(busy||Stage!=AppStage.Room||!IntroCompleted||IsPaused||Investigation==null||UI.IsAuditOpen)return;
+            if(IsOverlayOpen&&!UI.IsEndingVisible)return;
+            // Dossier reading and the log hold the current line without changing the room's pause mode.
+            if(CurrentRoom.CurrentFocus=="journal"&&!UI.IsEndingVisible)return;
+            if(!UI.IsEndingVisible&&(!CurrentRoom.ReceiverOn||!CurrentRoom.Radio.OnGroupFrequency))return;
+            if(!Investigation.State.started)
+            {var choices=Investigation.Choices();if(choices.Count>0)choices[0].Select();return;}
+            Investigation.AdvanceSpeech(delta);
+        }
         private bool CanPause => !busy && (Stage == AppStage.Room || Stage == AppStage.Intro);
-        private void ShowActiveView() { if (Stage == AppStage.Intro) UI.ShowIntro(); else UI.ShowRoom(); }
+        private void ShowActiveView() { if (Stage == AppStage.Intro) UI.ShowIntro(); else if(InvestigationOpen)UI.ShowInvestigation();else UI.ShowRoom(); }
 
         public void TogglePause()
         {
@@ -156,7 +188,7 @@ namespace Signal.Core
         }
         private void SetPause(PauseMode mode)
         {
-            PauseState=mode;Time.timeScale=IsPaused?0:1;IsOverlayOpen=mode==PauseMode.Menu;
+            PauseState=mode;Time.timeScale=IsPaused?0:1;IsOverlayOpen=mode==PauseMode.Menu||InvestigationOpen;
             if(mode==PauseMode.Menu)UI.ShowPause();else ShowActiveView();
             Notify();if(IsPaused)Saves.Save();
         }
@@ -204,7 +236,7 @@ namespace Signal.Core
         private IEnumerator ReturnRoutine()
         {
             Saves.Save();
-            Intro.Cancel(); IntroCompleted = false;
+            InvestigationOpen=false;Intro.Cancel(); IntroCompleted = false;
             busy = true; PauseState=PauseMode.None; IsOverlayOpen = false; Time.timeScale = 1;
             Stage = AppStage.Loading; yield return Fade(1, .6f);
             yield return LoadRoomScene("Title");

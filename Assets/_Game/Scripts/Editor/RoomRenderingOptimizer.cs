@@ -26,6 +26,20 @@ namespace Signal.Editor
         public static int MarkScene(Scene scene)
         {
             int count = 0;
+            // The authored desk lamp is replaced at runtime. Never bake its old arms into
+            // scene-wide clusters, which survive disabling the original lamp hierarchy.
+            foreach(var root in scene.GetRootGameObjects())
+            foreach(var room in root.GetComponentsInChildren<StationRoom>(true))
+            {
+                var lamp=room.transform.Find("Instruments/Desk lamp");
+                if(lamp!=null&&lamp.GetComponent<DynamicRoomGeometry>()==null)lamp.gameObject.AddComponent<DynamicRoomGeometry>();
+                // Replaced shells must not survive inside build-time static clusters.
+                foreach(string name in new[]{"Map terminal","Security terminal","Radio terminal"})
+                {
+                    var shell=room.transform.Find("Instruments/"+name+"/CRT housing");
+                    if(shell!=null&&shell.GetComponent<DynamicRoomGeometry>()==null)shell.gameObject.AddComponent<DynamicRoomGeometry>();
+                }
+            }
             var dynamicRenderers = new HashSet<Renderer>();
             foreach (var root in scene.GetRootGameObjects())
             foreach (var toggle in root.GetComponentsInChildren<StationToggleVisual>(true))

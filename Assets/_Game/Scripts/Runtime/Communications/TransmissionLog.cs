@@ -11,8 +11,10 @@ namespace Signal.Communications
         public string Time { get; }
         public string Source { get; }
         public string Text { get; }
-        public TransmissionEntry(int number, int slot, string time, string source, string text)
-        { Number=number; Slot=slot; Time=time; Source=source; Text=text; }
+        public string Template {get;}
+        public string[] Tokens {get;}
+        public TransmissionEntry(int number, int slot, string time, string source, string text,string template="",string[] tokens=null)
+        { Number=number; Slot=slot; Time=time; Source=source; Text=text;Template=template;Tokens=tokens; }
     }
 
     /// <summary>Session transcript of what the operator heard. Contains no true identities.</summary>
@@ -31,12 +33,12 @@ namespace Signal.Communications
         {
             save.radioTime=elapsed;save.timeAdvanced=advanced;save.speakingSlot=SpeakingSlot;
             save.transmissions=new SavedTransmission[entries.Count];
-            for(int i=0;i<entries.Count;i++)save.transmissions[i]=new SavedTransmission{slot=entries[i].Slot,time=entries[i].Time,source=entries[i].Source,text=entries[i].Text};
+            for(int i=0;i<entries.Count;i++)save.transmissions[i]=new SavedTransmission{slot=entries[i].Slot,time=entries[i].Time,source=entries[i].Source,text=entries[i].Text,template=entries[i].Template,tokens=entries[i].Tokens};
         }
         public void Restore(ShiftSnapshot save)
         {
             entries.Clear();elapsed=save.radioTime;advanced=save.timeAdvanced;SpeakingSlot=save.speakingSlot;
-            foreach(var entry in save.transmissions)entries.Add(new TransmissionEntry(entries.Count+1,entry.slot,entry.time,entry.source,entry.text));
+            foreach(var entry in save.transmissions)entries.Add(new TransmissionEntry(entries.Count+1,entry.slot,entry.time,entry.source,entry.text,entry.template,entry.tokens));
             EntriesChanged?.Invoke();Changed?.Invoke();
         }
         public void Reset() { entries.Clear(); elapsed=0; advanced=false; SpeakingSlot=-1; EntriesChanged?.Invoke(); Changed?.Invoke(); }
@@ -53,6 +55,15 @@ namespace Signal.Communications
                 EntriesChanged?.Invoke();
             }
             Changed?.Invoke();
+        }
+        public void RecordNarrative(int slot,string speaker,string template,string[] tokens)
+        {
+            SpeakingSlot=slot;string text=template;
+            for(int i=0;i+1<tokens.Length;i+=2)text=text.Replace("{"+tokens[i]+"}",tokens[i+1]);
+            var time=TimeSpan.FromSeconds((22*3600+elapsed)%(24*3600));
+            string source=slot<0?"ПОСТ":(slot+1).ToString("00")+" · "+speaker;
+            entries.Add(new TransmissionEntry(entries.Count+1,slot,time.ToString(@"hh\:mm\:ss"),source,text,template,(string[])tokens.Clone()));
+            EntriesChanged?.Invoke();Changed?.Invoke();
         }
         public void EndSpeech() { if(SpeakingSlot==-1)return; SpeakingSlot=-1; Changed?.Invoke(); }
     }

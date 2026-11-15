@@ -11,7 +11,28 @@ namespace Signal.Room
         public static void Prepare(Transform room,List<Object> owned)
         {
             var desk=room.Find("Desk");var previous=desk.Find("Inspectable pedestals");
-            if(previous!=null&&previous.Find("Drawer layout v4")!=null)return;
+            if(previous!=null&&previous.Find("Drawer layout v4")!=null)
+            {
+                if(previous.Find("Protocol reminder flat face v1")!=null)return;
+                // Upgrade the source mesh and rebuild its authored drawer material clusters.
+                foreach(var filter in previous.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if(filter.name!="Protocol reminder")continue;
+                    var mesh=BeveledBox.Create(new Vector3(.236f,.001f,.235f));mesh.name="Flat protocol reminder";owned.Add(mesh);
+                    filter.sharedMesh=mesh;filter.transform.localPosition=new Vector3(0,.003f,0);
+                    var drawer=filter.GetComponentInParent<StationDrawer>();
+                    if(drawer!=null)
+                    {
+                        var oldGroups=new List<GameObject>();
+                        foreach(Transform child in drawer.transform)if(child.name.StartsWith(drawer.name+" material group ",System.StringComparison.Ordinal))oldGroups.Add(child.gameObject);
+                        foreach(var group in oldGroups){group.SetActive(false);if(Application.isPlaying)Object.Destroy(group);else Object.DestroyImmediate(group);}
+                        new Builder(previous,owned).Combine(drawer.transform);
+                    }
+                    break;
+                }
+                new GameObject("Protocol reminder flat face v1").transform.SetParent(previous,false);
+                return;
+            }
             Material paint=null,front=null,brass=null;
             var obsolete=new List<GameObject>();
             foreach(Transform child in desk)
@@ -149,7 +170,8 @@ namespace Signal.Room
             b.TopText("СЕВЕР-7 / ДЕЖУРНОМУ\n\nПРИ ПОТЕРЕ СВЯЗИ\nВСКРЫТЬ ПО РЕГЛАМЕНТУ",new Vector3(-.242f,-.064f,.277f),.0078f,contents);
             b.Cylinder("Envelope wax seal",new Vector3(-.135f,-.0645f,.102f),.029f,.007f,red,contents,Quaternion.identity);
             var reminder=b.Group("Used protocol reminder",contents);reminder.localPosition=new Vector3(.139f,-.0765f,.181f);reminder.localRotation=Quaternion.Euler(0,-2.5f,0);
-            b.CurledPaper("Protocol reminder",Vector3.zero,new Vector3(.236f,.007f,.235f),paper,reminder);
+            // Keep the printed face planar: the former curled box sloped through half of each text line.
+            b.Box("Protocol reminder",new Vector3(0,.003f,0),new Vector3(.236f,.001f,.235f),paper,reminder);
             b.TopText("ПАМЯТКА ДЕЖУРНОМУ\n\nПозывной — не\nподтверждение личности.\n\nКонтрольный ответ\nзаписать дословно.",new Vector3(-.109f,.0047f,.097f),.0078f,reminder);
             b.Box("Clearance card",new Vector3(.139f,-.0775f,.383f),new Vector3(.224f,.005f,.115f),ivory,contents);
             b.Box("Clearance magnetic strip",new Vector3(.139f,-.0745f,.415f),new Vector3(.20f,.001f,.014f),rubber,contents);

@@ -45,6 +45,10 @@ namespace Signal.Room
                 case "communications": targetPosition=new Vector3(.79f,1.68f,.5f); targetLook=new Vector3(.91f,1.66f,1.4f); break;
                 case "radio": targetPosition = new Vector3(-.95f, 1.4f, .46f); targetLook = new Vector3(-.95f, 1.23f, .95f); break;
                 case "restricted-file": targetPosition=new Vector3(1.65f,1.83f,.35f); targetLook=new Vector3(1.65f,1.13f,.66f); break;
+                case "mountain-sketch": ShelfSketch("Pinned mountain survey",.56f); break;
+                case "ridge-sketch": ShelfSketch("Pinned ridge study",.43f); break;
+                case "antenna-sketch": ShelfSketch("Pinned antenna study",.43f); break;
+                case "station-shelves": targetPosition=new Vector3(-1.25f,2.20f,2.0f); targetLook=new Vector3(-3.30f,2.10f,2.0f); break;
                 case "chess": targetPosition=new Vector3(-3.20f,1.48f,-1.48f); targetLook=new Vector3(-2.85f,.84f,-.82f); break;
                 case "family-photo": targetPosition=new Vector3(1.88f,1.48f,.51f); targetLook=new Vector3(1.88f,1.24f,1.12f); break;
                 case "fishing-photo": targetPosition=new Vector3(-2.77f,2.28f,.43f); targetLook=new Vector3(-2.77f,2.20f,1.27f); break;
@@ -57,6 +61,15 @@ namespace Signal.Room
                 case "journal": targetPosition = new Vector3(.34f, 1.70f, .49f); targetLook = new Vector3(.34f, 1.12f, .57f); break;
                 default: DeskView(); break;
             }
+        }
+
+        private void ShelfSketch(string name,float distance)
+        {
+            var shelves=app.CurrentRoom.transform.Find("Station wall shelves");
+            var sheet=shelves!=null?shelves.Find(name):null;
+            if(sheet==null){DeskView();return;}
+            targetLook=sheet.position;
+            targetPosition=sheet.position-shelves.forward*distance;
         }
 
         public void RestoreFocus(string id){Focus(id);Snap(targetPosition,targetLook);}

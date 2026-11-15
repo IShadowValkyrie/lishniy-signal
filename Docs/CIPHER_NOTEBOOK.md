@@ -17,3 +17,14 @@ The authoring pack, solutions, all keys and K5 one-time pad are held separately 
 For an integration run, supply an external JSON file with a `proofs` array of `{id, code}` objects using `-signal-cipher-proof-file <external-path>` together with `Signal.Editor.SmokeTest.Run`. Do not commit that file. This switches discovery progress to temporary isolated profiles. The checks cover invalid and duplicate submissions, five distinct unlocks, K4 envelope decryption, physical drawer-note gating, persistence, cleanup and modal pause restoration. Reader and achievement screenshots contain only ciphertext and public UI.
 
 Later publication of a new puzzle set must preserve the private/public split. Regenerating K5 requires a fresh independent one-time pad, never reuse an old pad.
+
+
+## English edition
+
+`Settings/SecretNotebookEnglish.json` is an independent ciphertext-only K1–K4 catalogue with its own authenticated K5 envelope. It is selected when the UI language is English; the original `SecretNotebook.json` remains the Russian catalogue, byte semantics unchanged. English records explicitly carry `language: en`. Latin proof codes and Cyrillic proof codes are normalized separately. The English fifth-record plaintext is encrypted using a fresh independent full-length uniform A–Z one-time pad, never the Russian key.
+
+English authoring files are stored only in the private English_v1 subdirectory of the existing external author pack. No plaintext, confirmation code, puzzle key or pad belongs in this repository. The translated narrative preserves the puzzle chain, including the seven substituted letters used by the fourth layer. Public files do not contain the authoring generator.
+
+The fifth-record cache and finding flag are per locale. Legacy Russian PlayerPrefs keys remain compatible; English keys use the `.English` suffix. Achievements remain the same five discoveries, shared across languages. Solving Russian K4 does not unlock English K5 or vice versa; the physical note is visible only after the active locale's finding flag. Switching languages selects the corresponding encrypted note without translating its bytes.
+
+Opt-in author checks: `SmokeTest.Run -signal-localized-cipher-proofs <external private proof pack>`. The fixture contains opaque proofs and stays outside Git. Checks cover both locales, cross-locale rejection, authenticated envelopes, separate persisted permits, five shared achievements and reader language changes.

@@ -19,6 +19,7 @@ namespace Signal.Persistence
             string folder=Application.persistentDataPath;
             if(Application.isEditor)folder=Path.Combine(folder,"Editor");
             int smoke=Array.IndexOf(args,"-signal-smoke-output");
+            if(smoke<0)smoke=Array.IndexOf(args,"-signal-ambient-output");
             if(smoke>=0&&smoke+1<args.Length)folder=Path.Combine(Path.GetFullPath(args[smoke+1]),"SaveProfile");
             if(flag>=0&&flag+1<args.Length)folder=Path.GetFullPath(args[flag+1]);
             Repository=new ShiftSaveRepository(Path.Combine(folder,"shift-v1.json"));
@@ -29,6 +30,7 @@ namespace Signal.Persistence
             if(Restoring||app==null||app.CurrentRoom==null||(app.Stage!=AppStage.Intro&&app.Stage!=AppStage.Room))return false;
             var save=new ShiftSnapshot {introCompleted=app.Stage==AppStage.Room,beat=Mathf.Max(0,app.Intro.BeatIndex),beatElapsed=app.Stage==AppStage.Room?0:Mathf.Min(app.Intro.BeatElapsed,app.Intro.Beat?.seconds??0),curtain=app.Intro.Curtain};
             app.CurrentRoom.Capture(save);
+            if(app.Investigation!=null)save.mimic=JsonUtility.FromJson<Signal.Narrative.MimicState>(JsonUtility.ToJson(app.Investigation.State));
             bool result=Repository.Write(save);nextSave=Time.unscaledTime+15;return result;
         }
         private void Update(){if(Time.unscaledTime>=nextSave){nextSave=Time.unscaledTime+15;if(!app.IsTransitioning)Save();}}

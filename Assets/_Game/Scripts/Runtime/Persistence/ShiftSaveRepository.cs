@@ -68,14 +68,15 @@ namespace Signal.Persistence
                 if(float.IsNaN(save.curtain)||save.curtain<0||save.curtain>1)return null;
                 if(double.IsNaN(save.radioTime)||double.IsInfinity(save.radioTime)||save.radioTime<0||save.radioTime>31536000)return null;
                 if(save.spread<ExpeditionJournal.FirstSpread||save.spread>ExpeditionJournal.LastSpread||save.speakingSlot< -1||save.speakingSlot>3)return null;
+                if(save.mimic!=null&&!Signal.Narrative.MimicInvestigation.Valid(save.mimic))return null;
                 // Older saves may point at the photographs that are temporarily removed.
                 if(save.focus=="family-photo"||save.focus=="fishing-photo"||save.focus=="party-photo")save.focus="desk";
-                string[] foci={"desk","map","camera","communications","radio","journal","checklist","drawer-left","drawer-right","restricted-file","incident-board","zone-plan","chess","family-photo","fishing-photo","party-photo"};
+                string[] foci={"desk","map","camera","communications","radio","journal","checklist","drawer-left","drawer-right","restricted-file","incident-board","zone-plan","chess","family-photo","fishing-photo","party-photo","station-shelves","mountain-sketch","ridge-sketch","antenna-sketch"};
                 if(Array.IndexOf(foci,save.focus)<0||save.transmissions==null||save.transmissions.Length>10000||save.ink==null||save.ink.Length>48)return null;
                 float minimum=save.emergency?151:161;
                 if(float.IsNaN(save.frequency)||save.frequency<minimum||save.frequency>minimum+10)return null;
                 foreach(var entry in save.transmissions)
-                    if(entry==null||entry.slot< -1||entry.slot>3||entry.time==null||entry.source==null||entry.text==null||entry.text.Length>20000)return null;
+                    if(entry==null||entry.slot< -1||entry.slot>3||entry.time==null||entry.source==null||entry.text==null||entry.text.Length>20000||entry.template!=null&&entry.template.Length>20000||entry.tokens!=null&&(entry.tokens.Length>30||Array.Exists(entry.tokens,t=>t==null||t.Length>100)))return null;
                 var leaves=new System.Collections.Generic.HashSet<int>();
                 foreach(var ink in save.ink)
                 {

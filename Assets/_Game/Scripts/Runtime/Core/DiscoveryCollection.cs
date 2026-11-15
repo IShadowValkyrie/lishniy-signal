@@ -11,8 +11,12 @@ namespace Signal.Core
         private readonly bool isolated;
         public bool ConsultantFound { get; private set; }
         private readonly bool[] cipherSolved=new bool[5];
-        public CipherRecord FifthRecord { get; private set; }
-        public bool FifthNoteFound { get; private set; }
+        private readonly CipherRecord[] fifthRecords=new CipherRecord[2];
+        private readonly bool[] fifthNotesFound=new bool[2];
+        private int LocaleIndex=>Localization.Language==GameLanguage.English?1:0;
+        private string LocaleSuffix=>LocaleIndex==1?".English":"";
+        public CipherRecord FifthRecord=>fifthRecords[LocaleIndex];
+        public bool FifthNoteFound=>fifthNotesFound[LocaleIndex];
         public int CipherCount { get {int count=0;foreach(bool found in cipherSolved)if(found)count++;return count;} }
         public event Action Found;
         public event Action<string> CipherFound;
@@ -20,13 +24,21 @@ namespace Signal.Core
         public bool CipherSolved(int index) {return index>=0&&index<5&&cipherSolved[index];}
         public DiscoveryCollection(string profileKey=null)
         {
-            isolated=Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-smoke-output")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-cipher-proof-file")>=0;
+            isolated=Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-smoke-output")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-cipher-proof-file")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-ambient-output")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-localized-cipher-proofs")>=0;
             key=profileKey ?? (isolated?"Signal.Test.Discovery."+Guid.NewGuid().ToString("N"):"Signal.Discovery.Consultant.v1");
             ConsultantFound=PlayerPrefs.GetInt(key,0)==1;
             for(int i=0;i<5;i++)cipherSolved[i]=PlayerPrefs.GetInt(key+".Cipher."+i,0)==1;
-            string saved=PlayerPrefs.GetString(key+".FifthRecord","");
-            if(!string.IsNullOrEmpty(saved))try{var record=JsonUtility.FromJson<CipherRecord>(saved);if(record!=null&&record.id=="K5"&&(record.drawerFocus=="drawer-left"||record.drawerFocus=="drawer-right")&&record.proofHash!=null&&record.proofHash.Length==64)FifthRecord=record;}catch(ArgumentException){}
-            FifthNoteFound=FifthRecord!=null&&PlayerPrefs.GetInt(key+".FifthNoteFound",0)==1;
+            for(int locale=0;locale<2;locale++)
+            {
+                string suffix=locale==1?".English":"";
+                string saved=PlayerPrefs.GetString(key+suffix+".FifthRecord","");
+                if(!string.IsNullOrEmpty(saved))try
+                {
+                    var record=JsonUtility.FromJson<CipherRecord>(saved);
+                    if(record!=null&&(record.language=="en")== (locale==1)&&record.id=="K5"&&(record.drawerFocus=="drawer-left"||record.drawerFocus=="drawer-right")&&record.proofHash!=null&&record.proofHash.Length==64)fifthRecords[locale]=record;
+                }catch(ArgumentException){}
+                fifthNotesFound[locale]=fifthRecords[locale]!=null&&PlayerPrefs.GetInt(key+suffix+".FifthNoteFound",0)==1;
+            }
         }
         public bool ObserveConsultant()
         {
@@ -45,18 +57,18 @@ namespace Signal.Core
             if(index==3&&FifthRecord==null)
             {
                 if(!CipherNotebook.TryOpenFifth(input,out var fifth))return false;
-                FifthRecord=fifth;PlayerPrefs.SetString(key+".FifthRecord",JsonUtility.ToJson(fifth));
+                fifthRecords[LocaleIndex]=fifth;PlayerPrefs.SetString(key+LocaleSuffix+".FifthRecord",JsonUtility.ToJson(fifth));
             }
             if(cipherSolved[index]){PlayerPrefs.Save();return true;}
             cipherSolved[index]=true;PlayerPrefs.SetInt(key+".Cipher."+index,1);PlayerPrefs.Save();newlyUnlocked=true;CipherFound?.Invoke(id);return true;
         }
         public void RevealFifthNote()
         {
-            if(FifthRecord==null||FifthNoteFound)return;FifthNoteFound=true;PlayerPrefs.SetInt(key+".FifthNoteFound",1);PlayerPrefs.Save();FifthNoteRevealed?.Invoke();
+            if(FifthRecord==null||FifthNoteFound)return;fifthNotesFound[LocaleIndex]=true;PlayerPrefs.SetInt(key+LocaleSuffix+".FifthNoteFound",1);PlayerPrefs.Save();FifthNoteRevealed?.Invoke();
         }
         public void ClearIsolatedProgress()
         {
-            PlayerPrefs.DeleteKey(key);for(int i=0;i<5;i++)PlayerPrefs.DeleteKey(key+".Cipher."+i);PlayerPrefs.DeleteKey(key+".FifthRecord");PlayerPrefs.DeleteKey(key+".FifthNoteFound");PlayerPrefs.Save();
+            PlayerPrefs.DeleteKey(key);for(int i=0;i<5;i++)PlayerPrefs.DeleteKey(key+".Cipher."+i);for(int locale=0;locale<2;locale++){string suffix=locale==1?".English":"";PlayerPrefs.DeleteKey(key+suffix+".FifthRecord");PlayerPrefs.DeleteKey(key+suffix+".FifthNoteFound");}PlayerPrefs.Save();
         }
         public void Dispose(){if(isolated)ClearIsolatedProgress();}
     }
