@@ -27,12 +27,24 @@ namespace Signal.Room
         {
             set=new GameObject("Checkpoint CCTV illustration").transform;set.SetParent(transform,false);set.localPosition=new Vector3(1000,1000,1000);
             var art=Resources.Load<Texture2D>("Art/Endings/MimicNeutralRooms");
-            if(art==null)throw new MissingReferenceException("Checkpoint illustration is missing");
+            if(art==null)
+            {
+                Debug.LogError("Checkpoint illustration is missing; continuing without the CCTV still.");
+                return;
+            }
+            // Unity strips built-in shaders that are only looked up by name from release players.
+            // Load this shader as a Resources asset so Linux builds always include it.
+            var illustrationShader=Resources.Load<Shader>("Shaders/CheckpointIllustration");
+            if(illustrationShader==null)
+            {
+                Debug.LogError("Checkpoint illustration shader is missing; continuing without the CCTV still.");
+                return;
+            }
             var quad=GameObject.CreatePrimitive(PrimitiveType.Quad);quad.name="Checkpoint single illustrated frame";quad.layer=30;quad.transform.SetParent(set,false);
             const float distance=10f,fieldOfView=48f;float height=2*distance*Mathf.Tan(fieldOfView*.5f*Mathf.Deg2Rad)*.75f;
             quad.transform.localPosition=Vector3.zero;quad.transform.localScale=new Vector3(height*art.width/art.height,height,1);
             Object.Destroy(quad.GetComponent<Collider>());
-            artMaterial=new Material(Shader.Find("Unlit/Texture")){name="Checkpoint illustration"};artMaterial.mainTexture=art;owned.Add(artMaterial);
+            artMaterial=new Material(illustrationShader){name="Checkpoint illustration"};artMaterial.mainTexture=art;owned.Add(artMaterial);
             quad.GetComponent<Renderer>().sharedMaterial=artMaterial;
             var goCam=new GameObject("Checkpoint security camera");goCam.layer=30;goCam.transform.SetParent(set,false);view=goCam.AddComponent<Camera>();view.enabled=false;view.cullingMask=1<<30;view.clearFlags=CameraClearFlags.SolidColor;view.backgroundColor=new Color(.006f,.010f,.015f);view.fieldOfView=fieldOfView;view.nearClipPlane=.1f;view.farClipPlane=45;goCam.transform.localPosition=new Vector3(0,0,-distance);goCam.transform.localRotation=Quaternion.identity;
             image=new RenderTexture(1024,768,24,RenderTextureFormat.ARGB32){name="Checkpoint CCTV still"};image.Create();view.targetTexture=image;view.Render();
