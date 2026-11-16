@@ -13,6 +13,7 @@ namespace Signal.Room
         public Transform intermediateRunners;
         public bool IsOpen { get; private set; }
         public bool IsMoving => enabled;
+        public Transform ContentsRoot { get; private set; }
         private StationDirector app;
         private StationInteractable interaction;
         private float progress,velocity;
@@ -20,18 +21,25 @@ namespace Signal.Room
         public void Initialize(StationDirector director)
         {
             app=director;interaction=GetComponent<StationInteractable>();
+            ContentsRoot=transform.Find("Working supplies");if(ContentsRoot==null)ContentsRoot=transform.Find("Station service materials");
             IsOpen=false;progress=velocity=0;transform.localPosition=closedPosition;enabled=false;
-            UpdateRunners();RefreshPrompt();
+            UpdateRunners();RefreshPrompt();UpdateContentsVisibility();
         }
         public void Restore(bool open)
         {
             IsOpen=open;progress=open?1:0;velocity=0;enabled=false;
-            transform.localPosition=closedPosition+Vector3.back*(travel*progress);UpdateRunners();RefreshPrompt();Physics.SyncTransforms();
+            transform.localPosition=closedPosition+Vector3.back*(travel*progress);UpdateRunners();RefreshPrompt();UpdateContentsVisibility();Physics.SyncTransforms();
         }
         public bool Toggle()
         {
             if(app==null||app.Stage!=AppStage.Room||app.IsOverlayOpen||app.UI.IsAuditOpen)return false;
-            IsOpen=!IsOpen;enabled=true;RefreshPrompt();return true;
+            IsOpen=!IsOpen;enabled=true;RefreshPrompt();UpdateContentsVisibility();return true;
+        }
+        private void UpdateContentsVisibility()
+        {
+            if(ContentsRoot==null)return;
+            bool visible=IsOpen||progress>0;
+            if(ContentsRoot.gameObject.activeSelf!=visible)ContentsRoot.gameObject.SetActive(visible);
         }
         private void UpdateRunners()
         {
@@ -46,6 +54,7 @@ namespace Signal.Room
             if(Mathf.Abs(progress-target)<.0008f&&Mathf.Abs(velocity)<.01f){progress=target;velocity=0;enabled=false;}
             transform.localPosition=closedPosition+Vector3.back*(travel*progress);
             UpdateRunners();
+            UpdateContentsVisibility();
             // Quiet pause has no physics steps, but the moving drawer must remain clickable.
             Physics.SyncTransforms();
         }

@@ -67,6 +67,9 @@ namespace Signal.Room
             StationMemoryProps.Prepare(transform,ownedAssets);
             gameObject.AddComponent<CipherNoteInDrawer>().Initialize(director,ownedAssets);
             RoomPowerWiring.Prepare(transform,ownedAssets);
+            RoomInteractionGeometry.Prepare(transform);
+            // UI Toolkit draws separately; world cameras must not render UI or diagnostics.
+            WorldCamera.cullingMask &= ~((1 << 5) | (1 << 31));
             foreach (var label in GetComponentsInChildren<TextMesh>())
                 if (label.name == "Screen heading" || label.name == "Screen footer" || label.name == "Map node number" || label.name == "Channel index" || label.name == "Audit shortcut" || label.name == "Base annotation") screenTexts.Add(label.GetComponent<Renderer>());
             var channelIndices = new List<TextMesh>();
@@ -156,7 +159,7 @@ namespace Signal.Room
                 return;
             }
             StationInteractable target = null;
-            if (Physics.Raycast(WorldCamera.ScreenPointToRay(Input.mousePosition), out var hit, 8f)) target = hit.collider.GetComponentInParent<StationInteractable>();
+            if (Physics.Raycast(WorldCamera.ScreenPointToRay(Input.mousePosition), out var hit, 8f, RoomInteractionGeometry.RaycastMask, QueryTriggerInteraction.Ignore)) target = hit.collider.GetComponentInParent<StationInteractable>();
             if (target != hovered)
             {
                 hovered = target; app.UI.SetTooltip(target == null ? null : target.displayName, target == null ? null : target.prompt);

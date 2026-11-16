@@ -28,7 +28,7 @@ namespace Signal.Room
             if(app.Discoveries.FifthRecord==null)return;
             StationDrawer target=null;foreach(var drawer in GetComponentsInChildren<StationDrawer>())if(drawer.focusId==app.Discoveries.FifthRecord.drawerFocus)target=drawer;
             if(target==null)return;built=true;
-            var note=new GameObject("Folded fifth cipher note");physicalNote=note;note.transform.SetParent(target.transform,false);note.transform.localPosition=new Vector3(.11f,-.078f,.052f);
+            var note=new GameObject("Folded fifth cipher note");physicalNote=note;note.transform.SetParent(target.ContentsRoot!=null?target.ContentsRoot:target.transform,false);note.transform.localPosition=new Vector3(.11f,-.078f,.052f);
             var material=new Material(Shader.Find("Standard")){name="Fifth cipher note aged paper",color=new Color(.76f,.73f,.58f)};material.SetFloat("_Glossiness",.08f);owned.Add(material);
             var paper=GameObject.CreatePrimitive(PrimitiveType.Cube);paper.name="Folded cipher slip";paper.transform.SetParent(note.transform,false);paper.transform.localScale=new Vector3(.12f,.002f,.055f);paper.GetComponent<Renderer>().sharedMaterial=material;Object.Destroy(paper.GetComponent<Collider>());
             var caption=new GameObject("Fifth record stamp");caption.transform.SetParent(note.transform,false);caption.transform.localPosition=new Vector3(0,.0012f,0);caption.transform.localRotation=Quaternion.Euler(90,0,0);

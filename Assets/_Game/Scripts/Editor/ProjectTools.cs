@@ -9,6 +9,7 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
@@ -143,19 +144,92 @@ namespace Signal.Editor
         [MenuItem("Лишний сигнал/Собрать Linux для игры")]
         public static void BuildLinuxRelease()
         {
+            ConfigureLeanRelease();
             ValidateProject();
             Build(BuildTarget.StandaloneLinux64, "Builds/Release/Linux/LishniySignal.x86_64", BuildOptions.CleanBuildCache);
+        }
+        // Isolated experiments restore settings even when a build fails.
+        public static void BuildLeanBaseline() { BuildLeanExperiment(ManagedStrippingLevel.Disabled,"Baseline"); }
+        public static void BuildLeanMedium() { BuildLeanExperiment(ManagedStrippingLevel.Medium,"Medium"); }
+        private static void BuildLeanExperiment(ManagedStrippingLevel level,string name)
+        {
+            var target=NamedBuildTarget.Standalone;
+            var previous=PlayerSettings.GetManagedStrippingLevel(target);
+            try
+            {
+                PlayerSettings.SetManagedStrippingLevel(target,level);
+                Build(BuildTarget.StandaloneLinux64,"Builds/Experiments/"+name+"/Linux/LishniySignal.x86_64",BuildOptions.CleanBuildCache);
+            }
+            finally { PlayerSettings.SetManagedStrippingLevel(target,previous);AssetDatabase.SaveAssets(); }
         }
         public static void BuildOptimizationProbe() { Build(BuildTarget.StandaloneLinux64, "Builds/Linux/LishniySignal.x86_64", BuildOptions.Development | BuildOptions.CleanBuildCache); }
         [MenuItem("Лишний сигнал/Собрать Windows-прототип")]
         public static void BuildWindows() { Build(BuildTarget.StandaloneWindows64, "Builds/Windows/LishniySignal.exe"); }
+        public static void BuildWindowsRelease()
+        {
+            ConfigureLeanRelease();
+            ValidateProject();
+            Build(BuildTarget.StandaloneWindows64, "Builds/Windows/LishniySignal.exe", BuildOptions.CleanBuildCache);
+        }
+        public static void ConfigureLeanRelease()
+        {
+            // Medium passed player, bilingual cipher and cross-version save checks.
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Standalone,ManagedStrippingLevel.Medium);
+            AssetDatabase.SaveAssets();
+        }
+        [MenuItem("Лишний сигнал/Настроить Vulkan для Linux и Windows")]
+        public static void ConfigureVulkan()
+        {
+            foreach (var target in new[] { BuildTarget.StandaloneLinux64, BuildTarget.StandaloneWindows64 })
+            {
+                PlayerSettings.SetUseDefaultGraphicsAPIs(target, false);
+                PlayerSettings.SetGraphicsAPIs(target, new[] { GraphicsDeviceType.Vulkan });
+            }
+            AssetDatabase.SaveAssets();
+        }
         private static void Build(BuildTarget target, string output, BuildOptions options = BuildOptions.Development)
         {
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, target)) throw new InvalidOperationException("Install build support for " + target);
+            ConfigureVulkan();
             Directory.CreateDirectory(Path.GetDirectoryName(output));
+            // Keep the public executable name; its native launcher selects the window
+            // backend before Unity initializes Vulkan, which C# startup cannot do.
+            string playerOutput = target == BuildTarget.StandaloneLinux64
+                ? Path.Combine(Path.GetDirectoryName(output), "Player", Path.GetFileName(output)) : output;
+            Directory.CreateDirectory(Path.GetDirectoryName(playerOutput));
             var scenes = Array.ConvertAll(EditorBuildSettings.scenes, s => s.path);
-            var report = BuildPipeline.BuildPlayer(scenes, output, target, options);
+            var report = BuildPipeline.BuildPlayer(scenes, playerOutput, target, options);
             if (report.summary.result != BuildResult.Succeeded) throw new InvalidOperationException("Build failed: " + report.summary.result);
+            if (target == BuildTarget.StandaloneLinux64)
+            {
+                var compiler = new System.Diagnostics.ProcessStartInfo("cc")
+                {
+                    UseShellExecute = false,
+                    Arguments = "-std=c11 -O2 -Wall -Wextra -Werror Tools/linux_launcher.c -o \"" + output + ".new\""
+                };
+                using (var process = System.Diagnostics.Process.Start(compiler))
+                {
+                    process.WaitForExit();
+                    if (process.ExitCode != 0) throw new InvalidOperationException("Linux launcher compilation failed");
+                }
+                if (File.Exists(output)) File.Delete(output);
+                File.Move(output + ".new", output);
+                string directory = Path.GetDirectoryName(output);
+                string legacyData = Path.Combine(directory, Path.GetFileNameWithoutExtension(output) + "_Data");
+                if (Directory.Exists(legacyData)) Directory.Delete(legacyData, true);
+                foreach (string legacy in new[] { "UnityPlayer.so", "libdecor-0.so.0", "libdecor-cairo.so", "Запуск-Vulkan.sh" })
+                {
+                    string path = Path.Combine(directory, legacy);
+                    if (File.Exists(path)) File.Delete(path);
+                }
+                File.WriteAllText(Path.Combine(directory, "ПРОЧИТАЙ.txt"),
+                    "ЛИШНИЙ СИГНАЛ — Linux x86_64 / Vulkan\n\n" +
+                    "Запуск: LishniySignal.x86_64. Параметры запуска и Unity не нужны.\n" +
+                    "Храните исполняемый файл и папку Player вместе.\n" +
+                    "Нужен драйвер видеокарты с поддержкой Vulkan.\n" +
+                    "В Wayland-сеансе автоматически используется XWayland; графика остаётся Vulkan.\n" +
+                    "OpenGL/Direct3D автоматически не включаются. Игровой лимит — 60 FPS.\n");
+            }
             Debug.Log("SIGNAL: build succeeded: " + output);
         }
 

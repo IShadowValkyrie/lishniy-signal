@@ -76,12 +76,12 @@ namespace Signal.Presentation
             tooltip = new VisualElement { name = "tooltip", pickingMode = PickingMode.Ignore };
             tooltipTitle = new Label(); tooltipAction = new Label(); tooltipAction.AddToClassList("muted");
             tooltip.Add(tooltipTitle); tooltip.Add(tooltipAction); root.Add(tooltip); tooltip.style.display = DisplayStyle.None;
-            toast=new VisualElement {name="discovery-toast",pickingMode=PickingMode.Ignore};root.Add(toast);toast.style.display=DisplayStyle.None;
+            toast=new VisualElement {name="discovery-toast",pickingMode=PickingMode.Ignore,usageHints=UsageHints.DynamicTransform};root.Add(toast);toast.style.display=DisplayStyle.None;
             fade = new VisualElement { name = "fade", pickingMode = PickingMode.Ignore }; root.Add(fade); SetFade(1);
         }
 
-        public void SetFade(float value) { Fade = Mathf.Clamp01(value); if (fade != null) fade.style.opacity = Fade; }
-        private void Clear() { auditPanel?.Dispose();auditPanel=null;introPanel?.Dispose();introPanel=null;pointer.Clear();screens.Clear(); splashMark = null; splashWord = null; splashCaption = null; arrivalLabel = null; SetTooltip(null, null); }
+        public void SetFade(float value) { Fade = Mathf.Clamp01(value); if (fade != null) {fade.style.opacity = Fade;fade.style.display=Fade>0?DisplayStyle.Flex:DisplayStyle.None;} }
+        private void Clear() { auditPanel?.Dispose();auditPanel=null;introPanel?.Dispose();introPanel=null;pointer.Clear();screens.Clear();ClearRoomDialogue(); splashMark = null; splashWord = null; splashCaption = null; arrivalLabel = null; SetTooltip(null, null); }
         public void HideScreens() { Clear();HideToast(); }
 
         private Label Label(VisualElement parent, string text, string className)
@@ -368,7 +368,8 @@ namespace Signal.Presentation
             {
                 float elapsed=Time.unscaledTime-toastStarted;
                 toast.style.opacity=Mathf.Min(Mathf.Clamp01(elapsed/.35f),Mathf.Clamp01((6-elapsed)/.65f));
-                toast.style.right=35+Mathf.Pow(1-Mathf.Clamp01(elapsed/.4f),3)*45;
+                // Translate the existing geometry instead of relaying out the toast and its labels.
+                toast.style.translate=new Translate(-Mathf.Pow(1-Mathf.Clamp01(elapsed/.4f),3)*45,0,0);
                 if(elapsed>=6)toast.style.display=DisplayStyle.None;
             }
             app.TickInvestigation(Time.unscaledDeltaTime);

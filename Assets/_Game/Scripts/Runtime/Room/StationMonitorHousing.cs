@@ -8,7 +8,12 @@ namespace Signal.Room
     public static class StationMonitorHousing
     {
         public static void Prepare(Transform room,List<Object> owned)
-        {new Builder(owned).Apply(room);}
+        {
+            bool prepared=true;
+            foreach(string name in new[]{"Map terminal","Security terminal","Radio terminal"})
+                if(room.Find("Instruments/"+name+"/Tapered monitor housing")==null)prepared=false;
+            if(!prepared)new Builder(owned).Apply(room);
+        }
         private sealed class Builder
         {
             readonly List<Object> assets;
@@ -77,6 +82,29 @@ namespace Signal.Room
                 Mesh(root,"Ventilated tapered side "+sign,v,t,paint);
                 v=new List<Vector3>();t=new List<int>();Quad(v,t,SidePoint(sign,-.072f,.059f,.020f),SidePoint(sign,.180f,.059f,.020f),SidePoint(sign,.180f,.212f,.020f),SidePoint(sign,-.072f,.212f,.020f),Vector3.right*sign);Mesh(root,"Dark vent cavity "+sign,v,t,black);
             }
+            void CombineHousing(Transform root)
+            {
+                // These newly built parts never move or change material. Keep one local group per
+                // monitor so culling remains tight and screens, labels and supports stay independent.
+                var groups=new Dictionary<Material,List<CombineInstance>>();
+                foreach(var filter in root.GetComponentsInChildren<MeshFilter>())
+                {
+                    var renderer=filter.GetComponent<MeshRenderer>();
+                    var material=renderer.sharedMaterial;
+                    if(!groups.TryGetValue(material,out var parts))groups.Add(material,parts=new List<CombineInstance>());
+                    parts.Add(new CombineInstance{mesh=filter.sharedMesh,transform=root.worldToLocalMatrix*filter.transform.localToWorldMatrix});
+                    renderer.enabled=false;
+                }
+                foreach(var group in groups)
+                {
+                    var mesh=new Mesh{name="Combined monitor "+group.Key.name};
+                    mesh.CombineMeshes(group.Value.ToArray(),true,true);
+                    assets.Add(mesh);
+                    var combined=Group(root,mesh.name);
+                    combined.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
+                    combined.gameObject.AddComponent<MeshRenderer>().sharedMaterial=group.Key;
+                }
+            }
             public void Apply(Transform room)
             {
                 foreach(string name in new[]{"Map terminal","Security terminal","Radio terminal"})
@@ -88,6 +116,7 @@ namespace Signal.Room
                     var root=Group(monitor,"Tapered monitor housing");Housing(root);
                     // Keep the authored support and its desk footprint unchanged.
                     if(root.Find("Tapered CRT shell")==null)throw new InvalidOperationException("Incomplete monitor housing");
+                    CombineHousing(root);
                 }
             }
         }

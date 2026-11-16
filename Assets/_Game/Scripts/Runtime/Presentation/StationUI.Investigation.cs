@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Signal.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -9,9 +10,20 @@ namespace Signal.Presentation
         public bool IsEndingVisible=>currentView=="Ending";
         private bool dialogueReceiving;
         private bool dialogueBuilt;
+        private VisualElement dialoguePanel;
+        private Label dialogueSource, dialogueSpeech, dialogueStatus;
+        private ScrollView dialogueChoices;
+        private readonly List<Button> dialogueButtons=new List<Button>();
+        private void ClearRoomDialogue()
+        {
+            dialogueBuilt=false;dialoguePanel=null;dialogueSource=null;dialogueSpeech=null;
+            dialogueStatus=null;dialogueChoices=null;dialogueButtons.Clear();
+        }
         public void RefreshInvestigation()
         {
             if(app.IsPaused||IsAuditOpen)return;
+            if(currentView=="Room"&&app.Investigation!=null&&app.Investigation.State.outcome==0)
+            {BuildRoomDialogue();return;}
             if(currentView=="Room"||currentView=="Investigation"||currentView=="Ending")ShowInvestigation();
         }
         public void ShowInvestigation()
@@ -23,22 +35,43 @@ namespace Signal.Presentation
         {
             var model=app.Investigation;dialogueBuilt=false;
             if(!app.IntroCompleted||model==null||IsAuditOpen)return;
-            var panel=new VisualElement{name="radio-dialogue",pickingMode=PickingMode.Position};screens.Add(panel);dialogueBuilt=true;
+            if(dialoguePanel==null||dialoguePanel.parent!=screens)
+            {
+                dialogueButtons.Clear();
+                dialoguePanel=new VisualElement{name="radio-dialogue",pickingMode=PickingMode.Position};screens.Add(dialoguePanel);
+                dialogueSource=Label(dialoguePanel,"","radio-source");
+                dialogueSpeech=Label(dialoguePanel,"","radio-speech");dialogueSpeech.name="investigation-speech";
+                dialogueStatus=Label(dialoguePanel,"","radio-status");
+                dialogueChoices=new ScrollView(ScrollViewMode.Vertical){name="radio-choices"};dialoguePanel.Add(dialogueChoices);
+            }
+            // Keep the HUD and subtitle labels alive across lines. Removed answers must also leave
+            // the mouse command registry, otherwise an invisible answer could still receive a click.
+            foreach(var button in dialogueButtons)pointer.Unregister(button);
+            dialogueButtons.Clear();dialogueChoices.Clear();
+            dialoguePanel.style.display=DisplayStyle.Flex;
+            dialogueSource.style.display=DisplayStyle.None;dialogueSpeech.style.display=DisplayStyle.None;
+            dialogueStatus.style.display=DisplayStyle.None;dialogueChoices.style.display=DisplayStyle.None;
+            dialogueBuilt=true;
             dialogueReceiving=app.CurrentRoom.ReceiverOn&&app.CurrentRoom.Radio.OnGroupFrequency;
             if(!dialogueReceiving)
             {
-                Label(panel,"Нет приёма · включите радио и настройте 156,800 МГц в аварийном диапазоне.","radio-status");return;
+                dialogueStatus.text=Localization.Text("Нет приёма · включите радио и настройте 156,800 МГц в аварийном диапазоне.");
+                dialogueStatus.style.display=DisplayStyle.Flex;return;
             }
+            // Both speech and pending answers must leave the notebook footer accessible.
+            // The current line/choice is retained until the player returns to the desk.
+            if(app.CurrentRoom.CurrentFocus=="journal")
+            {dialogueStatus.text=Localization.Text("Чтение досье · разговор приостановлен");dialogueStatus.style.display=DisplayStyle.Flex;return;}
             if(model.Current!=null)
             {
                 var line=model.Current;
-                Label(panel,model.Speaker(line)<0?"ДЕЖУРНЫЙ":model.Contact(model.Speaker(line)),"radio-source");
-                Label(panel,model.Render(line.text),"radio-speech").name="investigation-speech";
-                if(app.CurrentRoom.CurrentFocus=="journal")Label(panel,"Чтение досье · разговор приостановлен","radio-status");
+                dialogueSource.text=Localization.Text(model.Speaker(line)<0?"ДЕЖУРНЫЙ":model.Contact(model.Speaker(line)));
+                dialogueSpeech.text=model.Render(line.text);
+                dialogueSource.style.display=DisplayStyle.Flex;dialogueSpeech.style.display=DisplayStyle.Flex;
                 return;
             }
-            if(!model.State.started){panel.style.display=DisplayStyle.None;return;}
-            Label(panel,"ДЕЖУРНЫЙ · ВЫБЕРИТЕ ОТВЕТ","radio-source");
+            if(!model.State.started){dialoguePanel.style.display=DisplayStyle.None;return;}
+            dialogueSource.text=Localization.Text("ДЕЖУРНЫЙ · ВЫБЕРИТЕ ОТВЕТ");dialogueSource.style.display=DisplayStyle.Flex;
             if(model.AtGate)
             {
                 string status=Localization.Text(model.State.heated?"Обогрев подтверждён":"Обогрев не включён");
@@ -48,24 +81,24 @@ namespace Signal.Presentation
                     string place=model.Inside(role)?"Внутри станции":model.State.left==role?"Левый отсек":model.State.right==role?"Правый отсек":"Во дворе";
                     status+="  ·  "+(slot+1).ToString("00")+": "+Localization.Text(place);
                 }
-                Label(panel,status,"radio-status");
+                dialogueStatus.text=status;dialogueStatus.style.display=DisplayStyle.Flex;
             }
-            var scroll=new ScrollView(ScrollViewMode.Vertical){name="radio-choices"};panel.Add(scroll);
-                foreach(var choice in model.Choices())
+            dialogueChoices.style.display=DisplayStyle.Flex;
+            foreach(var choice in model.Choices())
+            {
+                var c=choice;var button=Button(dialogueChoices,model.Render(c.Text),()=>
                 {
-                    var c=choice;Button(scroll,model.Render(c.Text),()=>
-                    {
-                        // Admission is an immediate command: the consequence is already stated in the choice text.
-                        c.Select();
-                    }).name="investigation-"+c.Id;
-                }
-
+                    // Admission is an immediate command: the consequence is already stated in the choice text.
+                    c.Select();
+                });button.name="investigation-"+c.Id;
+                dialogueButtons.Add(button);
+            }
         }
         private void TickRoomDialogue()
         {
             if(currentView!="Room"||!app.IntroCompleted||app.Investigation==null||IsAuditOpen)return;
             bool receiving=app.CurrentRoom.ReceiverOn&&app.CurrentRoom.Radio.OnGroupFrequency;
-            if(!dialogueBuilt||receiving!=dialogueReceiving)ShowRoom();
+            if(!dialogueBuilt||receiving!=dialogueReceiving)BuildRoomDialogue();
         }
     }
 }

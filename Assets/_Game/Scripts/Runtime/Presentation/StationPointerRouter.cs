@@ -12,13 +12,20 @@ namespace Signal.Presentation
         private readonly Action playClick;
         private readonly Dictionary<Button, Action> commands = new Dictionary<Button, Action>();
         private Button pressedButton;
+        private VisualElement dialogueRegion, subtitleRegion;
+        private bool regionsCached;
 
         public StationPointerRouter(VisualElement root, Action playClick)
         {
             this.root = root; this.playClick = playClick;
         }
         public void Register(Button button, Action command) { commands.Add(button, command); }
-        public void Clear() { Cancel(); commands.Clear(); }
+        public void Unregister(Button button)
+        {
+            if(pressedButton==button)Cancel();
+            commands.Remove(button);
+        }
+        public void Clear() { Cancel(); commands.Clear();dialogueRegion=null;subtitleRegion=null;regionsCached=false; }
         public void Cancel()
         {
             pressedButton?.RemoveFromClassList("is-pressed"); pressedButton = null;
@@ -44,7 +51,8 @@ namespace Signal.Presentation
         }
         public bool Process(Vector2 position, bool down, bool up)
         {
-            if (root.panel == null) return false;
+            // Commands only depend on press/release. Hover and scroll have their own routes.
+            if ((!down && !up) || root.panel == null) return false;
             bool consumed = false;
             var button = ButtonAt(PanelPoint(position));
             if (down)
@@ -68,10 +76,12 @@ namespace Signal.Presentation
             if (root.panel == null) return false;
             var point = PanelPoint(position);
             if (ButtonAt(point) != null) return true;
-            var dialogue=root.Q("radio-dialogue");
-            if(dialogue!=null&&dialogue.resolvedStyle.display!=DisplayStyle.None&&dialogue.worldBound.Contains(point))return true;
-            var subtitles=root.Q("intro-subtitle");
-            if(subtitles!=null && subtitles.resolvedStyle.display!=DisplayStyle.None && subtitles.worldBound.Contains(point))return true;
+            if(!regionsCached)
+            {
+                dialogueRegion=root.Q("radio-dialogue");subtitleRegion=root.Q("intro-subtitle");regionsCached=true;
+            }
+            if(dialogueRegion!=null&&dialogueRegion.resolvedStyle.display!=DisplayStyle.None&&dialogueRegion.worldBound.Contains(point))return true;
+            if(subtitleRegion!=null && subtitleRegion.resolvedStyle.display!=DisplayStyle.None && subtitleRegion.worldBound.Contains(point))return true;
             var picked = root.panel.Pick(point);
             while (picked != null)
             {

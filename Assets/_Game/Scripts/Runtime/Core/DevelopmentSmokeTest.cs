@@ -16,6 +16,7 @@ namespace Signal.Core
         private bool finished;
         private bool detailsOnly;
         private bool ambientOnly;
+        private bool drawersOnly;
         private GameLanguage originalLanguage;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -28,10 +29,12 @@ namespace Signal.Core
             if(detailsOnly)flag=Array.IndexOf(args,"-signal-room-details-output");
             bool ambientOnly=false;
             if(flag<0){flag=Array.IndexOf(args,"-signal-ambient-output");ambientOnly=flag>=0;}
+            bool drawersOnly=false;
+            if(flag<0){flag=Array.IndexOf(args,"-signal-drawers-output");drawersOnly=flag>=0;}
             if (flag < 0 || flag + 1 >= args.Length) return;
             var runner = new GameObject("[Development smoke test]").AddComponent<DevelopmentSmokeTest>();
             DontDestroyOnLoad(runner.gameObject);
-            runner.detailsOnly=detailsOnly;runner.ambientOnly=ambientOnly;
+            runner.detailsOnly=detailsOnly;runner.ambientOnly=ambientOnly;runner.drawersOnly=drawersOnly;
             runner.output = Path.GetFullPath(args[flag + 1]);
             Directory.CreateDirectory(runner.output);
         }
@@ -49,6 +52,7 @@ namespace Signal.Core
                 app.StartShift();
                 while(app.Stage!=AppStage.Room){if(app.Stage==AppStage.Intro)app.Intro.Skip();yield return null;}
                 yield return new WaitForSecondsRealtime(1);
+                if(drawersOnly){yield return DrawerChecks.Run(app,Require,Capture,CaptureRoomView);Finish(true,"Drawer labels and interactions passed in RU and EN");yield break;}
                 yield return CheckRestrictedRecords(app);
                 yield return Capture("window-three-sections");
                 yield return CaptureRoomView("pedestal-floor-clearance",new Vector3(-2.6f,.35f,-.1f),new Vector3(-1.8f,.065f,.8f));
@@ -118,7 +122,9 @@ namespace Signal.Core
             yield return Click("ГОТОВО  →");yield return Click("ПРОДОЛЖИТЬ СМЕНУ  →");
             app.Preferences.ApplyDisplay();yield return new WaitForSecondsRealtime(.5f);
             yield return Click("Карта");yield return new WaitForSecondsRealtime(1.5f);
-            Require(app.CurrentRoom.WorldCamera.transform.position.z>0,"Map focus failed");yield return Capture("04-map");
+            Debug.Log("SIGNAL MAP TRANSITION: focus="+app.CurrentRoom.CurrentFocus+" position="+app.CurrentRoom.WorldCamera.transform.position+" stage="+app.Stage+" overlay="+app.IsOverlayOpen+" settled="+app.CurrentRoom.WorldCamera.GetComponent<StationCameraRig>().IsSettled);
+            yield return WaitForCamera(app);
+            Require(app.CurrentRoom.CurrentFocus=="map"&&app.CurrentRoom.WorldCamera.GetComponent<StationCameraRig>().IsSettled&&app.CurrentRoom.WorldCamera.transform.position.z>0,"Map focus failed: focus="+app.CurrentRoom.CurrentFocus+" position="+app.CurrentRoom.WorldCamera.transform.position+" overlay="+app.IsOverlayOpen);yield return Capture("04-map");
             yield return Click("Досье");yield return new WaitForSecondsRealtime(1.5f);yield return Capture("05-journal");
             yield return JournalDrawingChecks.Run(app,Require,Capture);
             yield return LocalizationChecks.Notebook(app,Require,Click,Capture,CaptureRoomView);
@@ -207,11 +213,17 @@ namespace Signal.Core
             }
             yield return CaptureRoomView("monitor-player-side",new Vector3(-2.45f,1.62f,1.67f),new Vector3(-.55f,1.48f,1.67f));
             yield return Capture("ambient-room");
+            var uiRoot=app.UI.GetComponent<UIDocument>().rootVisualElement;
+            var dock=uiRoot.Q("room-dock");var subtitle=uiRoot.Q<Label>("investigation-speech");
+            Require(dock!=null&&subtitle!=null,"Dialogue HUD missing");
             string first=model.Current.id;app.TickInvestigation(model.SpeechDuration);Require(model.Current.id!=first,"Player automatic line change failed");
+            Require(ReferenceEquals(dock,uiRoot.Q("room-dock"))&&ReferenceEquals(subtitle,uiRoot.Q<Label>("investigation-speech")),"Changing a speech line rebuilt the HUD");
+            Require(subtitle.text==model.Render(model.Current.text),"Reused subtitle shows the previous line");
             app.UI.ToggleAudit();float elapsed=model.State.speechElapsed;yield return new WaitForSecondsRealtime(.5f);Require(model.State.speechElapsed==elapsed,"Journal did not hold speech");app.UI.ToggleAudit();
             while(model.Current!=null)model.Next();yield return null;
             yield return Capture("ambient-player-choices");
             yield return Click("Восстановить события до бури");Require(model.Current!=null,"Mouse choice did not start speech");
+            Require(uiRoot.Q<Button>("investigation-history")==null,"An old dialogue choice remained after speech started");
             app.CurrentRoom.Focus("map");yield return new WaitForSecondsRealtime(1.5f);Require(!app.IsOverlayOpen,"Map inspection blocked");yield return Capture("ambient-player-map");
             app.CurrentRoom.Focus("journal");elapsed=model.State.speechElapsed;yield return new WaitForSecondsRealtime(1.5f);Require(model.State.speechElapsed==elapsed,"Dossier did not hold speech");yield return Capture("ambient-player-dossier");
             app.CurrentRoom.ReturnToDesk();app.ToggleQuietPause();
@@ -366,11 +378,13 @@ namespace Signal.Core
             foreach(var label in root.Query<Label>(className:"audit-source").ToList())
                 Require(label.text=="ИСТОЧНИК"||label.text.StartsWith("01"),"Audit source filter leaked another signal");
             yield return Click("Все");
+            var auditRow=root.Query<VisualElement>(className:"audit-row").First();
             var auditBounds=root.Q("audit-panel").worldBound;
             var scrollPoint=new Vector2(auditBounds.center.x/root.panel.visualTree.worldBound.width*Screen.width,Screen.height-auditBounds.center.y/root.panel.visualTree.worldBound.height*Screen.height);
             Require(app.UI.ProcessAuditScroll(scrollPoint,1),"Audit wheel did not consume scrolling over panel");
             Require(root.Query<Label>(className:"audit-counter").First().text.StartsWith("1 /"),"Wheel up did not reach first audit page");
             Require(app.UI.ProcessAuditScroll(scrollPoint,-1),"Audit wheel down failed");
+            Require(ReferenceEquals(auditRow,root.Query<VisualElement>(className:"audit-row").First()),"Paging the audit rebuilt its visible rows");
             Require(root.Query<Label>(className:"audit-counter").First().text.StartsWith(app.CurrentRoom.Communications.Entries.Count>6?"2 /":"1 /"),"Wheel down did not advance audit page");
             var earlier=root.Query<Button>().ToList().Find(b=>b.text=="← Раньше");
             if(earlier.enabledInHierarchy){yield return Click("← Раньше");yield return Click("Позже →");}
@@ -405,11 +419,16 @@ namespace Signal.Core
             Require(mapMaterial.GetFloat("_SignalMode")==0 && !mapMaterial.HasProperty("_Contact0"),"Map must not expose received people or position uniforms");
             yield return Capture("map-base");
             yield return Click("Общий вид");yield return new WaitForSecondsRealtime(.8f);
+            // Shader compilation or a slow screenshot frame can outlast a fixed delay.
+            float settleDeadline=Time.realtimeSinceStartup+4;
+            var cameraRig=app.CurrentRoom.WorldCamera.GetComponent<StationCameraRig>();
+            while(!cameraRig.IsSettled&&Time.realtimeSinceStartup<settleDeadline)yield return null;
+            Require(app.CurrentRoom.CurrentFocus=="desk"&&cameraRig.IsSettled,"Desk camera did not settle before checklist pointer test");
             var note=app.CurrentRoom.transform.Find("Room props/Cabinet door/Routine checklist");
             point=app.CurrentRoom.WorldCamera.WorldToScreenPoint(note.position);
             bool noteClickable=Physics.Raycast(app.CurrentRoom.WorldCamera.ScreenPointToRay(point),out hit,8) && hit.collider.GetComponentInParent<StationInteractable>()?.action==RoomAction.FocusChecklist;
             string noteHit=hit.collider==null?"none":hit.collider.name+" at "+hit.point;
-            Debug.Log("SIGNAL CHECKLIST: note="+note.position+" hit="+noteHit);
+            Debug.Log("SIGNAL CHECKLIST: note="+note.position+" hit="+noteHit+" camera="+app.CurrentRoom.WorldCamera.transform.position+" focus="+app.CurrentRoom.CurrentFocus+" screen="+point);
             app.CurrentRoom.SendMessage("Execute",RoomAction.FocusChecklist);yield return new WaitForSecondsRealtime(1.6f);
             Require(app.CurrentRoom.CurrentFocus=="checklist" && app.CurrentRoom.WorldCamera.transform.position.x>2,"Checklist inspection focus failed");
             yield return Capture("cabinet-checklist");Require(noteClickable,"Checklist cannot be clicked from desk: "+noteHit);
@@ -640,12 +659,14 @@ namespace Signal.Core
             var journal=app.CurrentRoom.Journal;journal.Turn(1);Require(journal.CurrentPage==1,"Quiet pause blocked reading next dossier");journal.Turn(-1);
             yield return Capture("02a-quiet-journal");
             yield return Click("Общий вид");yield return new WaitForSecondsRealtime(.9f);
-            Require(app.CurrentRoom.WorldCamera.transform.position.z<0&&app.IsQuietPaused,"Inspecting desk changed pause state");
+            yield return WaitForCamera(app);
+            Require(app.CurrentRoom.CurrentFocus=="desk"&&app.CurrentRoom.WorldCamera.transform.position.z<0&&app.IsQuietPaused,"Inspecting desk changed pause state: focus="+app.CurrentRoom.CurrentFocus+" camera="+app.CurrentRoom.WorldCamera.transform.position+" pause="+app.PauseState+" overlay="+app.IsOverlayOpen+" audit="+app.UI.IsAuditOpen);
             yield return Click("▶   Продолжить");
             Require(!app.IsPaused&&!app.IsOverlayOpen&&Time.timeScale==1,"GUI pause did not simply resume quiet pause");
             yield return Click("Карта");yield return new WaitForSecondsRealtime(.1f);
             app.ToggleQuietPause();yield return Click("Досье");yield return new WaitForSecondsRealtime(.2f);
             yield return Click("Общий вид");app.ToggleQuietPause();yield return new WaitForSecondsRealtime(.9f);
+            yield return WaitForCamera(app);
             Require(!app.IsPaused&&app.CurrentRoom.WorldCamera.transform.position.z<0,"Mid-animation quiet pause left a stuck camera");
             bool reduced=app.Preferences.ReducedMotion;app.Preferences.SetReducedMotion(true);
             app.ToggleQuietPause();yield return Click("Досье");yield return null;
@@ -654,6 +675,13 @@ namespace Signal.Core
             app.CloseSettings();Require(app.IsQuietPaused&&!app.IsOverlayOpen&&Time.timeScale==0,"Closing settings lost prior quiet pause");
             app.ToggleQuietPause();Require(!app.IsPaused&&Time.timeScale==1,"Second middle click did not resume");
             app.Preferences.SetReducedMotion(reduced);yield return Click("Общий вид");yield return new WaitForSecondsRealtime(.9f);
+        }
+
+        private static IEnumerator WaitForCamera(StationDirector app)
+        {
+            float deadline=Time.realtimeSinceStartup+4;
+            var rig=app.CurrentRoom.WorldCamera.GetComponent<StationCameraRig>();
+            while(!rig.IsSettled&&Time.realtimeSinceStartup<deadline)yield return null;
         }
 
         private IEnumerator Click(string caption)

@@ -13,7 +13,7 @@ namespace Signal.Room
             var desk=room.Find("Desk");var previous=desk.Find("Inspectable pedestals");
             if(previous!=null&&previous.Find("Drawer layout v4")!=null)
             {
-                if(previous.Find("Protocol reminder flat face v1")!=null)return;
+                if(previous.Find("Protocol reminder flat face v1")!=null){PreparePrintedLabels(previous,owned);PrepareConcealedContents(previous,owned);return;}
                 // Upgrade the source mesh and rebuild its authored drawer material clusters.
                 foreach(var filter in previous.GetComponentsInChildren<MeshFilter>(true))
                 {
@@ -31,6 +31,8 @@ namespace Signal.Room
                     break;
                 }
                 new GameObject("Protocol reminder flat face v1").transform.SetParent(previous,false);
+                PreparePrintedLabels(previous,owned);
+                PrepareConcealedContents(previous,owned);
                 return;
             }
             Material paint=null,front=null,brass=null;
@@ -118,6 +120,76 @@ namespace Signal.Room
                 }
                 b.Combine(runners);
             }
+            PreparePrintedLabels(root,owned);
+            new GameObject("Concealed drawer batches v1").transform.SetParent(root,false);
+        }
+
+        private static void PreparePrintedLabels(Transform root,List<Object> owned)
+        {
+            // A curled corner tilted the entire low-poly face through its printed text.
+            if(root.Find("Envelope print face v1")==null)
+            {
+                var drawer=root.Find("Service drawer");
+                if(drawer!=null)
+                {
+                    foreach(var filter in drawer.GetComponentsInChildren<MeshFilter>(true))
+                    {
+                        if(filter.name!="Creased envelope flap")continue;
+                        var mesh=BeveledBox.Create(new Vector3(.231f,.003f,.075f));mesh.name="Flat envelope printing face";owned.Add(mesh);filter.sharedMesh=mesh;
+                    }
+                    foreach(var filter in drawer.GetComponentsInChildren<MeshFilter>(true))
+                    {
+                        if(!filter.name.StartsWith(drawer.name+" material group ",System.StringComparison.Ordinal))continue;
+                        filter.gameObject.SetActive(false);
+                        if(Application.isPlaying)Object.Destroy(filter.gameObject);else Object.DestroyImmediate(filter.gameObject);
+                    }
+                    new Builder(root,owned).Combine(drawer);
+                }
+                new GameObject("Envelope print face v1").transform.SetParent(root,false);
+            }
+            // Upgrade retained authored drawers as well as newly generated ones.
+            foreach(var label in root.GetComponentsInChildren<TextMesh>(true))
+            {
+                var value=label.text;
+                if(value=="2 A")
+                {
+                    label.gameObject.SetActive(false);
+                    if(Application.isPlaying)Object.Destroy(label.gameObject);else Object.DestroyImmediate(label.gameObject);
+                    continue;
+                }
+                Vector2 maximum;
+                if(value=="СЕВЕР-7 / ДЕЖУРНОМУ\n\nПРИ ПОТЕРЕ СВЯЗИ\nВСКРЫТЬ ПО РЕГЛАМЕНТУ")
+                {
+                    label.transform.localPosition=new Vector3(-.242f,-.0639f,.321f);
+                    maximum=new Vector2(.213f,.061f);
+                }
+                else if(value=="ПАМЯТКА ДЕЖУРНОМУ\n\nПозывной — не\nподтверждение личности.\n\nКонтрольный ответ\nзаписать дословно.")maximum=new Vector2(.216f,.207f);
+                else if(value=="СЕВЕР-7\nЖУРНАЛ СМЕНЫ")maximum=new Vector2(.230f,.060f);
+                else if(value=="СЕВЕР-7\nДОПУСК / 02")maximum=new Vector2(.202f,.052f);
+                else if(value=="ОБРАЗЕЦ 07\nНЕ ВСКРЫВАТЬ")maximum=new Vector2(.205f,.075f);
+                else if(value=="РЕЗЕРВ / 3 ШТ.")maximum=new Vector2(.200f,.018f);
+                else if(value=="+")maximum=new Vector2(.012f,.012f);
+                else maximum=new Vector2(.123f,.026f);
+                LocalizedWorldLabel.Fit(label,maximum);
+            }
+        }
+
+        private static void PrepareConcealedContents(Transform root,List<Object> owned)
+        {
+            if(root.Find("Concealed drawer batches v1")!=null)return;
+            // Existing scenes contain material batches mixing the drawer front and its contents.
+            // Rebuild only those batches from the retained source meshes, without rebuilding the scene.
+            foreach(var drawer in root.GetComponentsInChildren<StationDrawer>(true))
+            {
+                foreach(var filter in drawer.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if(!filter.name.StartsWith(drawer.name+" material group ",System.StringComparison.Ordinal))continue;
+                    filter.gameObject.SetActive(false);
+                    if(Application.isPlaying)Object.Destroy(filter.gameObject);else Object.DestroyImmediate(filter.gameObject);
+                }
+                new Builder(root,owned).Combine(drawer.transform);
+            }
+            new GameObject("Concealed drawer batches v1").transform.SetParent(root,false);
         }
 
         private static void WorkingContents(Builder b,Transform drawer,Material brass,Material rubber,Material ivory,Material paper,Material envelope)
@@ -142,7 +214,6 @@ namespace Signal.Room
                 b.Cylinder("Ceramic fuse",new Vector3(0,-.0695f,0),.019f,.09f,ivory,fuse,Quaternion.Euler(90,0,0));
                 foreach(float end in new[]{-.044f,.044f})b.Cylinder("Fuse end cap",new Vector3(0,-.0695f,end),.021f,.015f,brass,fuse,Quaternion.Euler(90,0,0));
             }
-            b.TopText("2 A",new Vector3(.085f,-.057f,.305f),.007f,contents);
             Transform topSheet=null;
             for(int i=0;i<3;i++)
             {
@@ -166,7 +237,7 @@ namespace Signal.Room
         {
             var contents=b.Group("Station service materials",drawer);
             b.Box("Sealed radio procedure envelope",new Vector3(-.135f,-.074f,.205f),new Vector3(.245f,.012f,.285f),envelope,contents);
-            b.CurledPaper("Creased envelope flap",new Vector3(-.135f,-.0665f,.292f),new Vector3(.231f,.003f,.075f),paper,contents);
+            b.Box("Creased envelope flap",new Vector3(-.135f,-.0665f,.292f),new Vector3(.231f,.003f,.075f),paper,contents);
             b.TopText("СЕВЕР-7 / ДЕЖУРНОМУ\n\nПРИ ПОТЕРЕ СВЯЗИ\nВСКРЫТЬ ПО РЕГЛАМЕНТУ",new Vector3(-.242f,-.064f,.277f),.0078f,contents);
             b.Cylinder("Envelope wax seal",new Vector3(-.135f,-.0645f,.102f),.029f,.007f,red,contents,Quaternion.identity);
             var reminder=b.Group("Used protocol reminder",contents);reminder.localPosition=new Vector3(.139f,-.0765f,.181f);reminder.localRotation=Quaternion.Euler(0,-2.5f,0);
@@ -261,20 +332,25 @@ namespace Signal.Room
             }
             public void Combine(Transform drawer)
             {
-                var groups=new Dictionary<Material,List<MeshFilter>>();
+                var contents=drawer.Find("Working supplies");if(contents==null)contents=drawer.Find("Station service materials");
+                var groups=new Dictionary<(Material material,Transform parent),List<MeshFilter>>();
                 foreach(var filter in drawer.GetComponentsInChildren<MeshFilter>())
                 {
                     var renderer=filter.GetComponent<MeshRenderer>();if(renderer==null||filter.GetComponent<TextMesh>()!=null)continue;
-                    if(!groups.TryGetValue(renderer.sharedMaterial,out var list)){list=new List<MeshFilter>();groups.Add(renderer.sharedMaterial,list);}list.Add(filter);
+                    // Contents must have their own batches so their parent can stop all drawing,
+                    // including text and shadow passes, while the opaque drawer remains closed.
+                    var parent=contents!=null&&filter.transform.IsChildOf(contents)?contents:drawer;
+                    var key=(renderer.sharedMaterial,parent);
+                    if(!groups.TryGetValue(key,out var list)){list=new List<MeshFilter>();groups.Add(key,list);}list.Add(filter);
                 }
                 int index=0;
                 foreach(var pair in groups)
                 {
-                    if(pair.Value.Count<2)continue;
+                    if(pair.Value.Count<2){pair.Value[0].GetComponent<MeshRenderer>().enabled=true;continue;}
                     var instances=new CombineInstance[pair.Value.Count];
-                    for(int i=0;i<instances.Length;i++)instances[i]=new CombineInstance{mesh=pair.Value[i].sharedMesh,transform=drawer.worldToLocalMatrix*pair.Value[i].transform.localToWorldMatrix};
+                    for(int i=0;i<instances.Length;i++)instances[i]=new CombineInstance{mesh=pair.Value[i].sharedMesh,transform=pair.Key.parent.worldToLocalMatrix*pair.Value[i].transform.localToWorldMatrix};
                     var merged=new Mesh{name=drawer.name+" material group "+index++};merged.CombineMeshes(instances,true,true);owned.Add(merged);
-                    var go=new GameObject(merged.name);go.transform.SetParent(drawer,false);go.AddComponent<MeshFilter>().sharedMesh=merged;go.AddComponent<MeshRenderer>().sharedMaterial=pair.Key;
+                    var go=new GameObject(merged.name);go.transform.SetParent(pair.Key.parent,false);go.AddComponent<MeshFilter>().sharedMesh=merged;go.AddComponent<MeshRenderer>().sharedMaterial=pair.Key.material;
                     foreach(var source in pair.Value)source.GetComponent<MeshRenderer>().enabled=false;
                 }
             }

@@ -31,6 +31,10 @@ namespace Signal.Core
             started=Time.realtimeSinceStartup;Application.logMessageReceived+=OnLog;
             while(StationDirector.Instance==null||StationDirector.Instance.Stage!=AppStage.Title||StationDirector.Instance.IsTransitioning||StationDirector.Instance.UI.Fade>.01f)yield return null;
             var app=StationDirector.Instance;app.UI.AcceptPhysicalInput=false;
+            if(mode=="ciphers")
+            {
+                CheckCipherProofs();Finish(true,"Both external proof sets, sealed K5 and persistent locale caches passed");yield break;
+            }
             if(mode=="invalid")
             {
                 Check(!app.Saves.Repository.HasSave,"Invalid slot was accepted");
@@ -121,6 +125,49 @@ namespace Signal.Core
                 }
             }
             Finish(true);
+        }
+        [Serializable] private sealed class CipherProof { public string id="",code=""; }
+        [Serializable] private sealed class CipherProofPack { public CipherProof[] ru=Array.Empty<CipherProof>(),en=Array.Empty<CipherProof>(); }
+        private void CheckCipherProofs()
+        {
+            var args=Environment.GetCommandLineArgs();int flag=Array.IndexOf(args,"-signal-localized-cipher-proofs");
+            Check(flag>=0&&flag+1<args.Length,"External author proof file required");
+            // Only opaque author proofs are read, outside the project. Never log their values.
+            var pack=JsonUtility.FromJson<CipherProofPack>(File.ReadAllText(args[flag+1]));
+            Check(pack.ru.Length==5&&pack.en.Length==5,"Expected two complete proof sets");
+            string key="Signal.Test.Stripping."+Guid.NewGuid().ToString("N");
+            var progress=new DiscoveryCollection(key);
+            var language=Localization.Language;
+            try
+            {
+                foreach(var locale in new[]{GameLanguage.Russian,GameLanguage.English})
+                {
+                    Localization.SetLanguage(locale);
+                    var proofs=locale==GameLanguage.English?pack.en:pack.ru;
+                    var foreign=locale==GameLanguage.English?pack.ru:pack.en;
+                    for(int i=0;i<4;i++)
+                    {
+                        string id="K"+(i+1);
+                        Check(!progress.SubmitCipherCode(id,foreign[i].code,out _),"Cross-locale proof accepted");
+                        Check(progress.SubmitCipherCode(id,proofs[i].code,out _),"Valid proof rejected after stripping");
+                    }
+                    Check(progress.FifthRecord!=null&&!progress.FifthNoteFound,"Sealed K5 did not require discovery");
+                    progress.RevealFifthNote();
+                    Check(progress.SubmitCipherCode("K5",proofs[4].code,out _),"K5 proof rejected after stripping");
+                }
+                Check(progress.CipherCount==5,"Expected five shared achievements");
+                var restored=new DiscoveryCollection(key);
+                try
+                {
+                    foreach(var locale in new[]{GameLanguage.Russian,GameLanguage.English})
+                    {
+                        Localization.SetLanguage(locale);
+                        Check(restored.FifthRecord!=null&&restored.FifthNoteFound&&restored.CipherCount==5,"Cipher cache did not deserialize");
+                    }
+                }
+                finally{restored.Dispose();}
+            }
+            finally{progress.ClearIsolatedProgress();progress.Dispose();Localization.SetLanguage(language);}
         }
         private IEnumerator Capture(string name)
         {

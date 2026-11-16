@@ -1,0 +1,18 @@
+Unity 6000.6.8f1 | NVIDIA GeForce RTX 3060 Ti
+Vulkan | Vulkan 1.1.0 [615.284.576 (0x99d1c240)]
+1920x1080; uncapped; 13210 frames; 30 seconds; fixed desk camera; release player build
+Title ready seconds (Unity clock): 7.5953
+Room ready seconds (Unity clock): 14.6682
+Unity allocated bytes: 334459898; reserved bytes: 569638912; managed bytes: 3956736
+Average FPS: 440.320
+Frame time median ms: 2.178
+Frame time p95 ms: 3.149
+Frame time p99.5 ms: 4.471
+0.5% low FPS (slowest frame mean): 156.863
+Active room colliders: 123; MeshCollider: 1; rigidbodies: 0
+Baked lightmaps: 2
+Batches Count: unavailable
+SetPass Calls Count: 1295.3
+Draw Calls Count: 2233.3
+Triangles Count: 1245167.7
+GC Allocated In Frame: unavailable
