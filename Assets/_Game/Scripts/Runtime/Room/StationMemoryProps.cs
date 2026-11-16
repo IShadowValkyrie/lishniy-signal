@@ -46,18 +46,7 @@ namespace Signal.Room
             var lampMetal=b.Material("Reading lamp green enamel",new Color(.10f,.16f,.12f));
             b.Lamp(lamp,lampMetal);
             b.Hit(board,new Vector3(0,.045f,0),new Vector3(.56f,.12f,.56f),RoomAction.FocusChess,"Недоигранная партия");
-            // Photographs are temporarily excluded from the room.
             b.Combine();
-        }
-
-        // Retained layout for a later artist pass; deliberately not called by Prepare.
-        private static void AddPhotographs(Builder b)
-        {
-            var frame=b.Material("Worn photograph frames",new Color(.095f,.065f,.042f));
-            var paper=b.Material("Photograph cream borders",new Color(.83f,.79f,.66f));
-            b.Photo("Family photograph","FamilyMemory",new Vector3(1.88f,1.24f,1.12f),Quaternion.Euler(-12,0,-4),.32f,.213333f,frame,paper,RoomAction.FocusFamilyPhoto,"Семейная фотография",true);
-            b.Photo("Fishing photograph","FishingMemory",new Vector3(-2.77f,2.20f,1.27f),Quaternion.Euler(-8,0,3),.34f,.226667f,frame,paper,RoomAction.FocusFishingPhoto,"Рыбалка с Кремнем",true);
-            b.Photo("Station celebration photograph","StationCelebration",new Vector3(-3.37f,2.18f,-1.85f),Quaternion.Euler(0,-90,-3),.53f,.353333f,frame,paper,RoomAction.FocusPartyPhoto,"Праздник на станции",false);
         }
 
         private sealed class Builder
@@ -293,21 +282,6 @@ namespace Signal.Room
                 Round(lamp,"Reading lamp bulb",new Vector3(0,.29f,0),new Vector3(.027f,.025f,.027f),bulb,PrimitiveType.Sphere);
                 var lightGo=new GameObject("Chess reading light");lightGo.transform.SetParent(lamp,false);lightGo.transform.localPosition=new Vector3(0,.275f,0);
                 var light=lightGo.AddComponent<Light>();light.type=LightType.Point;light.color=new Color(1,.78f,.49f);light.intensity=.9f;light.range=1.5f;light.shadows=LightShadows.Soft;light.shadowNearPlane=.03f;light.renderMode=LightRenderMode.ForcePixel;
-            }
-            public void Photo(string name,string texture,Vector3 position,Quaternion rotation,float width,float height,Material frame,Material paper,RoomAction action,string title,bool standing)
-            {
-                var t=Group(name,position,rotation);
-                Box(t,"Frame backing",Vector3.zero,new Vector3(width+.032f,height+.032f,.018f),frame);
-                Box(t,"Photo mount",new Vector3(0,0,-.010f),new Vector3(width+.010f,height+.010f,.002f),paper);
-                var print=Material(name+" print",Color.white);print.mainTexture=Resources.Load<Texture2D>("Art/"+texture);
-                // A baked diffuse fill keeps paper legible in this room's heavily simplified bounce lighting.
-                // It illuminates no neighbouring surfaces and does not replace direct lighting.
-                print.SetTexture("_EmissionMap",print.mainTexture);print.SetColor("_EmissionColor",new Color(.5f,.5f,.5f));
-                print.EnableKeyword("_EMISSION");print.globalIlluminationFlags=MaterialGlobalIlluminationFlags.None;
-                // Quad faces local -Z, as do the existing wall documents. Lit and depth tested.
-                var go=GameObject.CreatePrimitive(PrimitiveType.Quad);go.name="Photographic print";go.transform.SetParent(t,false);go.transform.localPosition=new Vector3(0,0,-.0112f);go.transform.localScale=new Vector3(width,height,1);go.GetComponent<Renderer>().sharedMaterial=print;Object.Destroy(go.GetComponent<Collider>());
-                if(standing){var support=Box(t,"Folding frame stand",new Vector3(0,-height*.22f,.052f),new Vector3(width*.45f,height*.54f,.012f),frame);support.localRotation=Quaternion.Euler(-25,0,0);}
-                Hit(t,new Vector3(0,0,-.013f),new Vector3(width+.033f,height+.033f,.025f),action,title);
             }
             public void Hit(Transform t,Vector3 center,Vector3 size,RoomAction action,string title)
             {var c=t.gameObject.AddComponent<BoxCollider>();c.center=center;c.size=size;var i=t.gameObject.AddComponent<StationInteractable>();i.action=action;i.displayName=title;i.prompt="Нажмите, чтобы осмотреть";}

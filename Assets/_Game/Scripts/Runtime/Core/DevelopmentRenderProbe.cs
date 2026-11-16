@@ -30,6 +30,8 @@ namespace Signal.Core
                 if (Time.realtimeSinceStartup > deadline) { Application.Quit(1); yield break; }
                 yield return null;
             }
+            double titleSeconds=Time.realtimeSinceStartupAsDouble;
+            Debug.Log("SIGNAL BENCH TITLE READY");
             var app = StationDirector.Instance;
             app.StartShift();
             while (app.Stage != AppStage.Room)
@@ -38,31 +40,60 @@ namespace Signal.Core
                 if (Time.realtimeSinceStartup > deadline) { Application.Quit(1); yield break; }
                 yield return null;
             }
-            Screen.SetResolution(1920, 1080, FullScreenMode.Windowed);
+            double roomSeconds=Time.realtimeSinceStartupAsDouble;
+            Debug.Log("SIGNAL BENCH ROOM READY");
+            Screen.SetResolution(1920, 1080, FullScreenMode.FullScreenWindow);
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
             app.CurrentRoom.SnapToDesk();
-            yield return new WaitForSecondsRealtime(3);
+            app.CurrentRoom.Radio.Tune(false);
+            yield return new WaitForSecondsRealtime(5);
+            Debug.Log("SIGNAL BENCH MEASURE BEGIN");
+            long allocatedBytes=UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong();
+            long reservedBytes=UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong();
+            long managedBytes=GC.GetTotalMemory(false);
             var names = new[] { "Batches Count", "SetPass Calls Count", "Draw Calls Count", "Triangles Count", "GC Allocated In Frame" };
             var recorders = new ProfilerRecorder[names.Length];
             var totals = new double[names.Length];
-            var frames = new List<float>(240);
+            var frames = new List<float>(16000);
             try
             {
                 for (int i = 0; i < names.Length; i++) recorders[i] = ProfilerRecorder.StartNew(i == 4 ? ProfilerCategory.Memory : ProfilerCategory.Render, names[i], 1);
-                for (int frame = 0; frame < 240; frame++)
+                float finish = Time.realtimeSinceStartup + 30;
+                do
                 {
                     yield return null;
                     frames.Add(Time.unscaledDeltaTime * 1000);
                     for (int i = 0; i < names.Length; i++) if (recorders[i].Valid) totals[i] += recorders[i].LastValue;
-                }
+                } while (Time.realtimeSinceStartup < finish);
+                Debug.Log("SIGNAL BENCH MEASURE END");
+                var culture = System.Globalization.CultureInfo.InvariantCulture;
+                var samples = new System.Text.StringBuilder("frame,ms\n");
+                double total = 0;
+                for (int i = 0; i < frames.Count; i++) { total += frames[i]; samples.Append(i).Append(',').Append(frames[i].ToString("F6",culture)).AppendLine(); }
                 frames.Sort();
+                int tailCount = Mathf.Max(1, Mathf.CeilToInt(frames.Count * .005f));
+                double tailTotal = 0;
+                for(int i=frames.Count-tailCount;i<frames.Count;i++)tailTotal+=frames[i];
                 var report = new System.Text.StringBuilder();
                 report.AppendLine("Unity " + Application.unityVersion + " | " + SystemInfo.graphicsDeviceName);
-                report.AppendLine(Screen.width + "x" + Screen.height + "; uncapped; 240 frames; fixed desk camera; player development build");
-                report.AppendLine("Frame time median ms: " + frames[120].ToString("F3", System.Globalization.CultureInfo.InvariantCulture));
-                report.AppendLine("Frame time p95 ms: " + frames[228].ToString("F3", System.Globalization.CultureInfo.InvariantCulture));
-                for (int i = 0; i < names.Length; i++) report.AppendLine(names[i] + ": " + (recorders[i].Valid ? (totals[i] / 240).ToString("F1", System.Globalization.CultureInfo.InvariantCulture) : "unavailable"));
+                report.AppendLine(SystemInfo.graphicsDeviceType + " | " + SystemInfo.graphicsDeviceVersion);
+                report.AppendLine(Screen.width + "x" + Screen.height + "; uncapped; " + frames.Count + " frames; 30 seconds; fixed desk camera; " + (Debug.isDebugBuild ? "development" : "release") + " player build");
+                report.AppendLine("Title ready seconds (Unity clock): "+titleSeconds.ToString("F4",culture));
+                report.AppendLine("Room ready seconds (Unity clock): "+roomSeconds.ToString("F4",culture));
+                report.AppendLine("Unity allocated bytes: "+allocatedBytes+"; reserved bytes: "+reservedBytes+"; managed bytes: "+managedBytes);
+                report.AppendLine("Average FPS: " + (1000 * frames.Count / total).ToString("F3",culture));
+                report.AppendLine("Frame time median ms: " + frames[frames.Count/2].ToString("F3",culture));
+                report.AppendLine("Frame time p95 ms: " + frames[Mathf.CeilToInt(frames.Count*.95f)-1].ToString("F3",culture));
+                report.AppendLine("Frame time p99.5 ms: " + frames[Mathf.CeilToInt(frames.Count*.995f)-1].ToString("F3",culture));
+                report.AppendLine("0.5% low FPS (slowest frame mean): " + (1000 * tailCount / tailTotal).ToString("F3",culture));
+                int activeColliders=0,triangleColliders=0;
+                foreach(var collider in app.CurrentRoom.GetComponentsInChildren<Collider>())
+                    if(collider.enabled){activeColliders++;if(collider is MeshCollider)triangleColliders++;}
+                report.AppendLine("Active room colliders: "+activeColliders+"; MeshCollider: "+triangleColliders+"; rigidbodies: "+app.CurrentRoom.GetComponentsInChildren<Rigidbody>().Length);
+                report.AppendLine("Baked lightmaps: "+LightmapSettings.lightmaps.Length);
+                for (int i = 0; i < names.Length; i++) report.AppendLine(names[i] + ": " + (recorders[i].Valid ? (totals[i] / frames.Count).ToString("F1", culture) : "unavailable"));
                 Directory.CreateDirectory(Path.GetDirectoryName(output)); File.WriteAllText(output, report.ToString());
+                File.WriteAllText(Path.ChangeExtension(output, ".csv"),samples.ToString());
                 ScreenCapture.CaptureScreenshot(Path.ChangeExtension(output, ".png"));
                 yield return new WaitForEndOfFrame(); yield return null;
             }

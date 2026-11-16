@@ -23,6 +23,8 @@ namespace Signal.Presentation
         private readonly Button previous, next;
         private readonly List<Button> filters=new List<Button>();
         private readonly List<TransmissionEntry> visible=new List<TransmissionEntry>();
+        private readonly VisualElement[] rowPool=new VisualElement[PageSize];
+        private readonly Label[,] rowLabels=new Label[PageSize,3];
         private readonly AuditViewState state;
         public TransmissionLogPanel(TransmissionLog log, VisualElement parent, Action<Button,Action> register, Action close, AuditViewState state)
         {
@@ -38,12 +40,17 @@ namespace Signal.Presentation
             for(int i=-2;i<4;i++)
             {
                 int value=i;
-                var button=AddButton(controls,i==-2?"Все":i==-1?"Пост":(i+1).ToString("00"),()=>{state.Filter=value;state.Page=0;Refresh();},register);
+                var button=AddButton(controls,i==-2?"Все":i==-1?"Пост":(i+1).ToString("00"),()=>{state.Filter=value;state.Page=0;Refresh(true);},register);
                 filters.Add(button);
             }
             var columns=new VisualElement();columns.AddToClassList("audit-columns");panel.Add(columns);
             AddLabel(columns,"ВРЕМЯ","audit-time");AddLabel(columns,"ИСТОЧНИК","audit-source");AddLabel(columns,"ЗАПИСЬ","audit-text");
             rows=new VisualElement();rows.AddToClassList("audit-rows");panel.Add(rows);
+            for(int i=0;i<PageSize;i++)
+            {
+                var row=new VisualElement();row.AddToClassList("audit-row");if(i%2==1)row.AddToClassList("audit-row-alternate");rowPool[i]=row;
+                rowLabels[i,0]=AddLabel(row,"","audit-time");rowLabels[i,1]=AddLabel(row,"","audit-source");rowLabels[i,2]=AddLabel(row,"","audit-text");
+            }
             empty=AddLabel(panel,"Радиообмен ещё не записан.","audit-empty");
             var footer=new VisualElement();footer.AddToClassList("audit-footer");panel.Add(footer);
             previous=AddButton(footer,"← Раньше",()=>{state.Page--;Refresh();},register);
@@ -51,24 +58,32 @@ namespace Signal.Presentation
             next=AddButton(footer,"Позже →",()=>{state.Page++;Refresh();},register);
             AddLabel(panel,"СКМ — тихая пауза для чтения. Закрытие журнала не меняет состояние паузы.","audit-help");
             log.EntriesChanged+=OnChanged;
-            if(state.Page<0)state.Page=int.MaxValue;Refresh();
+            if(state.Page<0)state.Page=int.MaxValue;Refresh(true);
         }
         private void OnChanged()
         {
             bool atEnd=state.Page>=Mathf.Max(0,(visible.Count-1)/PageSize);
-            if(atEnd)state.Page=int.MaxValue;Refresh();
+            if(atEnd)state.Page=int.MaxValue;Refresh(true);
         }
-        private void Refresh()
+        private void Refresh(bool rebuildFilter=false)
         {
-            visible.Clear();
-            foreach(var entry in log.Entries)if(state.Filter==-2||entry.Slot==state.Filter)visible.Add(entry);
-            int pages=Mathf.Max(1,(visible.Count+PageSize-1)/PageSize);state.Page=Mathf.Clamp(state.Page,0,pages-1);
-            rows.Clear();empty.style.display=visible.Count==0?DisplayStyle.Flex:DisplayStyle.None;
-            if(visible.Count==0)empty.text=Localization.Text(log.Entries.Count==0?"Радиообмен ещё не записан.":"Для этого сигнала записей пока нет.");
-            for(int i=state.Page*PageSize;i<Mathf.Min(visible.Count,(state.Page+1)*PageSize);i++)
+            if(rebuildFilter)
             {
-                var entry=visible[i];var row=new VisualElement();row.AddToClassList("audit-row");if(i%2==1)row.AddToClassList("audit-row-alternate");rows.Add(row);
-                AddLabel(row,entry.Time,"audit-time");AddLabel(row,Localization.TransmissionSource(entry.Source),"audit-source");AddLabel(row,string.IsNullOrEmpty(entry.Template)?entry.Text:Localization.Narrative(entry.Template,entry.Tokens),"audit-text");
+                visible.Clear();
+                foreach(var entry in log.Entries)if(state.Filter==-2||entry.Slot==state.Filter)visible.Add(entry);
+            }
+            int pages=Mathf.Max(1,(visible.Count+PageSize-1)/PageSize);state.Page=Mathf.Clamp(state.Page,0,pages-1);
+            empty.style.display=visible.Count==0?DisplayStyle.Flex:DisplayStyle.None;
+            if(visible.Count==0)empty.text=Localization.Text(log.Entries.Count==0?"Радиообмен ещё не записан.":"Для этого сигнала записей пока нет.");
+            for(int rowIndex=0;rowIndex<PageSize;rowIndex++)
+            {
+                int i=state.Page*PageSize+rowIndex;var row=rowPool[rowIndex];
+                if(i>=visible.Count){row.RemoveFromHierarchy();continue;}
+                if(row.parent!=rows)rows.Add(row);
+                var entry=visible[i];
+                rowLabels[rowIndex,0].text=entry.Time;
+                rowLabels[rowIndex,1].text=Localization.TransmissionSource(entry.Source);
+                rowLabels[rowIndex,2].text=Localization.Text(string.IsNullOrEmpty(entry.Template)?entry.Text:Localization.Narrative(entry.Template,entry.Tokens));
             }
             for(int i=0;i<filters.Count;i++)filters[i].EnableInClassList("audit-selected",i-2==state.Filter);
             counter.text=(state.Page+1)+" / "+pages+Localization.Text("   ·   Записей: ")+visible.Count;

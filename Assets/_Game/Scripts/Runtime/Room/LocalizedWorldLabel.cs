@@ -25,7 +25,7 @@ namespace Signal.Room
             if(binding.characterSize==0)binding.characterSize=label.characterSize;
             binding.Refresh();
         }
-        private void OnEnable(){Localization.Changed+=Refresh;}
+        private void OnEnable(){Localization.Changed+=Refresh;Refresh();}
         private void OnDisable(){Localization.Changed-=Refresh;}
         private void Refresh()
         {

@@ -12,6 +12,9 @@ namespace Signal.Core
         {
             var room=app.CurrentRoom;var journal=room.Journal;var drawing=room.Drawing;
             yield return new WaitForSecondsRealtime(.4f);
+            var cameraRig=room.WorldCamera.GetComponent<StationCameraRig>();float settleDeadline=Time.realtimeSinceStartup+4;
+            while(!cameraRig.IsSettled&&Time.realtimeSinceStartup<settleDeadline)yield return null;
+            check(room.CurrentFocus=="journal"&&cameraRig.IsSettled,"Notebook camera did not settle before gesture checks");
             check(drawing.StoredLeafCount==0,"A fresh shift must not allocate ink masks for blank leaves");
             int spread=journal.CurrentPage;
             var portrait=journal.leftPage.Find("Dossier left content/Personnel photograph").GetComponent<Renderer>().sharedMaterial.mainTexture;
@@ -55,7 +58,7 @@ namespace Signal.Core
             journal.Turn(-1);
             check(ReferenceEquals(drawing.GetInk(spread,0),left)&&Pixel(left,new Vector2(-.09f,.055f))>0,"Page turning lost pencil notes");
             Pointer(room,0,new Vector2(0,-.19f),leftDown:true,leftHeld:true);Pointer(room,0,new Vector2(0,-.19f),leftUp:true);
-            check(journal.CurrentPage==spread-1,"Left footer did not turn backward");
+            check(journal.CurrentPage==spread-1,"Left footer did not turn backward: current="+journal.CurrentPage+" expected="+(spread-1));
             Pointer(room,1,new Vector2(0,-.19f),leftDown:true,leftHeld:true);Pointer(room,1,new Vector2(0,-.19f),leftUp:true);
             check(journal.CurrentPage==spread,"Right footer did not turn forward");
             app.ToggleQuietPause();yield return new WaitForSecondsRealtime(.2f);

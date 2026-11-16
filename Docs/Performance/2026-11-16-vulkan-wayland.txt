@@ -1,0 +1,5 @@
+Unity 6000.6.8f1; Linux Wayland; NVIDIA RTX 3060 Ti; driver 615.71.09
+Launch: -force-vulkan with the existing Wayland window backend
+Result: player exited before the title and benchmark; no frame-time report.
+Observed Wayland protocol error: Surface already has a fifo
+No Vulkan default or system-wide driver/session settings were changed.

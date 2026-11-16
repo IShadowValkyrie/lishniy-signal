@@ -24,7 +24,17 @@ namespace Signal.Core
             check(app.IsQuietPaused&&app.Intro.BeatIndex==index&&app.Intro.Beat==beat,"Language switch restarted intro or changed pause");
             AssertEnglishUI(app,check);yield return capture("locale-intro-en");
             app.ToggleQuietPause();yield return click("Пропустить вступление");
-            check(app.Stage==AppStage.Room&&app.CurrentRoom.Communications.Entries.Count==23,"English intro skip lost transcript");
+            check(app.Stage==AppStage.Room,"English intro skip did not enter the room");
+            // The live radio conversation can already append its first line in the same frame.
+            // Validate the complete intro prefix instead of assuming the whole log stops at 23.
+            var intro=JsonUtility.FromJson<Signal.Narrative.IntroScript>(Resources.Load<TextAsset>("Settings/IntroScript").text);
+            int entry=0;
+            foreach(var line in intro.beats)
+                if(line.kind=="line"&&!string.IsNullOrWhiteSpace(line.text))
+                {
+                    check(entry<app.CurrentRoom.Communications.Entries.Count&&app.CurrentRoom.Communications.Entries[entry].Text==line.text,"English intro skip lost or duplicated a transcript line");
+                    entry++;
+                }
             yield return click("Связь");yield return click("Журнал аудита");AssertEnglishUI(app,check);yield return capture("locale-audit-en");
             app.ReturnToTitle();while(app.Stage!=AppStage.Title||app.IsTransitioning)yield return null;
             yield return click("Настройки");yield return click("Русский");yield return click("ГОТОВО  →");
@@ -40,6 +50,14 @@ namespace Signal.Core
             check(room.Communications.Entries.Count==count&&room.Communications.Entries[0].Text==first,"Translation changed stored transcript");
             foreach(var label in room.GetComponentsInChildren<TextMesh>())
                 check(!Regex.IsMatch(label.text,"[А-Яа-яЁё]"),"Untranslated world label: "+label.name+" / "+label.text);
+            // Hidden contents unsubscribe while closed; opening must refresh the current language.
+            foreach(var drawer in room.GetComponentsInChildren<StationDrawer>())
+            {
+                bool open=drawer.IsOpen;drawer.Restore(true);
+                foreach(var label in drawer.GetComponentsInChildren<TextMesh>())
+                    check(!Regex.IsMatch(label.text,"[А-Яа-яЁё]"),"Hidden drawer label kept its previous language: "+label.text);
+                drawer.Restore(open);
+            }
             yield return captureView("locale-dossier-en",new Vector3(.25f,1.52f,.35f),new Vector3(.25f,1.12f,.89f));
             room.Radio.Tune(false);
             check(room.transform.Find("Instruments/Radio terminal/Screen footer").GetComponent<TextMesh>().text=="WORKING / DW · STATIC","English radio caption did not follow frequency");

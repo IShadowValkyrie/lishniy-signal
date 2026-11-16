@@ -1,0 +1,13 @@
+Unity 6000.6.8f1 | NVIDIA GeForce RTX 3060 Ti
+Vulkan | Vulkan 1.1.0 [615.284.576 (0x99d1c240)]
+1920x1080; uncapped; 10874 frames; 30 seconds; fixed desk camera; release player build
+Average FPS: 362.447
+Frame time median ms: 2.613
+Frame time p95 ms: 3.938
+Frame time p99.5 ms: 4.718
+0.5% low FPS (slowest frame mean): 190.143
+Batches Count: unavailable
+SetPass Calls Count: 1812.2
+Draw Calls Count: 2740.3
+Triangles Count: 1530081.9
+GC Allocated In Frame: unavailable

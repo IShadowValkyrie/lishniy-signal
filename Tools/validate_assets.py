@@ -19,7 +19,13 @@ for path in (root / "Assets").rglob("*"):
         continue
     assert Path(str(path) + ".meta").exists(), f"Missing metadata: {path}"
     if path.is_file() and path.suffix in {".unity", ".asset", ".prefab", ".mat"}:
-        for guid in re.findall(r"guid: ([a-f0-9]{32})", path.read_text()):
+        data = path.read_bytes()
+        # Unity's generated LightingData is binary even with ForceText enabled.
+        # Its GUID/meta is checked above; Unity validates binary references on build.
+        if path.name == "LightingData.asset" and not data.startswith(b"%YAML"):
+            assert len(data) > 20, f"Empty lighting data: {path}"
+            continue
+        for guid in re.findall(r"guid: ([a-f0-9]{32})", data.decode("utf-8")):
             assert guid in {"0" * 32, "0000000000000000e000000000000000", "0000000000000000f000000000000000"} or guid in guids, f"Unresolved GUID {guid}: {path}"
 
 scenes = root / "Assets/_Game/Scenes"
