@@ -31,9 +31,11 @@ namespace Signal.Presentation
             if(app.Investigation!=null&&app.Investigation.State.outcome>0){ShowMimicEnding();return;}
             ShowRoom();
         }
+        private string RoomObjective=>app.Investigation!=null&&app.Investigation.PowerPending?"Восстановить питание или обеспечить резервное тепло":"Установить личности людей на связи";
         private void BuildRoomDialogue()
         {
             var model=app.Investigation;dialogueBuilt=false;
+            var objective=screens.Q<Label>(className:"room-objective");if(objective!=null)objective.text=Localization.Text(RoomObjective);
             if(!app.IntroCompleted||model==null||IsAuditOpen)return;
             if(dialoguePanel==null||dialoguePanel.parent!=screens)
             {
@@ -81,6 +83,7 @@ namespace Signal.Presentation
                     string place=model.Inside(role)?"Внутри станции":model.State.left==role?"Левый отсек":model.State.right==role?"Правый отсек":"Во дворе";
                     status+="  ·  "+(slot+1).ToString("00")+": "+Localization.Text(place);
                 }
+                if(model.PowerStatus.Length>0)status=model.PowerStatus+(model.PowerPending?"":"\n"+status);
                 dialogueStatus.text=status;dialogueStatus.style.display=DisplayStyle.Flex;
             }
             dialogueChoices.style.display=DisplayStyle.Flex;
@@ -89,7 +92,7 @@ namespace Signal.Presentation
                 var c=choice;var button=Button(dialogueChoices,model.Render(c.Text),()=>
                 {
                     // Admission is an immediate command: the consequence is already stated in the choice text.
-                    c.Select();
+                    if(c.Id=="repairCamera")app.CurrentRoom.Focus("camera");else c.Select();
                 });button.name="investigation-"+c.Id;
                 dialogueButtons.Add(button);
             }

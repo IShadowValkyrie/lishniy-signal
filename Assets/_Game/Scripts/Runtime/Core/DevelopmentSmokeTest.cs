@@ -9,7 +9,7 @@ using Signal.Narrative;
 namespace Signal.Core
 {
     /// <summary>Opt-in command-line verification of the actual player, never enabled during normal play.</summary>
-    public sealed class DevelopmentSmokeTest : MonoBehaviour
+    public sealed partial class DevelopmentSmokeTest : MonoBehaviour
     {
         private string output;
         private float started;
@@ -17,6 +17,8 @@ namespace Signal.Core
         private bool detailsOnly;
         private bool ambientOnly;
         private bool drawersOnly;
+        private bool navigationOnly;
+        private bool powerOnly;
         private GameLanguage originalLanguage;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -31,10 +33,15 @@ namespace Signal.Core
             if(flag<0){flag=Array.IndexOf(args,"-signal-ambient-output");ambientOnly=flag>=0;}
             bool drawersOnly=false;
             if(flag<0){flag=Array.IndexOf(args,"-signal-drawers-output");drawersOnly=flag>=0;}
+            bool navigationOnly=false;
+            if(flag<0){flag=Array.IndexOf(args,"-signal-navigation-output");navigationOnly=flag>=0;}
+            bool powerOnly=false;
+            if(flag<0){flag=Array.IndexOf(args,"-signal-power-output");powerOnly=flag>=0;}
             if (flag < 0 || flag + 1 >= args.Length) return;
             var runner = new GameObject("[Development smoke test]").AddComponent<DevelopmentSmokeTest>();
             DontDestroyOnLoad(runner.gameObject);
-            runner.detailsOnly=detailsOnly;runner.ambientOnly=ambientOnly;runner.drawersOnly=drawersOnly;
+            runner.detailsOnly=detailsOnly;runner.ambientOnly=ambientOnly;runner.drawersOnly=drawersOnly;runner.navigationOnly=navigationOnly;
+            runner.powerOnly=powerOnly;
             runner.output = Path.GetFullPath(args[flag + 1]);
             Directory.CreateDirectory(runner.output);
         }
@@ -45,6 +52,7 @@ namespace Signal.Core
             yield return WaitFor(() => StationDirector.Instance != null);
             var app = StationDirector.Instance;
             app.UI.AcceptPhysicalInput=false;originalLanguage=app.Preferences.Language;app.Preferences.SetLanguage(GameLanguage.Russian);
+            if(powerOnly){yield return CheckPowerPlayer(app);yield break;}
             if(ambientOnly){yield return CheckAmbientPlayer(app);yield break;}
             if(detailsOnly)
             {
@@ -52,6 +60,7 @@ namespace Signal.Core
                 app.StartShift();
                 while(app.Stage!=AppStage.Room){if(app.Stage==AppStage.Intro)app.Intro.Skip();yield return null;}
                 yield return new WaitForSecondsRealtime(1);
+                if(navigationOnly){yield return CheckNavigation(app);yield break;}
                 if(drawersOnly){yield return DrawerChecks.Run(app,Require,Capture,CaptureRoomView);Finish(true,"Drawer labels and interactions passed in RU and EN");yield break;}
                 yield return CheckRestrictedRecords(app);
                 yield return Capture("window-three-sections");
@@ -358,6 +367,53 @@ namespace Signal.Core
             foreach (var system in steam) if (system.name == "Tea steam") Require(!system.isEmitting, "Tea still steaming two hours later");
             yield return Capture("intro-07-handover");
             yield return CaptureRadio("intro-radio-emergency");
+        }
+
+        private IEnumerator CheckNavigation(StationDirector app)
+        {
+            var room=app.CurrentRoom;
+            room.Radio.Tune(false);
+            foreach(var language in new[]{GameLanguage.Russian,GameLanguage.English})
+            {
+                app.Preferences.SetLanguage(language);
+                foreach(var size in new[]{new Vector2Int(1920,1080),new Vector2Int(1280,720)})
+                {
+                    Screen.SetResolution(size.x,size.y,size.x==1920?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed);
+                    yield return new WaitForSecondsRealtime(1);
+                    Debug.Log("SIGNAL NAVIGATION VIEWPORT: "+Screen.width+"x"+Screen.height+" "+Screen.fullScreenMode+" "+language);
+                    foreach(var focus in new[]{"desk","map","camera","radio","journal"})
+                    {
+                        var root=app.UI.GetComponent<UIDocument>().rootVisualElement;
+                        var button=root.Q<Button>("room-nav-"+focus);Require(button!=null,"Missing navigation icon: "+focus);
+                        yield return Click(button.tooltip);yield return WaitForCamera(app);
+                        root=app.UI.GetComponent<UIDocument>().rootVisualElement;
+                        Require(room.CurrentFocus==focus,"Navigation selected wrong focus: "+focus);
+                        var rail=root.Q("room-dock");var buttons=rail.Query<Button>().ToList();
+                        Require(buttons.Count==5,"Expected exactly five artist navigation icons");
+                        int selected=0;float center=buttons[0].worldBound.center.x;
+                        foreach(var item in buttons)
+                        {
+                            if(item.ClassListContains("room-nav-selected"))selected++;
+                            Require(Mathf.Abs(item.worldBound.center.x-center)<.1f,"Navigation icons are not centered on one axis");
+                            Require(item.worldBound.yMin>=0&&item.worldBound.yMax<=root.worldBound.height,"Navigation icon outside viewport");
+                            Require(item.Q<Image>().sprite!=null,"Navigation image missing");
+                        }
+                        Require(selected==1&&root.Q<Button>("room-nav-"+focus).ClassListContains("room-nav-selected"),"Current view highlight incorrect");
+                        var menu=root.Q<Button>("room-menu");var pause=root.Q<Button>("room-pause");
+                        Require(menu.worldBound.center.x<root.worldBound.width*.25f&&pause.worldBound.center.x>root.worldBound.width*.75f,"Menu and pause must occupy opposite corners");
+                        Require(root.Q(className:"room-location")==null&&root.Q(className:"dock-hint")==null,"Old heading or bottom hint remains");
+                        if(focus=="desk"||focus=="journal")yield return Capture("navigation-"+language+"-"+size.x+"-"+focus);
+                    }
+                }
+            }
+            app.Preferences.SetLanguage(GameLanguage.Russian);app.Preferences.ApplyDisplay();yield return new WaitForSecondsRealtime(1);
+            yield return Click("Ⅱ   Пауза");Require(app.IsPaused&&app.IsOverlayOpen,"Pause icon did not open pause menu");
+            yield return Click("ПРОДОЛЖИТЬ СМЕНУ  →");Require(!app.IsPaused,"Pause menu did not resume");
+            yield return Click("Связь");yield return WaitForCamera(app);yield return Click("Журнал аудита");
+            Require(app.UI.IsAuditOpen,"Physical terminal no longer opens transcript");yield return Capture("navigation-audit");
+            yield return Click("Закрыть  ×");yield return Click("В меню");
+            yield return WaitFor(()=>app.Stage==AppStage.Title&&!app.IsTransitioning);
+            Finish(true,"Five artist icons, focus highlight, centered rail, opposite corner actions, RU/EN, fullscreen/windowed, pause/menu and physical transcript route passed");
         }
 
         private IEnumerator CheckCommunications(StationDirector app)
@@ -686,9 +742,15 @@ namespace Signal.Core
 
         private IEnumerator Click(string caption)
         {
+            if(caption=="Связь")
+            {
+                var room=StationDirector.Instance.CurrentRoom;StationInteractable terminal=null;
+                foreach(var target in room.GetComponentsInChildren<StationInteractable>())if(target.action==RoomAction.FocusCommunications){terminal=target;break;}
+                Require(terminal!=null,"Physical communications terminal missing");room.Activate(terminal);yield return null;yield break;
+            }
             yield return new WaitForEndOfFrame();
             var root=StationDirector.Instance.UI.GetComponent<UIDocument>().rootVisualElement;
-            var button=root.Query<Button>().ToList().Find(b=>b.text==Localization.Text(caption));
+            var button=root.Query<Button>().ToList().Find(b=>b.text==Localization.Text(caption)||b.tooltip==Localization.Text(caption));
             Require(button!=null,"Button missing: "+caption);
             var origin=RuntimePanelUtils.ScreenToPanel(root.panel,Vector2.zero);
             var edge=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(Screen.width,Screen.height));
@@ -752,7 +814,7 @@ namespace Signal.Core
         private void Update()
         {
             if(Input.GetMouseButtonDown(0)||Input.GetMouseButtonDown(1)||Input.GetMouseButtonDown(2))Debug.Log("SIGNAL AUTOMATION: ignored physical mouse gesture during injected-input run");
-            if (!finished && Time.realtimeSinceStartup - started > 300) Finish(false, "Player smoke test timed out");
+            if (!finished && Time.realtimeSinceStartup - started > 420) Finish(false, "Player smoke test timed out");
         }
         private void Finish(bool passed, string message)
         {

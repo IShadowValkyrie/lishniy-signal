@@ -189,7 +189,7 @@ namespace Signal.Core
         {
             yield return new WaitForEndOfFrame();var app=StationDirector.Instance;
             var root=app.UI.GetComponent<UIDocument>().rootVisualElement;
-            var button=root.Query<Button>().ToList().Find(b=>b.text==Localization.Text(caption));Check(button!=null,"Button missing: "+caption);
+            var button=root.Query<Button>().ToList().Find(b=>b.text==Localization.Text(caption)||b.tooltip==Localization.Text(caption));Check(button!=null,"Button missing: "+caption);
             var origin=RuntimePanelUtils.ScreenToPanel(root.panel,Vector2.zero);
             var edge=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(Screen.width,Screen.height));
             var point=button.worldBound.center;var screen=new Vector2((point.x-origin.x)/(edge.x-origin.x)*Screen.width,(1-(point.y-origin.y)/(edge.y-origin.y))*Screen.height);

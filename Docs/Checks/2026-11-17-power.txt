@@ -1,0 +1,10 @@
+PASS: validate_assets.py — 410 GUIDs, 531 translations, ciphertext-only rules.
+PASS: compile_check.py — 70 runtime / 81 editor sources.
+PASS: Signal.Editor.MimicChecks.Run — 576 prior investigation configurations after repair.
+PASS: Linux Vulkan player — 3456 power plans, RU/EN, actual mouse camera/recall, saved assignments and illustrated ending.
+Player result: /tmp/signal-power-final/result.txt
+Player log: /tmp/signal-power-final-player.log
+Editor model log: /tmp/signal-power-final-model.log
+Linux build log: /tmp/signal-power-final-build.log
+Installed Linux: Builds/Linux (SHA-256 verified against Builds/Release/Linux).
+Previous Linux: Builds/Linux-before-power-2026-11-17.

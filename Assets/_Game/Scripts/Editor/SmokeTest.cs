@@ -98,7 +98,7 @@ namespace Signal.Editor
                         Require(JsonUtility.ToJson(app.Investigation.State)==SessionState.GetString(Key+"AmbientSave",""),"Saved speech timer or narrative state changed on continue");
                         Require(app.CurrentRoom.Communications.Entries.Count==SessionState.GetInt(Key+"AmbientLog",-1),"Continue duplicated dialogue log");
                         Require(app.IsQuietPaused,"Continue must remain paused");app.ToggleQuietPause();MimicChecks.Drain(app.Investigation);
-                        MimicChecks.Choose(app.Investigation,"meet0");MimicChecks.Choose(app.Investigation,"return");
+                        MimicChecks.Choose(app.Investigation,"meet0");MimicChecks.Choose(app.Investigation,"return");MimicChecks.RestorePower(app.Investigation);
                         app.UI.ShowRoom();BeginUICapture(app);Advance(47,1);break;
                     case 47:
                         EndUICapture(app,"ambient-gate-choices");
@@ -115,7 +115,7 @@ namespace Signal.Editor
                     case 12:
                         if(!app.Investigation.State.started)app.Investigation.Choices()[0].Select();MimicChecks.Require(app.Investigation.Current!=null,"Mouse roll call did not start");Advance(13,1);break;
                     case 13:
-                        EndUICapture(app,"mimic-roll-call");MimicChecks.Drain(app.Investigation);MimicChecks.Choose(app.Investigation,"history");MimicChecks.Choose(app.Investigation,"meet0");MimicChecks.Choose(app.Investigation,"objects");MimicChecks.Choose(app.Investigation,"return");
+                        EndUICapture(app,"mimic-roll-call");MimicChecks.Drain(app.Investigation);MimicChecks.Choose(app.Investigation,"history");MimicChecks.Choose(app.Investigation,"meet0");MimicChecks.Choose(app.Investigation,"objects");MimicChecks.Choose(app.Investigation,"return");MimicChecks.RestorePower(app.Investigation);
                         app.CloseInvestigation();app.CurrentRoom.Focus("camera");Advance(14,2);break;
                     case 14:
                         MimicChecks.CaptureCheckpoint(app);app.OpenInvestigation();BeginUICapture(app);Advance(15,1);break;
@@ -172,7 +172,7 @@ namespace Signal.Editor
                         if(Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-mimic-review")>=0)
                         {
                             var narrative=app.Investigation;Require(narrative.State.inside==0&&narrative.State.outcome==0,"New shift reused completed investigation");
-                            if(!narrative.State.started)MimicChecks.Choose(narrative,"begin");else MimicChecks.Drain(narrative);MimicChecks.Choose(narrative,"meet1");MimicChecks.Choose(narrative,"return");MimicChecks.Choose(narrative,"isolate01");MimicChecks.Choose(narrative,"heat");MimicChecks.Choose(narrative,"admit"+narrative.Slot(2));MimicChecks.Choose(narrative,"admit"+narrative.Slot(3));
+                            if(!narrative.State.started)MimicChecks.Choose(narrative,"begin");else MimicChecks.Drain(narrative);MimicChecks.Choose(narrative,"meet1");MimicChecks.Choose(narrative,"return");MimicChecks.RestorePower(narrative);MimicChecks.Choose(narrative,"isolate01");MimicChecks.Choose(narrative,"heat");MimicChecks.Choose(narrative,"admit"+narrative.Slot(2));MimicChecks.Choose(narrative,"admit"+narrative.Slot(3));
                             var defer=narrative.Choices().First(c=>c.Id=="defer");defer.Select();app.OpenInvestigation();BeginUICapture(app);Advance(24,1);break;
                         }
                         if(CipherNotebookChecks.ProofPath!=null){CipherNotebookChecks.Run(app);CipherNotebookChecks.CaptureNoteInRoom(app);Advance(8,1);break;}
@@ -185,7 +185,7 @@ namespace Signal.Editor
                         if(app.Stage!=AppStage.Title||app.IsTransitioning)return;app.StartShift();Advance(27,1);break;
                     case 27:
                         if(app.Stage==AppStage.Intro){app.Intro.Skip();return;}if(app.Stage!=AppStage.Room)return;
-                        if(!app.Investigation.State.started)MimicChecks.Choose(app.Investigation,"begin");else MimicChecks.Drain(app.Investigation);MimicChecks.Choose(app.Investigation,"meet0");MimicChecks.Choose(app.Investigation,"return");
+                        if(!app.Investigation.State.started)MimicChecks.Choose(app.Investigation,"begin");else MimicChecks.Drain(app.Investigation);MimicChecks.Choose(app.Investigation,"meet0");MimicChecks.Choose(app.Investigation,"return");MimicChecks.RestorePower(app.Investigation);
                         app.Investigation.Admit(1);app.OpenInvestigation();BeginUICapture(app);Advance(28,1);break;
                     case 28:
                         EndUICapture(app,"mimic-bad-entry-frame-01");MimicChecks.Drain(app.Investigation);BeginUICapture(app);Advance(29,1);break;

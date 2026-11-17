@@ -13,6 +13,8 @@ namespace Signal.Editor
         public static void Drain(MimicInvestigation m){int guard=0;while(m.Current!=null){if(++guard>150)throw new Exception("Narrative queue loop");m.Next();}Require(MimicInvestigation.Valid(m.State),"Invalid resulting story state");}
         public static void Choose(MimicInvestigation m,string id){var c=m.Choices().FirstOrDefault(x=>x.Id==id);Require(c!=null,"Unavailable choice: "+id);c.Select();Drain(m);}
         private static MimicInvestigation Clone(MimicInvestigation m)=>new MimicInvestigation(new TransmissionLog(),JsonUtility.FromJson<MimicState>(JsonUtility.ToJson(m.State)));
+        public static void RestorePower(MimicInvestigation m)
+        {Choose(m,"generator"+m.Slot(0));Choose(m,"heating"+m.Slot(m.HeatTechnician));Choose(m,"divideShelter");Choose(m,"dispatchRepair");Choose(m,"completeRepair");}
         public static void Run()
         {
             foreach(string name in new[]{"MimicGoodArrival","MimicGoodTea","MimicNeutralRooms","MimicNeutralWindow","MimicBadEntry","MimicBadOutside","MimicBadRadio"})Require(Resources.Load<Texture2D>("Art/Endings/"+name)!=null,"Missing ending illustration "+name);
@@ -22,7 +24,7 @@ namespace Signal.Editor
                 var log=new TransmissionLog();var m=new MimicInvestigation(log,worlds+1);m.State.identity=identity;m.State.swap=swap;m.State.slots=(int[])slots.Clone();
                 Choose(m,"begin");Choose(m,"meet"+first);routes[first,m.State.first]++;
                 Require(m.FirstMinutes==(first==0?6:12),"Travel time discloses identity");
-                Choose(m,"return"); // All evidence remains accessible at the checkpoint.
+                Choose(m,"return");RestorePower(m); // All evidence remains accessible at the checkpoint.
                 Choose(m,"history");Choose(m,"objects");if(identity==1)Choose(m,"match");
                 var gate=Clone(m);Choose(m,side==0?"isolate01":"isolate10");
                 Require(m.Isolated(0)&&m.Isolated(1),"Claimants not separated");Choose(m,"heat");
