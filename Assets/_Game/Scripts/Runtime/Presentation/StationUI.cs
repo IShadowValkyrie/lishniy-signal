@@ -159,21 +159,10 @@ namespace Signal.Presentation
             currentView="Room";
             Clear();HideToast();
             var header = new VisualElement { name = "room-header", pickingMode = PickingMode.Ignore }; screens.Add(header);
-            Label(header, "СТАНЦИЯ / ДИСПЕТЧЕРСКАЯ", "room-location");
-            var roomActions=new VisualElement();roomActions.style.flexDirection=FlexDirection.Row;header.Add(roomActions);
-            Button(roomActions,"В меню",app.ReturnToTitle);
-            Button(roomActions, app.IsQuietPaused?"▶   Продолжить":"Ⅱ   Пауза", app.TogglePause);
+            BuildRoomCornerActions(header);
             if(app.IsQuietPaused)Label(screens,"ВРЕМЯ ОСТАНОВЛЕНО · СКМ — ПРОДОЛЖИТЬ","quiet-pause");
-            if(app.IntroCompleted)Label(screens,"Установить личности людей на связи","room-objective");
-            var dock = new VisualElement { name = "room-dock" }; screens.Add(dock);
-            Button(dock, "Карта", () => app.CurrentRoom.Focus("map"));
-            Button(dock, "Камера", () => app.CurrentRoom.Focus("camera"));
-            Button(dock, "Связь", () => app.CurrentRoom.Focus("communications"));
-            Button(dock, "Радио", () => app.CurrentRoom.Focus("radio"));
-            Button(dock, "Досье", () => app.CurrentRoom.Focus("journal"));
-            Button(dock,"Журнал переговоров",ToggleAudit);
-            Button(dock, "Общий вид", () => app.CurrentRoom.ReturnToDesk());
-            Label(dock, app.CurrentRoom.CurrentFocus=="journal"?"ЛКМ: карандаш · ПКМ: контур стирания · Внизу страниц: листать":"ПКМ: обзор  ·  СКМ: тихая пауза", "dock-hint");
+            if(app.IntroCompleted)Label(screens,RoomObjective,"room-objective");
+            BuildRoomNavigation();
             if(app.CurrentRoom.CurrentFocus=="communications")
             {
                 var tools=new VisualElement{name="comms-tools"};screens.Add(tools);
@@ -344,6 +333,7 @@ namespace Signal.Presentation
         private void OnDestroy()
         {
             Localization.Changed-=RefreshLanguage;
+            DisposeRoomIcons();
             introPanel?.Dispose();
             auditPanel?.Dispose();
             pointer?.Clear();

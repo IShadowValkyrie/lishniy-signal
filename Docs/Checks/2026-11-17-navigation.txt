@@ -1,0 +1,8 @@
+PASS
+Five artist icons, focus highlight, centered rail, opposite corner actions, RU/EN, fullscreen/windowed, pause/menu and physical transcript route passed
+Unity 6000.6.8f1
+
+FULL PLAYER CHECK
+PASS
+Intro timeline/quiet pause/modal restore and pause at next-line boundary, analogue band number changes, relay tuning, no system subtitles, working/emergency physical frequency, Dual Watch, handover, skip, cancellation and restart; build-time geometry clusters, dynamic exclusions, all power switches/indicators and monitor power animations; quiet pause/resume, camera transitions with frozen world, journal inspection, modal/settings safeguards, return-to-menu reset, and first-click UI routing at full-screen and resized window, journal-to-desk, pause/menu/settings, 24 journal spreads, blank pages, both boundaries, animated drawers with reversal and pause safety; notebook pencil/closed-contour eraser, per-leaf notes and drawing input isolation; immediate achievement with in-session toast, duplicate suppression, immediate persistence, collection and restart passed.
+Unity 6000.6.8f1

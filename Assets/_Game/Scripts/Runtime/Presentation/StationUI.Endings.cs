@@ -36,7 +36,7 @@ namespace Signal.Presentation
             else
             {
                 Label(caption,model.State.outcome==1?"ХОРОШАЯ КОНЦОВКА":model.State.outcome==2?"НЕЙТРАЛЬНАЯ КОНЦОВКА":"ПЛОХАЯ КОНЦОВКА","ending-title");
-                Label(caption,model.State.outcome==1?"Трое вернулись. Лишний остался за дверью.":model.State.outcome==2?"Все наши живы. Возвращение не завершено.":model.State.cause=="badEntry"?"Лишний вошёл на станцию.":"Один из наших не вернулся.","ending-copy");
+                Label(caption,model.State.outcome==1?"Трое вернулись. Лишний остался за дверью.":model.State.outcome==2?(model.State.powerResult==2?"Люди в тепле. Восстановление станции не завершено.":"Все наши живы. Возвращение не завершено."):model.State.cause=="badEntry"?"Лишний вошёл на станцию.":"Один из наших не вернулся.","ending-copy");
                 Button(caption,"В ГЛАВНОЕ МЕНЮ",app.ReturnToTitle,true).name="ending-menu";
             }
         }

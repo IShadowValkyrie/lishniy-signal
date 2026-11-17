@@ -21,11 +21,7 @@
 #arrival .eyebrow { margin-bottom: 8px; }
 .arrival-caption { font-size: 22px; color: rgb(205, 208, 190); }
 #room-header { position: absolute; left: 45px; top: 30px; right: 45px; flex-direction: row; align-items: center; justify-content: space-between; }
-.room-location { font-size: 14px; letter-spacing: 3px; color: rgb(155, 178, 172); }
 #room-header .menu-button { font-size: 18px; height: 44px; padding-left: 20px; background-color: rgba(7, 14, 17, .7); }
-#room-dock { position: absolute; bottom: 24px; left: 45px; right: 45px; flex-direction: row; align-items: center; background-color: rgba(7, 14, 17, .65); padding-left: 10px; padding-right: 15px; }
-#room-dock .menu-button { font-size: 18px; padding-left: 20px; padding-right: 20px; margin-right: 8px; height: 48px; }
-.dock-hint { margin-left: auto; font-size: 14px; color: rgb(145, 160, 155); }
 #tooltip { position: absolute; bottom: 125px; left: 33%; right: 33%; padding: 15px 20px; align-items: center; background-color: rgba(7, 14, 17, .83); border-top-width: 1px; border-top-color: rgb(76, 137, 123); font-size: 18px; }
 .muted { color: rgb(141, 167, 157); font-size: 13px; margin-top: 6px; }
 #modal-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(3, 9, 11, .83); justify-content: center; align-items: center; }
@@ -67,8 +63,6 @@
 #modal Toggle { font-size: 15px; min-height: 30px; margin-top: 6px; margin-bottom: 5px; color: rgb(212, 220, 202); }
 #modal .unity-toggle__checkmark { width: 21px; height: 21px; margin-right: 10px; background-color: rgb(35, 52, 45); border-width: 1px; border-color: rgb(104, 141, 113); border-radius: 3px; }
 #room-header .menu-button { margin-left: 7px; padding-left: 17px; padding-right: 17px; border-radius: 3px; }
-#room-dock { border-radius: 4px; }
-#room-dock .menu-button:hover { padding-left: 20px; }
 .collection-progress { font-size: 12px; letter-spacing: 2px; color: rgb(153, 182, 162); margin-bottom: 17px; }
 .discovery-card { flex-direction: row; padding: 24px; border-width: 1px; border-color: rgb(69, 87, 74); border-radius: 4px; background-color: rgb(26, 38, 37); }
 .discovery-symbol { width: 72px; min-width: 72px; height: 86px; margin-right: 22px; font-size: 45px; -unity-text-align: middle-center; color: rgb(145, 185, 166); border-width: 1px; border-color: rgb(76, 111, 98); border-radius: 4px; }
@@ -169,7 +163,6 @@
 .investigation-speech { white-space: normal; font-size: 25px; color: rgb(231, 226, 204); margin: 20px 8px; }
 .investigation-contact { white-space: normal; color: rgb(164, 189, 176); font-size: 17px; margin-bottom: 6px; }
 .investigation-footer { flex-direction: row; justify-content: space-between; margin-top: 14px; }
-#room-dock { flex-wrap: wrap; }
 
 /* Illustrated epilogues: images remain undistorted, captions advance by mouse. */
 #ending-stage { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgb(2, 5, 7); }
@@ -198,3 +191,21 @@
 #radio-choices .unity-scroller__low-button, #radio-choices .unity-scroller__high-button { display: none; }
 #radio-choices .unity-base-slider__tracker { background-color: rgb(19, 35, 35); border-width: 0; }
 #radio-choices .unity-base-slider__dragger { background-color: rgb(90, 127, 115); border-width: 0; border-radius: 2px; }
+
+/* Room navigation: independent corner controls and optically balanced artist drawings. */
+#room-header .room-icon-action { width: 58px; height: 54px; padding: 0; margin: 0; align-items: center; justify-content: center; border-radius: 4px; background-color: rgba(7,14,17,.35); }
+#room-header .room-icon-action:hover { background-color: rgba(67,94,93,.4); }
+.menu-symbol { width: 26px; height: 22px; justify-content: space-between; }
+.menu-symbol-line { width: 26px; height: 3px; background-color: rgb(229,235,223); border-radius: 1px; }
+.pause-symbol { width: 22px; height: 25px; flex-direction: row; justify-content: space-between; }
+.pause-symbol-bar { width: 7px; height: 25px; background-color: rgb(229,235,223); border-radius: 1px; }
+.room-resume-symbol { font-size: 28px; color: rgb(229,235,223); }
+#room-dock { position: absolute; left: 32px; top: 0; bottom: 0; width: 112px; justify-content: center; align-items: center; }
+#room-dock .room-nav-button { width: 104px; height: 100px; margin: 5px 0; padding: 0; align-items: center; justify-content: center; border-radius: 5px; border-width: 0; border-left-width: 3px; border-color: rgba(0,0,0,0); background-color: rgba(0,0,0,0); }
+.room-nav-icon { opacity: .82; transition-property: scale, opacity; transition-duration: .12s; }
+#room-dock .room-nav-button:hover { padding: 0; background-color: rgba(67,94,93,.2); }
+.room-nav-button:hover .room-nav-icon { opacity: 1; scale: 1.06 1.06; }
+#room-dock .room-nav-selected { border-left-color: rgb(212,215,177); background-color: rgba(68,91,81,.27); }
+.room-nav-selected .room-nav-icon, .room-nav-selected:hover .room-nav-icon { opacity: 1; scale: 1.14 1.14; }
+.room-nav-caption { position: absolute; left: 114px; top: 32px; display: none; padding: 8px 13px; font-size: 17px; white-space: nowrap; color: rgb(229,235,223); background-color: rgba(7,14,17,.94); border-radius: 3px; }
+.room-nav-button:hover .room-nav-caption { display: flex; }

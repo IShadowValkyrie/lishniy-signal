@@ -20,6 +20,7 @@ namespace Signal.Persistence
             if(Application.isEditor)folder=Path.Combine(folder,"Editor");
             int smoke=Array.IndexOf(args,"-signal-smoke-output");
             if(smoke<0)smoke=Array.IndexOf(args,"-signal-ambient-output");
+            if(smoke<0)smoke=Array.IndexOf(args,"-signal-power-output");
             if(smoke>=0&&smoke+1<args.Length)folder=Path.Combine(Path.GetFullPath(args[smoke+1]),"SaveProfile");
             if(flag>=0&&flag+1<args.Length)folder=Path.GetFullPath(args[flag+1]);
             Repository=new ShiftSaveRepository(Path.Combine(folder,"shift-v1.json"));
