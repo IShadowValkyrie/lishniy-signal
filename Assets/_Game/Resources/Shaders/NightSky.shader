@@ -5,8 +5,10 @@ Shader "Signal/NightSky"
         _MainTex ("Moonless mountain and relay panorama", 2D) = "black" {}
         _PanoramaAspect ("Panorama aspect", Float) = 2
         _FrameColor ("Side margins", Color) = (.025,.03,.04,1)
+        _LaterTex ("Artist panorama after two hours", 2D) = "black" {}
         _MoonTex ("Original moon source", 2D) = "black" {}
         _TimeAdvance ("Two-hour advance", Range(0,1)) = 0
+        _EmbeddedMoon ("Moon already painted in background", Float) = 0
     }
     SubShader
     {
@@ -17,8 +19,8 @@ Shader "Signal/NightSky"
             #pragma vertex vert_img
             #pragma fragment frag
             #include "UnityCG.cginc"
-            sampler2D _MainTex, _MoonTex;
-            float _TimeAdvance, _PanoramaAspect;
+            sampler2D _MainTex, _MoonTex, _LaterTex;
+            float _TimeAdvance, _PanoramaAspect, _EmbeddedMoon;
             float4 _MainTex_ST;
             fixed4 _FrameColor;
             fixed4 frag(v2f_img i) : SV_Target
@@ -26,6 +28,12 @@ Shader "Signal/NightSky"
                 float2 uv=i.uv*_MainTex_ST.xy+_MainTex_ST.zw;
                 float inside=step(0,uv.x)*step(uv.x,1)*step(0,uv.y)*step(uv.y,1);
                 float3 background=tex2D(_MainTex,uv).rgb;
+                if(_EmbeddedMoon>.5)
+                {
+                    // The time jump switches the artist plates; never overlay a second moon.
+                    if(_TimeAdvance>.5)background=tex2D(_LaterTex,uv).rgb;
+                    return fixed4(lerp(_FrameColor.rgb,background,inside),1);
+                }
                 const float2 origin=float2(.25,.87);
                 float2 center=lerp(origin,float2(.62,.82),_TimeAdvance);
                 float2 delta=uv-center;

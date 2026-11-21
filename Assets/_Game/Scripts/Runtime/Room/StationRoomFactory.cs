@@ -406,7 +406,11 @@ namespace Signal.Room
         {
             var g=b.Group("Signs of the operator");
             var leather=b.Mat("Worn desk leather",new Color(.075f,.11f,.10f),0,.18f);
-            b.Cube("Desk writing mat",new Vector3(.34f,1.115f,.65f),new Vector3(1.38f,.009f,.67f),leather,g,false);
+            var matTexture=Resources.Load<Texture2D>("Textures/covrik");
+            if(matTexture!=null){leather.shader=Shader.Find("Standard");leather.mainTexture=matTexture;leather.color=Color.white;leather.SetFloat("_Glossiness",0);leather.SetFloat("_SpecularHighlights",0);leather.SetFloat("_GlossyReflections",0);leather.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");leather.EnableKeyword("_GLOSSYREFLECTIONS_OFF");}
+            var writingMat=b.Cube("Desk writing mat",new Vector3(.34f,1.115f,.69f),new Vector3(1.38f,.009f,.67f),leather,g,false);
+            writingMat.transform.localRotation=Quaternion.Euler(0,1.2f,0);
+            BeveledBox.ProjectTopUvs(writingMat.GetComponent<MeshFilter>().sharedMesh);
             var note=b.Cube("Routine checklist",new Vector3(0,.5f,-.018f),new Vector3(.23f,.28f,.008f),b.paper,b.root.Find("Room props/Cabinet door"),false);
             note.transform.localRotation=Quaternion.Euler(0,0,-5);
             b.Text("Checklist text","ПЕРЕД СМЕНОЙ\n\n01  ПИТАНИЕ\n02  СВЯЗЬ\n03  ЖУРНАЛ",new Vector3(0,0,-.005f),.012f,new Color(.13f,.18f,.16f),note.transform);
@@ -436,14 +440,14 @@ namespace Signal.Room
         private static void Exterior(Builder b)
         {
             var g=b.Group("Exterior silhouettes");
-            var panorama=Resources.Load<Texture2D>("Art/MountainNightRelay");
+            var panorama=Resources.Load<Texture2D>("Textures/background_2") ?? Resources.Load<Texture2D>("Art/MountainNightRelay");
             if(panorama!=null)
             {
                 var material=new Material(Resources.Load<Shader>("Shaders/NightSky")){name="Painted mountain night",mainTexture=panorama};b.owned.Add(material);
-                material.SetTexture("_MoonTex",Resources.Load<Texture2D>("Art/MountainNight"));
                 material.SetFloat("_PanoramaAspect",StationNightSky.PanoramaAspect);
                 material.mainTextureScale=StationNightSky.PanoramaTiling;
                 material.mainTextureOffset=StationNightSky.PanoramaOffset;
+                if(!StationNightSky.ApplyArtistPanorama(material))material.SetTexture("_MoonTex",Resources.Load<Texture2D>("Art/MountainNight"));
                 var backdrop=b.Quad("Mountain night panorama",new Vector3(0,2.1f,4.1f),new Vector2(6.6f,3.3f),material,g);
                 backdrop.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
                 return;

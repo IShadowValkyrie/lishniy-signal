@@ -64,6 +64,8 @@ namespace Signal.Core
                 if(drawersOnly){yield return DrawerChecks.Run(app,Require,Capture,CaptureRoomView);Finish(true,"Drawer labels and interactions passed in RU and EN");yield break;}
                 yield return CheckRestrictedRecords(app);
                 yield return Capture("window-three-sections");
+                yield return CaptureRoomView("artist-writing-mat",new Vector3(.34f,2.35f,.25f),new Vector3(.34f,1.115f,.65f));
+                yield return CaptureRoomView("artist-writing-mat-detail",new Vector3(-.18f,1.49f,.13f),new Vector3(-.18f,1.115f,.48f));
                 yield return CaptureRoomView("pedestal-floor-clearance",new Vector3(-2.6f,.35f,-.1f),new Vector3(-1.8f,.065f,.8f));
                 yield return CaptureRoomView("folder-side-profile",new Vector3(2.02f,1.21f,-.03f),new Vector3(1.65f,1.114f,.66f));
                 yield return CaptureRoomView("mug-smooth-handle",new Vector3(-.90f,1.60f,.40f),new Vector3(-.52f,1.19f,1.0f));
@@ -361,7 +363,7 @@ namespace Signal.Core
                 Require(captures.Contains("jump")&&captures.Contains("storm")&&captures.Contains("lost")&&captures.Contains("emergency")&&captures.Contains("calm"), "Full intro skipped a narrative phase");
             }
             Require(app.Stage == AppStage.Room && app.IntroCompleted && !app.Intro.Running, "Intro did not hand over control exactly once");
-            Require(app.CurrentRoom.NightSky.ElapsedHours==2 && Vector2.Distance(app.CurrentRoom.NightSky.MoonUv,StationNightSky.InitialMoonUv)>.3f,"Moon did not move after the two-hour jump / skip");
+            Require(app.CurrentRoom.NightSky.ElapsedHours==2 && (!app.CurrentRoom.NightSky.HasIndependentMoon || Vector2.Distance(app.CurrentRoom.NightSky.MoonUv,StationNightSky.InitialMoonUv)>.3f),"Moon did not move after the two-hour jump / skip");
             Require(app.Intro.RoomPresentation.SignalCount == 4 && app.Intro.RoomPresentation.TimeAdvanced, "Final room state did not match full intro");
             var steam = app.CurrentRoom.GetComponentsInChildren<ParticleSystem>();
             foreach (var system in steam) if (system.name == "Tea steam") Require(!system.isEmitting, "Tea still steaming two hours later");
@@ -550,13 +552,17 @@ namespace Signal.Core
         {
             var renderer=app.CurrentRoom.transform.Find("Exterior silhouettes/Mountain night panorama").GetComponent<Renderer>();
             Require(renderer.sharedMaterial.shader.name=="Signal/NightSky","Dynamic sky material missing");
-            Require(renderer.sharedMaterial.mainTexture.name=="MountainNightRelay","Old occupied station panorama is still bound");
+            bool artistPlate=!app.CurrentRoom.NightSky.HasIndependentMoon;
+            Require(renderer.sharedMaterial.mainTexture.name==(artistPlate?"background_2":"MountainNightRelay"),"Unexpected panorama is bound");
+            var mat=app.CurrentRoom.transform.Find("Signs of the operator/Desk writing mat").GetComponent<Renderer>().sharedMaterial;
+            Require(mat.mainTexture!=null&&mat.mainTexture.name=="covrik","Artist dossier mat missing");
+            if(artistPlate)Require(renderer.sharedMaterial.GetTexture("_LaterTex")?.name=="background_1","Later artist panorama missing");
             var material=new Material(renderer.sharedMaterial);
             var target=RenderTexture.GetTemporary(1024,512,0,RenderTextureFormat.ARGB32);
             var image=new Texture2D(1024,512,TextureFormat.RGB24,false);
             RenderTexture previous=RenderTexture.active;
             float[] oldCenter=new float[2],newCenter=new float[2];
-            Color32[] relayBefore=null;
+            Color32[] relayBefore=null;int changedSkyPixels=0;
             try
             {
                 for(int state=0;state<2;state++)
@@ -568,7 +574,9 @@ namespace Signal.Core
                     else
                     {
                         var after=image.GetPixels32();
-                        for(int y=100;y<420;y+=4)for(int x=740;x<1024;x+=4)
+                        if(artistPlate)for(int y=360;y<512;y+=2)for(int x=0;x<1024;x+=2)
+                        {var a=relayBefore[y*1024+x];var b=after[y*1024+x];if(Mathf.Abs(a.r-b.r)+Mathf.Abs(a.g-b.g)+Mathf.Abs(a.b-b.b)>12)changedSkyPixels++;}
+                        for(int y=100;y<360;y+=4)for(int x=0;x<1024;x+=4)
                         {
                             var before=relayBefore[y*1024+x];var current=after[y*1024+x];
                             Require(Mathf.Abs(before.r-current.r)<=1&&Mathf.Abs(before.g-current.g)<=1&&Mathf.Abs(before.b-current.b)<=1,"Time advance changed the relay tower or terrain");
@@ -583,10 +591,11 @@ namespace Signal.Core
             {
                 RenderTexture.active=previous;RenderTexture.ReleaseTemporary(target);Destroy(image);Destroy(material);
             }
-            Require(oldCenter[0]-oldCenter[1]>.15f,"Old baked moon was not removed from sky");
-            Require(newCenter[1]-newCenter[0]>.15f,"Later moon was not rendered at its new position");
+            if(artistPlate)Require(changedSkyPixels>20,"Artist moon position did not change after two hours");
+            if(!artistPlate)Require(oldCenter[0]-oldCenter[1]>.15f,"Old baked moon was not removed from sky");
+            if(!artistPlate)Require(newCenter[1]-newCenter[0]>.15f,"Later moon was not rendered at its new position");
             Require(renderer.sharedMaterial.GetFloat("_TimeAdvance")==0,"Diagnostic sky capture changed game time");
-            Debug.Log("SIGNAL MOON LAYERS: old position cleared, later moon visible; emergency relay and terrain stable; gameplay state unchanged");
+            Debug.Log(artistPlate?"SIGNAL ARTIST PLATE: mat and panorama bound; artist backgrounds switch at two-hour jump without a second disc; terrain unchanged.":"SIGNAL MOON LAYERS: old position cleared, later moon visible; emergency relay and terrain stable; gameplay state unchanged");
             yield break;
         }
 
