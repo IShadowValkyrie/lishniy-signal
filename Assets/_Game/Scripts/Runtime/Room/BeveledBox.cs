@@ -6,6 +6,14 @@ namespace Signal.Room
     /// <summary>Small physical edge radii catch the light on painted instruments and furniture.</summary>
     public static class BeveledBox
     {
+        /// <summary>Map the complete image to an existing horizontal surface by physical X/Z coordinates.</summary>
+        public static void ProjectTopUvs(Mesh mesh)
+        {
+            var vertices=mesh.vertices;var uv=new Vector2[vertices.Length];var bounds=mesh.bounds;
+            for(int i=0;i<vertices.Length;i++)uv[i]=new Vector2((vertices[i].x-bounds.min.x)/bounds.size.x,(vertices[i].z-bounds.min.z)/bounds.size.z);
+            mesh.uv=uv;
+        }
+
         public static Mesh Create(Vector3 size)
         {
             Vector3 h = size * .5f;

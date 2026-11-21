@@ -23,17 +23,24 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _LaterTex:
+        m_Texture: {fileID: 2800000, guid: d92ff84162bf412fb06b5ba691579ed0, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: ef435442d23141dcb485681681c393a2, type: 3}
-        m_Scale: {x: 1.1952042, y: 1.7544357}
-        m_Offset: {x: -0.0976021, y: -0.6072927}
+        m_Texture: {fileID: 2800000, guid: 2f3ecb2954ad467e9715e3bd98f9b612, type: 3}
+        m_Scale: {x: 1.1952043, y: 1.9541589}
+        m_Offset: {x: -0.0976021, y: -0.73334587}
     - _MoonTex:
-        m_Texture: {fileID: 2800000, guid: 3dc3f23c74a14583918cc4222bdfcb2e, type: 3}
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _PanoramaAspect: 2.9357923
-    m_Colors: []
+    - _EmbeddedMoon: 1
+    - _PanoramaAspect: 3.27
+    - _TimeAdvance: 0
+    m_Colors:
+    - _FrameColor: {r: 0.025, g: 0.03, b: 0.04, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
