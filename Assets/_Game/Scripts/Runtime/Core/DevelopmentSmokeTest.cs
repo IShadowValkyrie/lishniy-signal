@@ -230,8 +230,12 @@ namespace Signal.Core
             string first=model.Current.id;app.TickInvestigation(model.SpeechDuration);Require(model.Current.id!=first,"Player automatic line change failed");
             Require(ReferenceEquals(dock,uiRoot.Q("room-dock"))&&ReferenceEquals(subtitle,uiRoot.Q<Label>("investigation-speech")),"Changing a speech line rebuilt the HUD");
             Require(subtitle.text==model.Render(model.Current.text),"Reused subtitle shows the previous line");
+            first=model.Current.id;yield return Click("Далее →");
+            Require(model.Current!=null&&model.Current.id!=first,"Next button did not skip the current speech");
+            Require(subtitle.text==model.Render(model.Current.text),"Next button left stale speech text");
             app.UI.ToggleAudit();float elapsed=model.State.speechElapsed;yield return new WaitForSecondsRealtime(.5f);Require(model.State.speechElapsed==elapsed,"Journal did not hold speech");app.UI.ToggleAudit();
             while(model.Current!=null)model.Next();yield return null;
+            Require(uiRoot.Q("radio-speech-row").resolvedStyle.display==DisplayStyle.None,"Next button remained visible during answer selection");
             yield return Capture("ambient-player-choices");
             yield return Click("Восстановить события до бури");Require(model.Current!=null,"Mouse choice did not start speech");
             Require(uiRoot.Q<Button>("investigation-history")==null,"An old dialogue choice remained after speech started");

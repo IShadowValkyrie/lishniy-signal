@@ -10,13 +10,13 @@ namespace Signal.Presentation
         public bool IsEndingVisible=>currentView=="Ending";
         private bool dialogueReceiving;
         private bool dialogueBuilt;
-        private VisualElement dialoguePanel;
+        private VisualElement dialoguePanel, dialogueSpeechRow;
         private Label dialogueSource, dialogueSpeech, dialogueStatus;
         private ScrollView dialogueChoices;
         private readonly List<Button> dialogueButtons=new List<Button>();
         private void ClearRoomDialogue()
         {
-            dialogueBuilt=false;dialoguePanel=null;dialogueSource=null;dialogueSpeech=null;
+            dialogueBuilt=false;dialoguePanel=null;dialogueSpeechRow=null;dialogueSource=null;dialogueSpeech=null;
             dialogueStatus=null;dialogueChoices=null;dialogueButtons.Clear();
         }
         public void RefreshInvestigation()
@@ -42,7 +42,15 @@ namespace Signal.Presentation
                 dialogueButtons.Clear();
                 dialoguePanel=new VisualElement{name="radio-dialogue",pickingMode=PickingMode.Position};screens.Add(dialoguePanel);
                 dialogueSource=Label(dialoguePanel,"","radio-source");
-                dialogueSpeech=Label(dialoguePanel,"","radio-speech");dialogueSpeech.name="investigation-speech";
+                dialogueSpeechRow=new VisualElement{name="radio-speech-row"};dialoguePanel.Add(dialogueSpeechRow);
+                dialogueSpeech=Label(dialogueSpeechRow,"","radio-speech");dialogueSpeech.name="investigation-speech";
+                var next=Button(dialogueSpeechRow,"Далее →",()=>
+                {
+                    if(app.IsPaused||app.IsOverlayOpen||IsAuditOpen||currentView!="Room"||
+                        app.CurrentRoom.CurrentFocus=="journal"||!app.CurrentRoom.ReceiverOn||
+                        !app.CurrentRoom.Radio.OnGroupFrequency)return;
+                    app.Investigation?.Next();
+                });next.name="investigation-next";
                 dialogueStatus=Label(dialoguePanel,"","radio-status");
                 dialogueChoices=new ScrollView(ScrollViewMode.Vertical){name="radio-choices"};dialoguePanel.Add(dialogueChoices);
             }
@@ -51,7 +59,7 @@ namespace Signal.Presentation
             foreach(var button in dialogueButtons)pointer.Unregister(button);
             dialogueButtons.Clear();dialogueChoices.Clear();
             dialoguePanel.style.display=DisplayStyle.Flex;
-            dialogueSource.style.display=DisplayStyle.None;dialogueSpeech.style.display=DisplayStyle.None;
+            dialogueSource.style.display=DisplayStyle.None;dialogueSpeechRow.style.display=DisplayStyle.None;
             dialogueStatus.style.display=DisplayStyle.None;dialogueChoices.style.display=DisplayStyle.None;
             dialogueBuilt=true;
             dialogueReceiving=app.CurrentRoom.ReceiverOn&&app.CurrentRoom.Radio.OnGroupFrequency;
@@ -69,7 +77,7 @@ namespace Signal.Presentation
                 var line=model.Current;
                 dialogueSource.text=Localization.Text(model.Speaker(line)<0?"ДЕЖУРНЫЙ":model.Contact(model.Speaker(line)));
                 dialogueSpeech.text=model.Render(line.text);
-                dialogueSource.style.display=DisplayStyle.Flex;dialogueSpeech.style.display=DisplayStyle.Flex;
+                dialogueSource.style.display=DisplayStyle.Flex;dialogueSpeechRow.style.display=DisplayStyle.Flex;
                 return;
             }
             if(!model.State.started){dialoguePanel.style.display=DisplayStyle.None;return;}
