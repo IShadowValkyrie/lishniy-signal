@@ -180,6 +180,10 @@
 #radio-dialogue { position: absolute; bottom: 140px; left: 18%; right: 18%; max-height: 40%; padding: 16px 22px; background-color: rgba(7, 14, 17, .88); border-top-width: 1px; border-top-color: rgb(76, 137, 123); }
 .radio-source { color: rgb(140, 185, 170); font-size: 15px; letter-spacing: 1px; margin-bottom: 8px; }
 .radio-speech { white-space: normal; color: rgb(237, 232, 212); font-size: 22px; }
+#radio-speech-row { flex-direction: row; align-items: center; }
+#radio-speech-row .radio-speech { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+#investigation-next { flex-shrink: 0; width: 112px; height: 40px; margin: 0 0 0 18px; padding: 6px 10px; font-size: 17px; background-color: rgba(74, 100, 96, .22); }
+#investigation-next:hover { background-color: rgba(82, 123, 113, .40); color: rgb(245, 236, 213); }
 .radio-status { white-space: normal; color: rgb(164, 181, 175); font-size: 14px; margin-bottom: 6px; }
 #radio-choices { max-height: 270px; flex-shrink: 1; min-height: 35px; }
 #radio-choices .menu-button { height: auto; min-height: 40px; margin: 2px 0; padding: 8px 12px; font-size: 18px; white-space: normal; background-color: rgba(74, 100, 96, .16); }
