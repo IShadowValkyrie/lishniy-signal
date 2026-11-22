@@ -23,7 +23,7 @@ namespace Signal.Room
         public static void Configure(Transform room, StationSettings settings)
         {
             RenderSettings.ambientMode=AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor=new Color(.080f,.101f,.136f);
+            RenderSettings.ambientSkyColor=new Color(.076f,.100f,.154f);
             RenderSettings.ambientEquatorColor=new Color(.041f,.050f,.064f);
             RenderSettings.ambientGroundColor=new Color(.027f,.028f,.030f);
             RenderSettings.fog=true;RenderSettings.fogColor=new Color(.045f,.07f,.11f);
@@ -46,16 +46,17 @@ namespace Signal.Room
             if(shade!=null)shade.localRotation=Quaternion.FromToRotation(Vector3.down,direction);
             if(reflector!=null)reflector.localRotation=Quaternion.FromToRotation(Vector3.down,direction);
             // Keep the cold window light on the desk and monitor backs.
-            var window=Set(group,"Window fill",new Vector3(0,2.68f,3.05f),new Color(.34f,.55f,.88f),
-                settings.windowFillIntensity*1.75f,5.2f,LightType.Spot);
+            var window=Set(group,"Window fill",new Vector3(0,2.68f,3.05f),new Color(.27f,.49f,1f),
+                settings.windowFillIntensity*1.9f,5.2f,LightType.Spot);
             window.transform.localRotation=Quaternion.LookRotation(new Vector3(0,-.44f,-1));
             window.spotAngle=100;window.innerSpotAngle=54;
             Set(group,"Ceiling fill",new Vector3(0,3.15f,-.72f),new Color(.73f,.79f,.83f),
                 settings.ceilingFillIntensity*.62f,4f);
             Set(group,"Warm desk bounce",new Vector3(-.2f,1.8f,-.15f),new Color(1,.66f,.4f),settings.deskBounceIntensity*1.25f,2.8f);
-            Set(group,"CRT bounce",new Vector3(0,1.5f,1.14f),new Color(.48f,.71f,1),settings.screenBounceIntensity*2.3f,1.6f);
-            Set(group,"Map screen spill",new Vector3(-.94f,1.5f,1.11f),new Color(.46f,.70f,1),settings.screenBounceIntensity*2.3f,1.6f);
-            Set(group,"Audit screen spill",new Vector3(.94f,1.5f,1.11f),settings.screenLight,settings.screenBounceIntensity*1.9f,1.6f);
+            Set(group,"CRT bounce",new Vector3(0,1.42f,1.04f),new Color(.31f,.58f,1),settings.screenBounceIntensity*3.3f,1.6f);
+            Set(group,"Map screen spill",new Vector3(-.94f,1.42f,1.02f),new Color(.29f,.55f,1),settings.screenBounceIntensity*3.4f,1.6f);
+            var auditSpill=Color.Lerp(settings.screenLight,new Color(.23f,.55f,1),.65f);
+            Set(group,"Audit screen spill",new Vector3(.94f,1.42f,1.02f),auditSpill,settings.screenBounceIntensity*3.1f,1.6f);
             var exterior=Set(group,"Exterior lamp light",new Vector3(2.3f,2.7f,5.0f),new Color(.5f,.62f,.75f),2,12);
             exterior.shadows=LightShadows.Soft;
         }
@@ -68,7 +69,7 @@ namespace Signal.Room
             var windowCenter=new Vector3(0,2.49f,3.29f);
             var horizontal=Vector3.right*2.85f;
             var vertical=Vector3.up*1.01f;
-            HazeCard(room,owned,shader,"Window haze",new Color(.26f,.48f,.96f,.12f),
+            HazeCard(room,owned,shader,"Window haze",new Color(.19f,.43f,1f,.135f),
                 windowCenter-horizontal-vertical,windowCenter+horizontal-vertical,
                 windowCenter-horizontal+vertical,windowCenter+horizontal+vertical);
 
