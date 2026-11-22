@@ -17,6 +17,15 @@ namespace Signal.Core
             {
                 var view=new GameObject("Diagnostic camera");view.transform.SetParent(root.transform,false);view.transform.localPosition=new Vector3(0,0,-2);
                 var camera=view.AddComponent<Camera>();camera.enabled=false;camera.orthographic=true;camera.orthographicSize=.6f;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Color.black;camera.cullingMask=1<<31;camera.targetTexture=target;
+                // WorldText is lit. Give the isolated test a fixed light so room ambience cannot
+                // change the glyph visibility threshold used to check depth occlusion.
+                var lightObject=new GameObject("Diagnostic text light");
+                lightObject.transform.SetParent(root.transform,false);
+                var light=lightObject.AddComponent<Light>();
+                light.type=LightType.Directional;
+                light.cullingMask=1<<31;
+                light.intensity=1;
+                light.renderMode=LightRenderMode.ForcePixel;
                 var text=new GameObject("Diagnostic text");text.layer=31;text.transform.SetParent(root.transform,false);
                 var label=text.AddComponent<TextMesh>();label.font=source.font;label.fontSize=64;label.text="DEPTH";label.characterSize=.025f;label.anchor=TextAnchor.MiddleCenter;label.color=Color.white;
                 text.GetComponent<Renderer>().sharedMaterial=source.GetComponent<Renderer>().sharedMaterial;

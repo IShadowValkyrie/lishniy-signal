@@ -15,8 +15,11 @@ namespace Signal.Room
         private StationCameraRig rig;
         private bool lampOn = true, monitorsOn, exteriorOn = true, receiverOn = true;
         private Light deskLight, exteriorLight;
-        private Light crtLight, warmBounce;
-        private float deskIntensity, exteriorIntensity, crtIntensity, bounceIntensity;
+        private Light warmBounce;
+        private Light[] screenSpill;
+        private float[] screenSpillIntensity;
+        private Renderer lampHaze;
+        private float deskIntensity, exteriorIntensity, bounceIntensity;
         private StationToggleVisual[] switches;
         private readonly List<Renderer> screenTexts = new List<Renderer>();
         private readonly List<Renderer> screenLeds = new List<Renderer>();
@@ -55,10 +58,19 @@ namespace Signal.Room
             WorldCamera.fieldOfView = director.Settings.fieldOfView;
             deskLight = transform.Find("Lighting/Desk lamp light").GetComponent<Light>();
             exteriorLight = transform.Find("Lighting/Exterior lamp light").GetComponent<Light>();
-            crtLight = transform.Find("Lighting/CRT bounce").GetComponent<Light>();
+            var lighting=transform.Find("Lighting");
+            string[] spillNames={"Map screen spill","CRT bounce","Audit screen spill"};
+            screenSpill=new Light[spillNames.Length];
+            screenSpillIntensity=new float[spillNames.Length];
+            for(int i=0;i<spillNames.Length;i++)
+            {
+                screenSpill[i]=lighting.Find(spillNames[i]).GetComponent<Light>();
+                screenSpillIntensity[i]=screenSpill[i].intensity;
+            }
+            lampHaze=StationLighting.AddHaze(transform,deskLight,WorldCamera,ownedAssets);
             warmBounce = transform.Find("Lighting/Warm desk bounce").GetComponent<Light>();
             deskIntensity=deskLight.intensity;exteriorIntensity=exteriorLight.intensity;
-            crtIntensity=crtLight.intensity;bounceIntensity=warmBounce.intensity;
+            bounceIntensity=warmBounce.intensity;
             switches = GetComponentsInChildren<StationToggleVisual>();
             CommunicationsTerminal.Prepare(this);
             RoomInspectionDetails.Prepare(this);
@@ -174,7 +186,8 @@ namespace Signal.Room
             if (deskLight != null) deskLight.intensity = lampOn ? deskIntensity : 0;
             if (warmBounce != null) warmBounce.intensity = lampOn ? bounceIntensity : 0;
             if (exteriorLight != null) exteriorLight.intensity = exteriorOn ? exteriorIntensity : 0;
-            if (crtLight != null) crtLight.intensity = powerBlend * crtIntensity;
+            if(lampHaze!=null)lampHaze.enabled=lampOn;
+            for(int i=0;i<screenSpill.Length;i++)screenSpill[i].intensity=powerBlend*screenSpillIntensity[i];
             foreach (var label in screenTexts) label.enabled = powerBlend > 0;
             if (lampBulb != null)
             {
@@ -182,7 +195,7 @@ namespace Signal.Room
                 lampProperties.SetColor("_EmissionColor", lampOn ? new Color(1.15f,.95f,.6f) : Color.black);
                 lampBulb.SetPropertyBlock(lampProperties);
                 lampProperties.SetColor("_Color", new Color(.79f,.78f,.69f));
-                lampProperties.SetColor("_EmissionColor", lampOn ? new Color(.12f,.10f,.06f) : Color.black);
+                lampProperties.SetColor("_EmissionColor", lampOn ? new Color(.42f,.27f,.13f) : Color.black);
                 if (lampLiner != null) lampLiner.SetPropertyBlock(lampProperties);
             }
             ledProperties.SetColor("_Color", monitorsOn ? new Color(.22f,.8f,.6f) : new Color(.04f,.06f,.05f));

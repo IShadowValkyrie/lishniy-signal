@@ -26,6 +26,7 @@ namespace Signal.Room
                 steel=Mat("Lamp nickel hardware",new Color(.40f,.42f,.43f),.85f,.57f);
                 rubber=Mat("Lamp flexible black cable",new Color(.014f,.016f,.018f),0,.18f);
                 ivory=Mat("Lamp ivory reflector",new Color(.79f,.78f,.69f),.15f,.32f);
+                ivory.shader=Resources.Load<Shader>("Shaders/LampReflector");
                 ceramic=Mat("Lamp ceramic socket",new Color(.36f,.34f,.29f),0,.16f);
                 glass=Mat("Lamp opal bulb glass",new Color(.95f,.78f,.5f),0,.32f);
                 glass.shader=Shader.Find("Signal/LampOpal");

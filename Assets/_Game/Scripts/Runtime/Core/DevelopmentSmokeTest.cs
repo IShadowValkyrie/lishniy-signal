@@ -578,9 +578,12 @@ namespace Signal.Core
                     else
                     {
                         var after=image.GetPixels32();
-                        if(artistPlate)for(int y=360;y<512;y+=2)for(int x=0;x<1024;x+=2)
+                        // The two painted plates differ only in the upper quarter of the source.
+                        // Convert that boundary to render-target rows after panorama reframing.
+                        int skyStart=artistPlate?Mathf.Clamp(Mathf.FloorToInt((.73f-material.mainTextureOffset.y)/material.mainTextureScale.y*512f),101,511):360;
+                        if(artistPlate)for(int y=skyStart;y<512;y+=2)for(int x=0;x<1024;x+=2)
                         {var a=relayBefore[y*1024+x];var b=after[y*1024+x];if(Mathf.Abs(a.r-b.r)+Mathf.Abs(a.g-b.g)+Mathf.Abs(a.b-b.b)>12)changedSkyPixels++;}
-                        for(int y=100;y<360;y+=4)for(int x=0;x<1024;x+=4)
+                        for(int y=100;y<skyStart;y+=4)for(int x=0;x<1024;x+=4)
                         {
                             var before=relayBefore[y*1024+x];var current=after[y*1024+x];
                             Require(Mathf.Abs(before.r-current.r)<=1&&Mathf.Abs(before.g-current.g)<=1&&Mathf.Abs(before.b-current.b)<=1,"Time advance changed the relay tower or terrain");
@@ -678,14 +681,19 @@ namespace Signal.Core
                 Require(Quaternion.Angle(rotation, toggle.lever.localRotation) > 10, "Switch lever did not respond after visual caching");
                 Require(properties.GetColor("_Color") != initial, "Switch indicator did not change");
                 if (toggle.action == RoomAction.ToggleMonitors)
+                {
+                    foreach(string name in new[]{"Map screen spill","CRT bounce","Audit screen spill"})
+                        Require(app.CurrentRoom.transform.Find("Lighting/"+name).GetComponent<Light>().intensity<.01f,"Screen still lights the desk when powered off");
                     foreach (var display in app.CurrentRoom.GetComponentsInChildren<MonitorSurface>())
                     {
                         var screen = display.GetComponent<Renderer>();
                         Require(!screen.isPartOfStaticBatch && screen.sharedMaterial.GetFloat("_Power") < .01f, "Monitor did not power off independently");
                     }
+                }
                 if (toggle.action == RoomAction.ToggleLamp)
                 {
                     Require(app.CurrentRoom.transform.Find("Lighting/Desk lamp light").GetComponent<Light>().intensity == 0, "Desk lamp remained lit");
+                    Require(!app.CurrentRoom.transform.Find("Lighting/Desk lamp haze").GetComponent<Renderer>().enabled,"Lamp haze stayed visible when the lamp was off");
                     yield return Capture("lighting-lamp-off");
                 }
                 if (toggle.action == RoomAction.ToggleExterior)

@@ -91,8 +91,8 @@ namespace Signal.Core
         }
         private static Bounds Bounds(MeshFilter filter)
         {
-            var local=filter.sharedMesh.bounds;
-            return new Bounds(filter.transform.TransformPoint(local.center),Vector3.Scale(local.size,filter.transform.lossyScale));
+            // Static batching may give a filter a shared mesh spanning more than this rail.
+            return filter.GetComponent<Renderer>().bounds;
         }
     }
 }

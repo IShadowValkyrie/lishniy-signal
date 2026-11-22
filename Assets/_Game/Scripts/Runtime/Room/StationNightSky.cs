@@ -17,11 +17,11 @@ namespace Signal.Room
             var image=supplied!=null?supplied:Resources.Load<Texture2D>("Textures/background_2");if(image==null)return false;
             var laterImage=later!=null?later:Resources.Load<Texture2D>("Textures/background_1");
             material.SetTexture("_LaterTex",laterImage!=null?laterImage:image);material.SetTexture("_MoonTex",null);
-            float scaleY=PanoramaTiling.x*ArtistPanoramaAspect/2f;
-            // Keep the established camera framing; compensate for the new source aspect.
+            const float scaleX=1.14f, scaleY=1.74f;
+            // Bias the wider composition toward the upper sky so both painted moons stay in frame.
             float centerY=(.5f-PanoramaOffset.y)/PanoramaTiling.y;
-            material.mainTexture=image;material.mainTextureScale=new Vector2(PanoramaTiling.x,scaleY);
-            material.mainTextureOffset=new Vector2(PanoramaOffset.x,.5f-centerY*scaleY);
+            material.mainTexture=image;material.mainTextureScale=new Vector2(scaleX,scaleY);
+            material.mainTextureOffset=new Vector2(-.042f,.66f-centerY*scaleY);
             material.SetFloat("_PanoramaAspect",ArtistPanoramaAspect);material.SetFloat("_EmbeddedMoon",1);
             return true;
         }

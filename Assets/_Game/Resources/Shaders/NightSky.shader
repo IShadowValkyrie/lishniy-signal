@@ -32,7 +32,7 @@ Shader "Signal/NightSky"
                 {
                     // The time jump switches the artist plates; never overlay a second moon.
                     if(_TimeAdvance>.5)background=tex2D(_LaterTex,uv).rgb;
-                    return fixed4(lerp(_FrameColor.rgb,background,inside),1);
+                    return fixed4(background,1);
                 }
                 const float2 origin=float2(.25,.87);
                 float2 center=lerp(origin,float2(.62,.82),_TimeAdvance);
