@@ -448,7 +448,7 @@ namespace Signal.Room
                 material.mainTextureScale=StationNightSky.PanoramaTiling;
                 material.mainTextureOffset=StationNightSky.PanoramaOffset;
                 if(!StationNightSky.ApplyArtistPanorama(material))material.SetTexture("_MoonTex",Resources.Load<Texture2D>("Art/MountainNight"));
-                var backdrop=b.Quad("Mountain night panorama",new Vector3(0,2.1f,4.1f),new Vector2(6.6f,3.3f),material,g);
+                var backdrop=b.Quad("Mountain night panorama",new Vector3(0,2.1f,4.1f),new Vector2(8.6f,3.85f),material,g);
                 backdrop.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
                 return;
             }
