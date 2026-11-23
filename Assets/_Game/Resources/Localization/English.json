@@ -2123,6 +2123,10 @@
     {
       "source": "Восстановить питание или обеспечить резервное тепло",
       "english": "Restore power or secure reserve heating"
+    },
+    {
+      "source": "Сверю назначения ещё раз: никто не должен оказаться сразу в двух группах.",
+      "english": "I’ll check the assignments again. Nobody should be in two groups at once."
     }
   ]
 }
