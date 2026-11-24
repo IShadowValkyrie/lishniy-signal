@@ -11,7 +11,8 @@ namespace Signal.Editor
         [MenuItem("Лишний сигнал/Обновить текстуру карты")]
         public static void RefreshMapTexture()
         {
-            RefreshDisplay(0, "MountainRelief", "063_CRT_display_0");
+            AssetDatabase.ImportAsset("Assets/_Game/Resources/"+MonitorTextureFactory.ArtistMapResource+".png",
+                ImportAssetOptions.ForceUpdate);
         }
 
         [MenuItem("Лишний сигнал/Обновить текстуры карты и камеры")]

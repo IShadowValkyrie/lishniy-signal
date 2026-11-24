@@ -184,7 +184,13 @@ namespace Signal.Room
                 var body=b.Cube("CRT housing",new Vector3(x,1.66f,1.67f),new Vector3(.94f,.73f,.59f),b.metal,monitor);
                 b.Cube("Black screen recess",new Vector3(x,1.69f,1.364f),new Vector3(.80f,.60f,.025f),b.dark,monitor);
                 var display=new Material(Shader.Find("Signal/CRT")){name="CRT material "+i};b.owned.Add(display);
-                var texture=MonitorTextureFactory.Create(i);b.owned.Add(texture);display.mainTexture=texture;
+                var texture=i==0?Resources.Load<Texture2D>(MonitorTextureFactory.ArtistMapResource):null;
+                if(texture==null)
+                {
+                    texture=MonitorTextureFactory.Create(i);
+                    b.owned.Add(texture);
+                }
+                display.mainTexture=texture;
                 display.SetColor("_Tint",i==2?new Color(.84f,1,.91f):new Color(.96f,.99f,1));
                 var screen=b.Quad("Display",new Vector3(x,1.69f,1.348f),new Vector2(.745f,.55875f),display,monitor);screen.AddComponent<MonitorSurface>();
                 var interaction=monitor.gameObject.AddComponent<StationInteractable>();
@@ -203,9 +209,9 @@ namespace Signal.Room
                 float angle=15f*Mathf.Deg2Rad, halfWidth=.94f*.9f*.5f, halfDepth=.59f*.9f*.5f;
                 float sideX=halfWidth*(1+Mathf.Cos(angle))+halfDepth*Mathf.Sin(angle);
                 float sideZ=1.67f-halfDepth+halfDepth*Mathf.Cos(angle)-halfWidth*Mathf.Sin(angle);
-                monitor.localPosition=new Vector3(i==1?0:(i-1)*sideX,1.6045f,i==1?1.67f:sideZ);
+                monitor.localPosition=new Vector3(i==1?0:(1-i)*sideX,1.6045f,i==1?1.67f:sideZ);
                 monitor.localScale=Vector3.one*.9f;
-                monitor.localRotation=Quaternion.Euler(0,(i-1)*15f,0);
+                monitor.localRotation=Quaternion.Euler(0,(1-i)*15f,0);
             }
             Radio(b,g);PowerConsole(b,g);Lamp(b,g);
         }

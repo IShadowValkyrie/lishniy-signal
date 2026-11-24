@@ -54,9 +54,9 @@ namespace Signal.Room
                 settings.ceilingFillIntensity*.62f,4f);
             Set(group,"Warm desk bounce",new Vector3(-.2f,1.8f,-.15f),new Color(1,.66f,.4f),settings.deskBounceIntensity*1.25f,2.8f);
             Set(group,"CRT bounce",new Vector3(0,1.42f,1.04f),new Color(.31f,.58f,1),settings.screenBounceIntensity*3.3f,1.6f);
-            Set(group,"Map screen spill",new Vector3(-.94f,1.42f,1.02f),new Color(.29f,.55f,1),settings.screenBounceIntensity*3.4f,1.6f);
+            Set(group,"Map screen spill",new Vector3(.94f,1.42f,1.02f),new Color(.29f,.55f,1),settings.screenBounceIntensity*3.4f,1.6f);
             var auditSpill=Color.Lerp(settings.screenLight,new Color(.23f,.55f,1),.65f);
-            Set(group,"Audit screen spill",new Vector3(.94f,1.42f,1.02f),auditSpill,settings.screenBounceIntensity*3.1f,1.6f);
+            Set(group,"Audit screen spill",new Vector3(-.94f,1.42f,1.02f),auditSpill,settings.screenBounceIntensity*3.1f,1.6f);
             var exterior=Set(group,"Exterior lamp light",new Vector3(2.3f,2.7f,5.0f),new Color(.5f,.62f,.75f),2,12);
             exterior.shadows=LightShadows.Soft;
         }
