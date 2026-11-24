@@ -40,9 +40,9 @@ namespace Signal.Room
             titleView = false; controlled = false; yaw = pitch = 0; blend = 3;
             switch (id)
             {
-                case "map": targetPosition = new Vector3(-.65f, 1.68f, .48f); targetLook = new Vector3(-1, 1.66f, 1.5f); break;
+                case "map": targetPosition = new Vector3(.65f, 1.68f, .48f); targetLook = new Vector3(1, 1.53f, 1.5f); break;
                 case "camera": targetPosition = new Vector3(0, 1.64f, .45f); targetLook = new Vector3(0, 1.6f, 1.4f); break;
-                case "communications": targetPosition=new Vector3(.79f,1.68f,.5f); targetLook=new Vector3(.91f,1.66f,1.4f); break;
+                case "communications": targetPosition=new Vector3(-.79f,1.68f,.5f); targetLook=new Vector3(-.91f,1.66f,1.4f); break;
                 case "radio": targetPosition = new Vector3(-.95f, 1.4f, .46f); targetLook = new Vector3(-.95f, 1.23f, .95f); break;
                 case "restricted-file": targetPosition=new Vector3(1.65f,1.83f,.35f); targetLook=new Vector3(1.65f,1.13f,.66f); break;
                 case "mountain-sketch": ShelfSketch("Pinned mountain survey",.56f); break;

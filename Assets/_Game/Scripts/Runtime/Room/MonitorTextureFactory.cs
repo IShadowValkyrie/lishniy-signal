@@ -4,13 +4,17 @@ namespace Signal.Room
 {
     public static class MonitorTextureFactory
     {
-        public static readonly Vector2[] MapNodes =
+        public const string ArtistMapResource = "Art/StationMap";
+
+        private static readonly Vector2[] MapNodes =
         {
             // Fixed terrain landmarks: base, three peaks, two canyon bends, relay. No live tracking.
             new Vector2(.08f,.34f),new Vector2(.11f,.81f),new Vector2(.36f,.72f),
             new Vector2(.56f,.60f),new Vector2(.33f,.14f),new Vector2(.50f,.26f),
             new Vector2(.82f,.46f)
         };
+
+        public static Vector2 FallbackBaseNode => MapNodes[0];
 
         public static Texture2D Create(int variant)
         {

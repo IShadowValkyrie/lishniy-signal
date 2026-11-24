@@ -44,7 +44,7 @@ namespace Signal.Editor
             Directory.CreateDirectory(SceneDirectory);
             Directory.CreateDirectory(GeneratedDirectory);
             AssetDatabase.Refresh();
-            if (Resources.Load<Texture2D>("Art/GateCamera") == null || Resources.Load<Texture2D>("Art/MountainRelief") == null) throw new InvalidOperationException("Screen art did not import");
+            if (Resources.Load<Texture2D>("Art/GateCamera") == null || Resources.Load<Texture2D>(MonitorTextureFactory.ArtistMapResource) == null) throw new InvalidOperationException("Screen art did not import");
             if (Resources.Load<Texture2D>("Art/MountainNight") == null) throw new InvalidOperationException("Mountain panorama did not import as a texture");
             var config = AssetDatabase.LoadAssetAtPath<StationSettings>("Assets/_Game/Resources/Settings/Station.asset");
             if (config == null)

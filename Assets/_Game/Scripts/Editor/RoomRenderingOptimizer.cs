@@ -200,9 +200,9 @@ namespace Signal.Editor
             foreach(var root in scene.GetRootGameObjects())
             foreach(var screen in root.GetComponentsInChildren<MonitorSurface>())
             {
-                if(screen.transform.parent.name!="Radio terminal" && screen.transform.parent.name!="Map terminal")continue;
+                if(screen.transform.parent.name!="Radio terminal")continue;
                 var current=screen.GetComponent<Renderer>().sharedMaterial.mainTexture;
-                var updated=MonitorTextureFactory.Create(screen.transform.parent.name=="Map terminal"?0:2);updated.name=current.name;
+                var updated=MonitorTextureFactory.Create(2);updated.name=current.name;
                 EditorUtility.CopySerialized(updated,current);EditorUtility.SetDirty(current);UnityEngine.Object.DestroyImmediate(updated);
             }
         }

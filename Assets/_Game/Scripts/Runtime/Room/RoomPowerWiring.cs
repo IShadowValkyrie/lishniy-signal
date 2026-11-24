@@ -29,7 +29,7 @@ namespace Signal.Room
             Lead(root,dark,"Lamp feed",start,0,new[]{start,new Vector3(-1.88f,restingHeight,1.25f),new Vector3(-2.12f,restingHeight,1.46f),new Vector3(-2.20f,restingHeight,rearEdge-.04f),new Vector3(-2.20f,restingHeight,rearEdge)});
             for(int i=0;i<3;i++)
             {
-                var monitor=room.Find("Instruments/"+new[]{"Map terminal","Security terminal","Radio terminal"}[i]);
+                var monitor=room.Find("Instruments/"+new[]{"Radio terminal","Security terminal","Map terminal"}[i]);
                 start=monitor.TransformPoint(new Vector3(.22f,-.19f,.317f));
                 dark.Box(monitor.TransformPoint(new Vector3(.22f,-.19f,.302f)),new Vector3(.07f,.05f,.035f),monitor.rotation);
                 float portX=-1.25f+i*.2f;

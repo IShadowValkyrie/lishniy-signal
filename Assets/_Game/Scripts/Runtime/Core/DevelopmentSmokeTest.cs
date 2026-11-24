@@ -426,7 +426,7 @@ namespace Signal.Core
         {
             Require(app.CurrentRoom.Communications.SpeakingSlot==-1,"Last speaker stayed highlighted after prologue");
             yield return Click("Связь");yield return new WaitForSecondsRealtime(1.2f);
-            Require(app.CurrentRoom.WorldCamera.transform.position.x>.5f,"Independent communications focus failed");
+            Require(app.CurrentRoom.WorldCamera.transform.position.x<-.5f,"Left communications focus failed");
             var shortcut=app.CurrentRoom.transform.Find("Instruments/Radio terminal/Audit shortcut");
             var point=app.CurrentRoom.WorldCamera.WorldToScreenPoint(shortcut.position);
             Require(Physics.Raycast(app.CurrentRoom.WorldCamera.ScreenPointToRay(point),out var hit,8) && hit.collider.GetComponentInParent<StationInteractable>().action==RoomAction.OpenAudit,"Monitor audit shortcut is occluded");
@@ -475,9 +475,13 @@ namespace Signal.Core
             app.CurrentRoom.Radio.Tune(false);yield return Click("Связь");yield return new WaitForSecondsRealtime(1.2f);
             yield return Capture("comms-working-noise");app.CurrentRoom.Radio.Tune(true);
             yield return Click("Карта");yield return new WaitForSecondsRealtime(1.2f);
-            Require(app.CurrentRoom.transform.Find("Instruments/Map terminal/Base annotation")!=null,"Station base marker missing");
-            Require(MonitorTextureFactory.MapNodes.Length==7,"Fixed terrain landmarks missing");
-            var mapMaterial=app.CurrentRoom.transform.Find("Instruments/Map terminal").GetComponentInChildren<MonitorSurface>().GetComponent<Renderer>().sharedMaterial;
+            var map=app.CurrentRoom.transform.Find("Instruments/Map terminal");
+            Require(map.localPosition.x>0&&app.CurrentRoom.WorldCamera.transform.position.x>.5f,"Map focus did not reach the right monitor");
+            Require(map.Find("Base annotation")==null&&!map.Find("Screen footer").gameObject.activeSelf,"Old map labels overlay the artist map");
+            var mapMaterial=map.GetComponentInChildren<MonitorSurface>().GetComponent<Renderer>().sharedMaterial;
+            var artistMap=Resources.Load<Texture2D>(MonitorTextureFactory.ArtistMapResource);
+            Require(artistMap!=null&&mapMaterial.mainTexture==artistMap,"Artist map is not bound to the right monitor");
+            Require(artistMap.width*3==artistMap.height*4,"Artist map aspect differs from the screen");
             Require(mapMaterial.GetFloat("_SignalMode")==0 && !mapMaterial.HasProperty("_Contact0"),"Map must not expose received people or position uniforms");
             yield return Capture("map-base");
             yield return Click("Общий вид");yield return new WaitForSecondsRealtime(.8f);
@@ -798,7 +802,7 @@ namespace Signal.Core
             Require(wires.GetComponentsInChildren<MeshFilter>().Length==2,"Wiring must use two meshes rather than per-segment renderers");
             var instruments=app.CurrentRoom.transform.Find("Instruments");
             var center=instruments.Find("Security terminal");
-            var left=instruments.Find("Map terminal");var right=instruments.Find("Radio terminal");
+            var left=instruments.Find("Radio terminal");var right=instruments.Find("Map terminal");
             Require(Vector3.Distance(center.TransformPoint(new Vector3(-.47f,0,-.295f)),left.TransformPoint(new Vector3(.47f,0,-.295f)))<.002f,"Left front corner is not joined to center monitor");
             Require(Vector3.Distance(center.TransformPoint(new Vector3(.47f,0,-.295f)),right.TransformPoint(new Vector3(-.47f,0,-.295f)))<.002f,"Right front corner is not joined to center monitor");
             var screen=center.Find("Display").GetComponent<MeshFilter>().sharedMesh.bounds.size;
