@@ -151,7 +151,7 @@ namespace Signal.Room
         private void Update()
         {
             if (app == null) return;
-            if(app.Stage==AppStage.Intro||app.Stage==AppStage.Room)Communications.Tick(Time.deltaTime);
+            if(app.Stage==AppStage.Intro||app.Stage==AppStage.Room&&app.Investigation?.HasBeresta!=true)Communications.Tick(Time.deltaTime);
             powerBlend = Mathf.MoveTowards(powerBlend, monitorsOn ? 1 : 0, Time.unscaledDeltaTime * 1.2f);
             bool powerChanged = !Mathf.Approximately(previousPowerBlend, powerBlend);
             if (powerChanged || visualStateDirty)

@@ -24,7 +24,7 @@ namespace Signal.Core
         public bool CipherSolved(int index) {return index>=0&&index<5&&cipherSolved[index];}
         public DiscoveryCollection(string profileKey=null)
         {
-            isolated=Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-power-output")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-smoke-output")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-cipher-proof-file")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-ambient-output")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-localized-cipher-proofs")>=0;
+            isolated=Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-beresta-output")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-power-output")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-smoke-output")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-cipher-proof-file")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-ambient-output")>=0||Array.IndexOf(Environment.GetCommandLineArgs(),"-signal-localized-cipher-proofs")>=0;
             key=profileKey ?? (isolated?"Signal.Test.Discovery."+Guid.NewGuid().ToString("N"):"Signal.Discovery.Consultant.v1");
             ConsultantFound=PlayerPrefs.GetInt(key,0)==1;
             for(int i=0;i<5;i++)cipherSolved[i]=PlayerPrefs.GetInt(key+".Cipher."+i,0)==1;

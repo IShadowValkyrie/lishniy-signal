@@ -13,6 +13,8 @@ namespace Signal.Room
         private RenderTexture image;
         private Material screen,artMaterial;
         private Texture original;
+        private TextMesh footer;
+        private string footerSource;
         private readonly List<Object> owned=new List<Object>();
         public RenderTexture Image=>image;
         public bool Bound=>screen!=null;
@@ -48,12 +50,25 @@ namespace Signal.Room
             quad.GetComponent<Renderer>().sharedMaterial=artMaterial;
             var goCam=new GameObject("Checkpoint security camera");goCam.layer=30;goCam.transform.SetParent(set,false);view=goCam.AddComponent<Camera>();view.enabled=false;view.cullingMask=1<<30;view.clearFlags=CameraClearFlags.SolidColor;view.backgroundColor=new Color(.006f,.010f,.015f);view.fieldOfView=fieldOfView;view.nearClipPlane=.1f;view.farClipPlane=45;goCam.transform.localPosition=new Vector3(0,0,-distance);goCam.transform.localRotation=Quaternion.identity;
             image=new RenderTexture(1024,768,24,RenderTextureFormat.ARGB32){name="Checkpoint CCTV still"};image.Create();view.targetTexture=image;view.Render();
-            foreach(var marker in room.GetComponentsInChildren<MonitorSurface>())if(marker.transform.parent.name=="Security terminal"){screen=marker.GetComponent<Renderer>().sharedMaterial;original=screen.mainTexture;break;}
+            foreach(var marker in room.GetComponentsInChildren<MonitorSurface>())
+            {
+                var terminal=marker.transform.parent;
+                if(terminal.name!="Security terminal")continue;
+                screen=marker.GetComponent<Renderer>().sharedMaterial;
+                original=screen.mainTexture;
+                footer=terminal.Find("Screen footer")?.GetComponent<TextMesh>();
+                break;
+            }
         }
         private void Refresh()
         {
             bool atGate=model.AtGate;
             if(screen!=null)screen.mainTexture=atGate?image:original;
+            if(!atGate||!model.HasBeresta||footer==null)return;
+            string source=model.CameraCheckpointStatus;
+            if(source==footerSource)return;
+            footerSource=source;
+            LocalizedWorldLabel.Set(footer,source);
         }
         private void OnDestroy()
         {

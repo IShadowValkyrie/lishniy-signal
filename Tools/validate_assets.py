@@ -96,6 +96,27 @@ for identity in range(3):
         assert f"c{identity}.{group}.0" in line_ids
 print(f"PASS: {len(line_ids)} localized investigation lines, three cases and both first meetings")
 
+beresta=json.loads((root / "Assets/_Game/Resources/Settings/BerestaScript.json").read_text())
+assert beresta["version"]==1
+beresta_ids=set()
+for line in beresta["lines"]:
+    assert set(line)=={"id","speaker","text"} and line["id"] not in beresta_ids
+    beresta_ids.add(line["id"])
+    assert -1<=line["speaker"]<=7 and line["text"] in translations
+check_ids=set()
+for check in beresta["checks"]:
+    assert set(check)=={"id","menu","minutes","label"} and check["id"] not in check_ids
+    check_ids.add(check["id"])
+    assert check["menu"] in {"route","post","lab","station","internal"} and 0<=check["minutes"]<=180
+    assert check["label"] in translations
+    if check["menu"]!="internal":
+        assert check["id"]+".0" in beresta_ids or all(
+            case+"."+check["id"]+".0" in beresta_ids for case in ("scientist","agent")
+        ), f'No dialogue for: {check["id"]}'
+for cause in ("Rescue","Agent","Archive","Cold","Breach","Shared","Quarantine","Handover"):
+    assert all(f"ending{cause}.{index}" in beresta_ids for index in range(3)), cause
+print(f"PASS: {len(beresta_ids)} localized Beresta lines, checks and eight three-frame endings")
+
 assert "c1.match.0" in line_ids
 for name in ["MimicGoodArrival","MimicGoodTea","MimicNeutralRooms","MimicNeutralWindow","MimicBadEntry","MimicBadOutside","MimicBadRadio"]:
     assert (root / f"Assets/_Game/Resources/Art/Endings/{name}.png").exists()

@@ -113,7 +113,9 @@ namespace Signal.Core
             yield return Fade(1,.5f);yield return LoadRoomScene("Dispatch");
             PauseState=PauseMode.Quiet;Time.timeScale=0;IntroCompleted=save.introCompleted;
             Stage=save.introCompleted?AppStage.Room:AppStage.Intro;
-            Intro.Restore(save);CurrentRoom.Restore(save);InitializeInvestigation(save.mimic);ShowActiveView();Notify();
+            Intro.Restore(save);CurrentRoom.Restore(save);InitializeInvestigation(save.mimic);
+            if(Investigation.State.outcome>0){InvestigationOpen=true;IsOverlayOpen=true;}
+            ShowActiveView();Notify();
             yield return Fade(0,.7f);Saves.Restoring=false;busy=false;
         }
         public void StartShift()
@@ -143,9 +145,23 @@ namespace Signal.Core
         {InvestigationOpen=false;IsOverlayOpen=false;UI.ShowRoom();Saves.Save();}
         private void InitializeInvestigation(MimicState save=null)
         {
-            Investigation=save==null?new MimicInvestigation(CurrentRoom.Communications,Guid.NewGuid().GetHashCode()):new MimicInvestigation(CurrentRoom.Communications,save);
+            int seed=Guid.NewGuid().GetHashCode();
+            Investigation=save==null
+                ?new MimicInvestigation(CurrentRoom.Communications,seed,SelectUnknown(seed))
+                :new MimicInvestigation(CurrentRoom.Communications,save);
             Investigation.Changed+=InvestigationChanged;
             CurrentRoom.AttachCheckpoint(Investigation);
+        }
+        private static UnknownIdentity SelectUnknown(int seed)
+        {
+            var args=Environment.GetCommandLineArgs();
+            int flag=Array.IndexOf(args,"-signal-scenario");
+            if(flag>=0&&flag+1<args.Length&&Enum.TryParse(args[flag+1],true,out UnknownIdentity requested)&&Enum.IsDefined(typeof(UnknownIdentity),requested))
+                return requested;
+            // Existing capture and smoke workflows exercise known Mimic routes.
+            if(Array.Exists(args,arg=>arg.StartsWith("-signal-",StringComparison.Ordinal)&&arg.EndsWith("-output",StringComparison.Ordinal)))
+                return UnknownIdentity.Mimic;
+            return (UnknownIdentity)new System.Random(seed^0x2e4134b).Next(3);
         }
         private void InvestigationChanged()
         {

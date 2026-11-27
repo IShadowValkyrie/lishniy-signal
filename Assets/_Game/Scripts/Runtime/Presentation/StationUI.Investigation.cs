@@ -75,20 +75,26 @@ namespace Signal.Presentation
             if(model.Current!=null)
             {
                 var line=model.Current;
-                dialogueSource.text=Localization.Text(model.Speaker(line)<0?"ДЕЖУРНЫЙ":model.Contact(model.Speaker(line)));
+                dialogueSource.text=Localization.Text(model.SpeakerName(line));
                 dialogueSpeech.text=model.Render(line.text);
                 dialogueSource.style.display=DisplayStyle.Flex;dialogueSpeechRow.style.display=DisplayStyle.Flex;
+                if(model.HasBeresta&&!model.AtGate)
+                {
+                    dialogueStatus.text=model.BerestaStatus;
+                    dialogueStatus.style.display=DisplayStyle.Flex;
+                }
                 return;
             }
             if(!model.State.started){dialoguePanel.style.display=DisplayStyle.None;return;}
             dialogueSource.text=Localization.Text("ДЕЖУРНЫЙ · ВЫБЕРИТЕ ОТВЕТ");dialogueSource.style.display=DisplayStyle.Flex;
-            if(model.AtGate)
+            if(model.AtGate||model.HasBeresta)
             {
-                string status=Localization.Text(model.State.heated?"Обогрев подтверждён":"Обогрев не включён");
-                for(int slot=0;slot<4;slot++)
+                string status=model.HasBeresta?model.BerestaStatus:Localization.Text(model.State.heated?"Обогрев подтверждён":"Обогрев не включён");
+                if(model.AtGate&&model.HasBeresta)status+="\n";
+                for(int slot=0;model.AtGate&&slot<4;slot++)
                 {
                     int role=Array.IndexOf(model.State.slots,slot);
-                    string place=model.Inside(role)?"Внутри станции":model.State.left==role?"Левый отсек":model.State.right==role?"Правый отсек":"Во дворе";
+                    string place=model.HasBeresta?model.PlaceName(role):model.Inside(role)?"Внутри станции":model.State.left==role?"Левый отсек":model.State.right==role?"Правый отсек":"Во дворе";
                     status+="  ·  "+(slot+1).ToString("00")+": "+Localization.Text(place);
                 }
                 if(model.PowerStatus.Length>0)status=model.PowerStatus+(model.PowerPending?"":"\n"+status);
@@ -99,8 +105,13 @@ namespace Signal.Presentation
             {
                 var c=choice;var button=Button(dialogueChoices,model.Render(c.Text),()=>
                 {
-                    // Admission is an immediate command: the consequence is already stated in the choice text.
-                    if(c.Id=="repairCamera")app.CurrentRoom.Focus("camera");else c.Select();
+                    if(app.IsPaused||app.IsOverlayOpen||IsAuditOpen||currentView!="Room"||
+                        app.CurrentRoom.CurrentFocus=="journal"||!app.CurrentRoom.ReceiverOn||
+                        !app.CurrentRoom.Radio.OnGroupFrequency)return;
+                    if(c.Id=="repairCamera"){app.CurrentRoom.Focus("camera");return;}
+                    if(c.Id=="thermal"||c.Id=="uv"||c.Id=="smile"||c.Id=="wound")
+                        app.CurrentRoom.Focus("camera");
+                    c.Select();
                 });button.name="investigation-"+c.Id;
                 dialogueButtons.Add(button);
             }
