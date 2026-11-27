@@ -56,12 +56,12 @@ namespace Signal.Communications
             }
             Changed?.Invoke();
         }
-        public void RecordNarrative(int slot,string speaker,string template,string[] tokens)
+        public void RecordNarrative(int slot,string speaker,string template,string[] tokens,int? storyMinute=null)
         {
             SpeakingSlot=slot;string text=template;
             for(int i=0;i+1<tokens.Length;i+=2)text=text.Replace("{"+tokens[i]+"}",tokens[i+1]);
-            var time=TimeSpan.FromSeconds((22*3600+elapsed)%(24*3600));
-            string source=slot<0?"ПОСТ":(slot+1).ToString("00")+" · "+speaker;
+            var time=storyMinute.HasValue?TimeSpan.FromMinutes(storyMinute.Value):TimeSpan.FromSeconds((22*3600+elapsed)%(24*3600));
+            string source=slot<0?(storyMinute.HasValue?speaker:"ПОСТ"):(slot+1).ToString("00")+" · "+speaker;
             entries.Add(new TransmissionEntry(entries.Count+1,slot,time.ToString(@"hh\:mm\:ss"),source,text,template,(string[])tokens.Clone()));
             EntriesChanged?.Invoke();Changed?.Invoke();
         }

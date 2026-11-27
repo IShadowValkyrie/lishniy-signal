@@ -14,6 +14,8 @@ namespace Signal.Narrative
         public string cause="",scriptHash="";
         public int powerStage,generatorRole=-1,heatRole=-1,powerResult;
         public bool shelterDivided,cameraChecked;
+        public UnknownIdentity scenario;
+        public BerestaState beresta;
         public int version=2,identity,swap,phase,afterPhase,first=-1,asked,inside,left=-1,right=-1,outcome,index;
         public int[] slots=Array.Empty<int>(); public bool heated,memorySeen,started,trapped,packagingMatched; public string[] queue=Array.Empty<string>();
     }
@@ -27,7 +29,8 @@ namespace Signal.Narrative
     {
         public event Action Changed;
         public MimicState State {get;private set;}
-        public MimicLine Current=>State.queue.Length>0?Lines[State.queue[State.index]]:null;
+        private Dictionary<string,MimicLine> ActiveLines=>HasBeresta?BerestaLines:Lines;
+        public MimicLine Current=>State.queue.Length>0?ActiveLines[State.queue[State.index]]:null;
         public bool AtGate=>State.phase>=3;
         public bool Finished=>State.outcome>0&&State.queue.Length==0;
         private readonly TransmissionLog log;
@@ -39,13 +42,14 @@ namespace Signal.Narrative
         }
         public static Dictionary<string,MimicLine> Lines
         {get{if(lines==null){lines=new Dictionary<string,MimicLine>();foreach(var l in JsonUtility.FromJson<MimicScript>(Resources.Load<TextAsset>("Settings/MimicScript").text).lines)lines.Add(l.id,l);}return lines;}}
-        public MimicInvestigation(TransmissionLog log,int seed)
-        {this.log=log;var random=new System.Random(seed);var slots=new[]{0,1,2,3};for(int i=3;i>0;i--){int j=random.Next(i+1),t=slots[i];slots[i]=slots[j];slots[j]=t;}State=new MimicState{identity=random.Next(3),swap=random.Next(2),slots=slots,scriptHash=ScriptHash};}
+        public MimicInvestigation(TransmissionLog log,int seed,UnknownIdentity unknown=UnknownIdentity.Mimic)
+        {this.log=log;var random=new System.Random(seed);var slots=new[]{0,1,2,3};for(int i=3;i>0;i--){int j=random.Next(i+1),t=slots[i];slots[i]=slots[j];slots[j]=t;}State=new MimicState{identity=random.Next(3),swap=random.Next(2),slots=slots,scriptHash=ScriptHash};if(unknown!=UnknownIdentity.Mimic)InitializeBeresta(unknown,random.Next(3));}
         public MimicInvestigation(TransmissionLog log,MimicState saved)
         {this.log=log;if(!Valid(saved))throw new ArgumentException("Invalid mimic save");State=JsonUtility.FromJson<MimicState>(JsonUtility.ToJson(saved));if(State.version==1){State.version=2;State.scriptHash=ScriptHash;if(State.phase>=3||State.afterPhase>=3)State.powerStage=4;}}
         private static bool Isolated(MimicState s,int role)=>s.left==role||s.right==role;
         public static bool Valid(MimicState s)
         {
+            if(s!=null&&s.scenario!=UnknownIdentity.Mimic)return s.beresta!=null&&ValidBeresta(s);
             if(s==null||float.IsNaN(s.speechElapsed)||float.IsInfinity(s.speechElapsed)||s.speechElapsed<0||s.speechElapsed>3600||!CompatibleScript(s)||(s.version!=1&&s.version!=2)||s.identity<0||s.identity>2||s.swap<0||s.swap>1||s.phase<0||s.phase>4||s.afterPhase<0||s.afterPhase>4||s.first< -1||s.first>1||s.asked<0||s.asked>7||s.inside<0||s.inside>15||s.left< -1||s.left>3||s.right< -1||s.right>3||s.passage< -1||s.passage>2||s.roomsUsed<0||s.roomsUsed>3||s.victim< -1||s.victim>3||s.outcome<0||s.outcome>3||s.slots==null||s.slots.Length!=4||s.queue==null||s.queue.Length>100)return false;
             if(!ValidPower(s))return false;
             if((s.phase>=2||s.afterPhase>=2)&&s.first<0)return false;
@@ -68,32 +72,32 @@ namespace Signal.Narrative
             if(s.outcome==2&&!(s.cause=="powerNeutral"?s.powerResult==2&&s.inside==13&&Isolated(s,1):s.inside==12&&s.heated&&Isolated(s,0)&&Isolated(s,1)))return false;
             return true;
         }
-        public bool Isolated(int role)=>Isolated(State,role);
-        public bool Inside(int role)=>(State.inside&(1<<role))!=0;
+        public bool Isolated(int role)=>HasBeresta?BerestaIsolated(role):Isolated(State,role);
+        public bool Inside(int role)=>HasBeresta?BerestaInside(role):(State.inside&(1<<role))!=0;
         public int Slot(int role)=>State.slots[role];
         public string CallSign(int role)
-        {int crew=role<2?State.identity:State.identity==0?(role==2?1:2):State.identity==1?(role==2?0:2):(role==2?0:1);return crew==0?"КЕДР":crew==1?"СОВА":"КРЕМЕНЬ";}
+        {if(HasBeresta)return role==3?"БЕРЕСТА":CrewName(role);int crew=role<2?State.identity:State.identity==0?(role==2?1:2):State.identity==1?(role==2?0:2):(role==2?0:1);return crew==0?"КЕДР":crew==1?"СОВА":"КРЕМЕНЬ";}
         public string Contact(int role)=>(Slot(role)+1).ToString("00")+" · "+Localization.Text(CallSign(role));
         public string Site(int role)=>((role==0?State.swap:1-State.swap)==0)?"Нижний изгиб":"Укрытие со стороны мачты";
         public int FirstMinutes=>Site(State.first)=="Нижний изгиб"?6:12;
         public string[] Tokens()=>new[]{"H",(Slot(0)+1).ToString("00"),"M",(Slot(1)+1).ToString("00"),"C",(Slot(2)+1).ToString("00"),"W",(Slot(3)+1).ToString("00"),"Hsite",Site(0),"Msite",Site(1),"minutes",State.first<0?"":FirstMinutes.ToString(),"Cname",CallSign(2),"Wname",CallSign(3),"A",(Math.Min(Slot(0),Slot(1))+1).ToString("00"),"B",(Math.Max(Slot(0),Slot(1))+1).ToString("00")};
-        public string Render(string text)=>Localization.Narrative(text,Tokens());
+        public string Render(string text)=>Localization.Narrative(text,HasBeresta?BerestaTokens():Tokens());
         public void NoticeFocus(string focus)
-        {if(focus=="camera"&&State.powerStage==2&&!State.cameraChecked){ObserveRepairCamera();return;}if(State.memorySeen)return;if((State.identity==0&&focus=="chess")||(State.identity==1&&focus=="antenna-sketch")||(State.identity==2&&focus=="station-shelves")){State.memorySeen=true;Changed?.Invoke();}}
+        {if(HasBeresta)return;if(focus=="camera"&&State.powerStage==2&&!State.cameraChecked){ObserveRepairCamera();return;}if(State.memorySeen)return;if((State.identity==0&&focus=="chess")||(State.identity==1&&focus=="antenna-sketch")||(State.identity==2&&focus=="station-shelves")){State.memorySeen=true;Changed?.Invoke();}}
         private string Case(string name)=>"c"+State.identity+"."+name;
         private void Play(int phase,params string[] groups)
         {var ids=new List<string>();foreach(string g in groups)
             {
-                if(g=="separate")
+                if(!HasBeresta&&g=="separate")
                 {
                     ids.Add("separate.0");ids.Add(State.left==0?"separate.1":"separate.2");ids.Add(State.right==0?"separate.1":"separate.2");ids.Add("separate.3");
                 }
-                else for(int i=0;Lines.ContainsKey(g+"."+i);i++)ids.Add(g+"."+i);
+                else for(int i=0;ActiveLines.ContainsKey(g+"."+i);i++)ids.Add(g+"."+i);
             }if(ids.Count==0)throw new InvalidOperationException("Missing narrative scene");State.speechElapsed=0;State.queue=ids.ToArray();State.index=0;State.afterPhase=phase;Publish();}
-        public int Speaker(MimicLine line)=>line.speaker==4?State.victim:line.speaker==5?(State.first==0?2:3):line.speaker==6?(State.first==0?3:2):line.speaker;
-        private void Publish(){var l=Current;if(l.id=="secondTime.0")log.Tick((15-FirstMinutes)*60);log.RecordNarrative(Speaker(l)<0?-1:Slot(Speaker(l)),Speaker(l)<0?"ДЕЖУРНЫЙ":CallSign(Speaker(l)),l.text,Tokens());Changed?.Invoke();}
+        public int Speaker(MimicLine line)=>HasBeresta?BerestaSpeaker(line.speaker):line.speaker==4?State.victim:line.speaker==5?(State.first==0?2:3):line.speaker==6?(State.first==0?3:2):line.speaker;
+        private void Publish(){var l=Current;if(l.id=="secondTime.0")log.Tick((15-FirstMinutes)*60);log.RecordNarrative(Speaker(l)<0?-1:Slot(Speaker(l)),HasBeresta&&l.speaker==7?"ГРЯДА-3":Speaker(l)<0?"ДЕЖУРНЫЙ":CallSign(Speaker(l)),l.text,HasBeresta?BerestaTokens():Tokens(),HasBeresta?BerestaLineMinute(l.id):(int?)null);Changed?.Invoke();}
         public void Next()
-        {if(Current==null)return;State.speechElapsed=0;if(++State.index<State.queue.Length)Publish();else{State.queue=Array.Empty<string>();State.index=0;State.passage=-1;State.phase=State.afterPhase;log.EndSpeech();if(State.phase==3&&State.powerStage==0&&State.outcome==0)StartPowerFailure();else Changed?.Invoke();}}
+        {if(Current==null)return;State.speechElapsed=0;if(++State.index<State.queue.Length)Publish();else{State.queue=Array.Empty<string>();State.index=0;State.passage=-1;State.phase=State.afterPhase;log.EndSpeech();if(HasBeresta){if(State.phase==2)BerestaGroups();else Changed?.Invoke();return;}if(State.phase==3&&State.powerStage==0&&State.outcome==0)StartPowerFailure();else Changed?.Invoke();}}
         public float SpeechDuration
         {
             get
@@ -113,6 +117,7 @@ namespace Signal.Narrative
         public IReadOnlyList<MimicChoice> Choices()
         {
             var result=new List<MimicChoice>();if(Current!=null||Finished)return result;
+            if(HasBeresta)return BerestaChoices();
             Action<string,string,Action> add=(id,text,action)=>result.Add(new MimicChoice(id,text,action));
             if(!State.started){add("begin","Начать перекличку",()=>{State.started=true;var groups=new List<string>{"opening"};for(int slot=0;slot<4;slot++)groups.Add(Case("open"+Array.IndexOf(State.slots,slot)));groups.Add("openingEnd");Play(1,groups.ToArray());});return result;}
             if(State.phase==1||State.phase==2)

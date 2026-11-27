@@ -2127,6 +2127,950 @@
     {
       "source": "Сверю назначения ещё раз: никто не должен оказаться сразу в двух группах.",
       "english": "I’ll check the assignments again. Nobody should be in two groups at once."
+    },
+    {
+      "source": "Север-7 принимает. Четыре сигнала на аварийном. Отвечайте по очереди, по номеру канала.",
+      "english": "Sever-7 receiving. Four signals on the emergency band. Sound off in channel order."
+    },
+    {
+      "source": "Кедр, Илья Морозов. Я на ногах. Связь держится, пока рацию под курткой держу.",
+      "english": "Kedr, Ilya Morozov. I can walk. Radio holds if I keep it under my coat."
+    },
+    {
+      "source": "Сова, Анна Белова. Я цела. Слышу ещё одного. Пока не понимаю, кто это.",
+      "english": "Sova, Anna Belova. I am all right. I hear one more voice. Cannot tell who it is yet."
+    },
+    {
+      "source": "Кремень, Виктор Лебедев. Под скалой ветер слабее. Дальше без маршрута не пойду.",
+      "english": "Kremen, Viktor Lebedev. Less wind under the rock. I will wait for a route."
+    },
+    {
+      "source": "Береста, Антон Семёнов, станция Гряда-3. Нашёл вашего человека на нижнем изгибе. Рану закрыл, нужен тёплый пост.",
+      "english": "Beresta, Anton Semyonov, Gryada-3. Found one of yours at the lower bend. I dressed the wound. We need a warm checkpoint."
+    },
+    {
+      "source": "Береста, Антон Семёнов, станция Гряда-3. Нашёл вашего человека у навеса. Рану закрыл, нужен тёплый пост.",
+      "english": "Beresta, Anton Semyonov, Gryada-3. Found one of yours by the shelter. I dressed the wound. We need a warm checkpoint."
+    },
+    {
+      "source": "Я идти могу. Только медленно. Во рту будто монета, гарью тянет, а костра нет.",
+      "english": "I can walk. Slowly. My mouth tastes of coins. It smells burnt, but there is no fire."
+    },
+    {
+      "source": "Иду. Медленно. Очнулся уже на снегу. Лица не видел. Нога как не своя.",
+      "english": "Moving. Slowly. Woke up in the snow. Did not see a face. My leg feels like it belongs to somebody else."
+    },
+    {
+      "source": "Двое под скалу, раненый остаётся с Берестой. Пятнадцать минут на сбор. От каждой пары жду доклад.",
+      "english": "Two of you meet under the rock. The injured person stays with Beresta. Fifteen minutes to regroup. Both pairs report in."
+    },
+    {
+      "source": "Мы под скалой. До поста дойдём. Раненого по темноте одного не бросайте.",
+      "english": "We are under the rock. We can make the checkpoint. Do not leave the injured one alone in the dark."
+    },
+    {
+      "source": "Ваш человек идёт, опираясь на меня. Могу рассказать, что видел, но давайте не задерживаться на ветру.",
+      "english": "Your teammate is walking with my help. I can tell you what I saw. Just do not keep us out in the wind."
+    },
+    {
+      "source": "Сверить ориентир встречи",
+      "english": "Check the meeting landmark"
+    },
+    {
+      "source": "Спросить, был ли разрешён выход",
+      "english": "Ask whether the trip was authorised"
+    },
+    {
+      "source": "Спросить раненого, что случилось",
+      "english": "Ask the injured person what happened"
+    },
+    {
+      "source": "Спросить о запахе",
+      "english": "Ask about the smell"
+    },
+    {
+      "source": "Уточнить, откуда идёт кровь",
+      "english": "Ask where the bleeding started"
+    },
+    {
+      "source": "Восстановить путь по ориентирам",
+      "english": "Reconstruct the route from landmarks"
+    },
+    {
+      "source": "Спросить спутников, каким раненый был до встречи",
+      "english": "Ask the others how the patient was before the encounter"
+    },
+    {
+      "source": "Спросить Бересту, не он ли ранил сотрудника",
+      "english": "Ask Beresta if he caused the injury"
+    },
+    {
+      "source": "Запросить короткий медицинский доклад",
+      "english": "Request a short medical report"
+    },
+    {
+      "source": "Вызвать ушедшего Бересту",
+      "english": "Call Beresta back"
+    },
+    {
+      "source": "Проверить пятно на тепловизоре",
+      "english": "Check the thermal image"
+    },
+    {
+      "source": "Осмотреть кожу под УФ-лампой",
+      "english": "Check the skin under the UV lamp"
+    },
+    {
+      "source": "Попросить раненого улыбнуться под камерой",
+      "english": "Ask the injured person to smile for the camera"
+    },
+    {
+      "source": "Осмотреть края раны",
+      "english": "Inspect the edges of the wound"
+    },
+    {
+      "source": "Проверить, выступил ли пот в тепле",
+      "english": "Check for sweating after warming up"
+    },
+    {
+      "source": "Проверить, сможет ли раненый уснуть",
+      "english": "Check whether the injured person can sleep"
+    },
+    {
+      "source": "Понаблюдать за раненым у медной трубы",
+      "english": "Observe the injured person near the copper pipe"
+    },
+    {
+      "source": "Передать упаковку и карточку через лоток",
+      "english": "Send the packaging and card through the tray"
+    },
+    {
+      "source": "Сверить номер партии и печать",
+      "english": "Check the batch number and seal"
+    },
+    {
+      "source": "Запросить опись излучателя у Гряды-3",
+      "english": "Request the emitter inventory from Gryada-3"
+    },
+    {
+      "source": "Сверить карточку биоопасности №3",
+      "english": "Compare Biohazard Card No. 3"
+    },
+    {
+      "source": "Запросить должность и сменный журнал",
+      "english": "Request the job record and duty log"
+    },
+    {
+      "source": "Спросить о пропавших сотрудниках",
+      "english": "Ask about missing personnel"
+    },
+    {
+      "source": "Отдать дозу на лабораторный анализ",
+      "english": "Send the dose for laboratory analysis"
+    },
+    {
+      "source": "Сверить акты недостачи меди",
+      "english": "Read the copper shortage reports"
+    },
+    {
+      "source": "Уточнить время приезда охраны",
+      "english": "Check the relief team ETA"
+    },
+    {
+      "source": "Нижний изгиб подходит. Там свежие следы к посту, не от навеса.",
+      "english": "The lower bend fits. There are fresh tracks to the checkpoint. They do not lead from the shelter."
+    },
+    {
+      "source": "Следы к посту начинаются ниже навеса. Кто-то прошёл тот отрезок, который Береста не назвал.",
+      "english": "The tracks start below the shelter. Someone walked the stretch Beresta left out."
+    },
+    {
+      "source": "Выход не согласован. Я ушёл за прибором и не стал ждать подписи.",
+      "english": "I went out without authorisation. I got the emitter and did not wait for a signature."
+    },
+    {
+      "source": "Дежурный знал про мой выход. Запись на Гряде-3 должна быть, если никто её не перепутал.",
+      "english": "The duty officer knew I was leaving. Gryada-3 should have a record unless someone filed it wrong."
+    },
+    {
+      "source": "Куртка чужая, пуговицы наши. Наклонился, укусил и ушёл. Больше не помню.",
+      "english": "A coat I did not recognise, with our buttons. They bent down, bit me and left. Nothing after that."
+    },
+    {
+      "source": "Удар сбоку. Потом снег. Если мне и показывали лицо, я его не помню.",
+      "english": "A blow from the side. Then snow. If I saw a face, I cannot remember it."
+    },
+    {
+      "source": "Металл и гарь. Всё время.",
+      "english": "Metal and smoke. All the time."
+    },
+    {
+      "source": "Кровью и мокрым рукавом.",
+      "english": "Blood and a wet sleeve."
+    },
+    {
+      "source": "Из правой ноздри. Вытер, снова пошло.",
+      "english": "Right nostril. Wiped it and it started again."
+    },
+    {
+      "source": "На лице размазано, откуда пошло, не скажу.",
+      "english": "It is smeared across my face. I cannot tell where it started."
+    },
+    {
+      "source": "До изгиба помню. Потом как будто запись оборвалась.",
+      "english": "I remember up to the bend. Then it is as if the tape cut out."
+    },
+    {
+      "source": "Подсказали про поворот. Да, мимо таблички прошёл, дальше провал.",
+      "english": "You mentioned the turn. Right, I passed the marker. Nothing after that."
+    },
+    {
+      "source": "До изгиба говорил нормально. После него впервые спросил, где костёр.",
+      "english": "They were fine before the bend. After it, they started asking where the fire was."
+    },
+    {
+      "source": "Шутил, как обычно. О гаре ничего не говорил.",
+      "english": "Joking as usual. Never said anything about smoke."
+    },
+    {
+      "source": "Если ты подозреваешь меня, проверь рассказ. Сейчас твой человек опирается на мою руку.",
+      "english": "If you suspect me, check my story. Right now your teammate is leaning on my arm."
+    },
+    {
+      "source": "Илья, вдох. Посчитай до четырёх. Ногу не нагружай. Передатчик обсудим потом.",
+      "english": "Ilya, breathe. Count to four. Keep weight off that leg. We will discuss the transmitter later."
+    },
+    {
+      "source": "Понял. И я только разъём менял.",
+      "english": "Understood. And I only replaced the connector."
+    },
+    {
+      "source": "Анна Белова, сознание ясное. Кровь из правой ноздри, запах гари без источника. Отрезок пути не помню.",
+      "english": "Anna Belova. Alert. Right-sided nosebleed, smell of burning with no source. Cannot recall that part of the route."
+    },
+    {
+      "source": "Анна Белова. Сознание ясное, плечо и голень болят. Очнулась на снегу. Откуда кровь, пока не разберу.",
+      "english": "Anna Belova. Alert, shoulder and shin hurt. Came to in the snow. Cannot tell where the blood started."
+    },
+    {
+      "source": "Виктор. Плечо и нога болят. Уходил с маршрута метров на четыреста. Не горжусь.",
+      "english": "Viktor. Shoulder and leg hurt. Strayed about four hundred metres from the route. Not proud of it."
+    },
+    {
+      "source": "Хорошо, что сказал. До таблички идти можешь?",
+      "english": "Glad you said so. Can you walk as far as the marker?"
+    },
+    {
+      "source": "Если приказ разделит их сейчас, раненый пойдёт один. До лампы поста лучше не расходиться.",
+      "english": "If you split them up now, the injured one walks alone. Keep them together until they reach the checkpoint light."
+    },
+    {
+      "source": "Я могу уйти. Тогда пусть твой человек знает, где его ждут.",
+      "english": "I can leave. Then make sure your teammate knows where to go."
+    },
+    {
+      "source": "Ушёл. Вижу лампу поста. Подойду, но мне нужно тепло.",
+      "english": "He left. I see the checkpoint light. I will reach it, but I need warmth."
+    },
+    {
+      "source": "Север-7, добрались. Видишь нас под мачтой?",
+      "english": "Sever-7, we made it. Can you see us under the pole?"
+    },
+    {
+      "source": "По порядку каналов поднимите руку. Сопоставлю голос с камерой.",
+      "english": "Raise your hand in channel order. I am matching the voices to the camera."
+    },
+    {
+      "source": "Камера работает. Основная линия просела, но местный резерв держит двери и тепло отсеков.",
+      "english": "Camera is on. The main line dipped, but the local backup is keeping the doors and compartment heaters up."
+    },
+    {
+      "source": "Не держи раненого на пороге. Могу объяснить, что нужно для обработки.",
+      "english": "Do not leave the patient on the threshold. I can explain what the treatment needs."
+    },
+    {
+      "source": "Без куртки пятно держится у самого плеча. По такой картинке причину не назову. Нужно увидеть рану.",
+      "english": "With the coat off, the spot still holds around the shoulder. I need to see the wound before I can say why."
+    },
+    {
+      "source": "Без куртки пятно тянется вдоль края раны и постепенно размывается. Посмотри края.",
+      "english": "With the coat off, the spot smears along the wound edge. Check the edges."
+    },
+    {
+      "source": "Руку одёрнул. На записи рябь. Сравним с тем, что увидим у раны.",
+      "english": "They pulled their hand away. There is a ripple on the recording. Compare that with the wound."
+    },
+    {
+      "source": "Руку тоже одёрнул. На снимке пятна, как от холода. Это мало что решает.",
+      "english": "They pulled their hand away. The recording shows mottling, like cold skin. It does not tell us much."
+    },
+    {
+      "source": "Лицо замёрзло, улыбка вышла кривой. По ней я ничего не решу.",
+      "english": "Their face is freezing and the smile is crooked. I would not draw a conclusion from it."
+    },
+    {
+      "source": "Края рваные, дугой. Есть отпечатки зубов. Если это тот укус с изгиба, обработку нужно закончить к 02:30.",
+      "english": "Ragged edges, in an arc. Teeth marks. If it was that bite at the bend, finish treating by 02:30."
+    },
+    {
+      "source": "Края ровные. По осмотру это порез. Записываю в журнал, но одного пореза мало, чтобы назвать виновного.",
+      "english": "The edges are straight. This is a cut. I will log it, but a cut alone does not identify who did it."
+    },
+    {
+      "source": "В отсеке тепло, лоб сухой. После кровопотери и без того бывает.",
+      "english": "The compartment is warm and the forehead is dry. Blood loss can do that too."
+    },
+    {
+      "source": "На лбу выступил пот, дыхание спокойнее.",
+      "english": "Sweat on the forehead. Breathing is steadier."
+    },
+    {
+      "source": "Не садится. Смотрит на стену. На голос откликается с задержкой.",
+      "english": "Still standing and staring at the wall. Slow to respond to a voice."
+    },
+    {
+      "source": "Сел и задремал. Проверю рану, когда проснётся.",
+      "english": "Sat down and dozed off. I will check the wound when they wake."
+    },
+    {
+      "source": "Снял перчатку. Прижался к трубе и скребёт её ногтем.",
+      "english": "Took off a glove. Palm on the pipe, scratching it with a nail."
+    },
+    {
+      "source": "Погрел руки у трубы и вернулся к креслу.",
+      "english": "Warmed their hands at the pipe and went back to the chair."
+    },
+    {
+      "source": "Внутренняя дверь закрылась. Мы можем помогать с этой стороны.",
+      "english": "The inner door is shut. We can help from this side."
+    },
+    {
+      "source": "Береста слева, раненый справа. Наружные двери закрыты. Внутренние заперты.",
+      "english": "Beresta left, injured person right. Outer doors closed. Inner doors locked."
+    },
+    {
+      "source": "Замки и обогрев подтверждаю. Мы на базе.",
+      "english": "Locks and heat confirmed. We are inside."
+    },
+    {
+      "source": "Излучатель в лоток не пролезет. Нужен либо общий отсек, либо человек, который его перенесёт. Таблетку без прибора не давай.",
+      "english": "The emitter will not fit through the tray. Either put us together or have someone carry it. Do not give the dose without the emitter."
+    },
+    {
+      "source": "Обогрев есть, оба в одном отсеке. Если придётся разнимать, одну створку всё равно надо открыть.",
+      "english": "Heat is on, both in one compartment. We would need an open door to split them up."
+    },
+    {
+      "source": "Сначала сверим прибор. Только потом решай насчёт дозы.",
+      "english": "Check the emitter first. Then decide on the dose."
+    },
+    {
+      "source": "Положил карточку и упаковку в лоток. Закройте свою сторону перед продувкой.",
+      "english": "Card and package are in the tray. Close your side before purging."
+    },
+    {
+      "source": "Цикл закончен. Карточка и упаковка на нашей стороне, доза цела.",
+      "english": "Cycle complete. Card and package on our side. Dose intact."
+    },
+    {
+      "source": "Номер совпадает с каталогом. Пломба цела. Дозу не вскрывал.",
+      "english": "The number matches the catalogue. The seal is intact. I left the dose alone."
+    },
+    {
+      "source": "Номер наклеен поверх старой пломбы. В каталоге под этим номером совсем другой набор.",
+      "english": "The number was stuck over the original seal. The catalogue lists a different kit under that number."
+    },
+    {
+      "source": "Запрос принят. Сверю полевой прибор с медпунктом. Дайте десять минут.",
+      "english": "Request received. I will check the field emitter with the infirmary. Give me ten minutes."
+    },
+    {
+      "source": "Опись сверили. Излучателя нет. Серийный номер совпадает с тем, что передал Береста. Запишите, что расписку мы не получали.",
+      "english": "Inventory checked. The emitter is missing. The serial matches Beresta’s report. Log that we never received a checkout slip."
+    },
+    {
+      "source": "Полевой излучатель у нас. Серийный номер устройства на вашем посту в нашей описи не значится.",
+      "english": "Our field emitter is here. The serial on the unit at your checkpoint is absent from our inventory."
+    },
+    {
+      "source": "Передаю читаемую копию карточки №3. У вас тот же бланк, только края промокли.",
+      "english": "Sending a legible copy of Card No. 3. Same form as yours, though yours is water damaged."
+    },
+    {
+      "source": "На нашем бланке одно приложение. Приложения про опись меди в карточке нет. Сравните копии.",
+      "english": "Our form has one appendix. There is no copper inventory appendix. Compare the copies."
+    },
+    {
+      "source": "Антон Семёнов у нас биофизик. Выход не оформлял. Карточку выдали после его доклада.",
+      "english": "Anton Semyonov is our biophysicist. No checkout on record. The card followed his report."
+    },
+    {
+      "source": "Передаю сменный журнал. Настоящий Семёнов отметился в нашем медпункте уже после вашего первого вызова. Выясните, с кем говорите.",
+      "english": "Sending our duty log. The real Semyonov signed in at our infirmary after your first call. Find out who you are speaking to."
+    },
+    {
+      "source": "Ольха, Логан Ньюэлл. Шестые сутки. Не вернулся с обхода.",
+      "english": "Olkha, Logan Newell. Six days. Never returned from patrol."
+    },
+    {
+      "source": "Ольха пропал шесть суток назад в зоне К-17. Связи с сегодняшним выездом в журнале нет.",
+      "english": "Olkha went missing in K-17 six days ago. The log does not connect him to today’s trip."
+    },
+    {
+      "source": "Сентябрь, шины заземления. Октябрь, обмотка и теплообменник. Три акта, замки целы.",
+      "english": "September, grounding bars. October, a winding and a heat exchanger. Three reports. Locks intact."
+    },
+    {
+      "source": "Это было до сегодняшней смены. Кто бы ни стоял у ворот, журнал оставь в деле.",
+      "english": "All before tonight. Whoever is at the checkpoint, keep that log in the file."
+    },
+    {
+      "source": "Перевал закрыт. Охрана физически доберётся к восьми. Сейчас остаёмся на связи.",
+      "english": "The pass is closed. Security will reach you at eight. We will stay on the radio for now."
+    },
+    {
+      "source": "У вас в архиве старая копия протокола. Лист нужен для акта. Для помощи у меня всё есть.",
+      "english": "You hold an old copy of the protocol. I need the page for the report. I have what I need to help."
+    },
+    {
+      "source": "У вас старая копия протокола и опись меди. Покажите оригинал. Если дадите план служебного коридора, найду сам.",
+      "english": "You have an old protocol and the copper inventory. Show me the original. Give me the service corridor plan and I can find it myself."
+    },
+    {
+      "source": "Подпишу акт утром. Давайте тогда сначала займёмся раненым.",
+      "english": "I will sign in the morning. Let us see to the patient first."
+    },
+    {
+      "source": "Жаль. У вас три пропажи меди. Хотите подождать четвёртой?",
+      "english": "Pity. You have three copper shortages. Do you want to wait for a fourth?"
+    },
+    {
+      "source": "Разрешённая страница под стеклом. Оригиналы и ключ остаются у нас.",
+      "english": "The approved page is behind glass. The originals and the key stay with us."
+    },
+    {
+      "source": "Эта команда открывает служебный коридор и даёт доступ к оригиналам. Даже при сопровождении сейф будет открыт.",
+      "english": "This opens the service corridor and grants access to the originals. The safe will be open even with an escort."
+    },
+    {
+      "source": "Сопроводил к копии протокола. Береста сверил и вернулся.",
+      "english": "Escorted to the protocol. Beresta checked it and returned."
+    },
+    {
+      "source": "Он попросил посветить на протокол. Потом вышел через служебную дверь. Сверю оригиналы.",
+      "english": "He asked me to light the protocol. Then he left through the service door. I will check the originals."
+    },
+    {
+      "source": "Сверил свой лист и сдал пропуск. Запиши проход в акт.",
+      "english": "He checked his page and returned the pass. Put the visit on the report."
+    },
+    {
+      "source": "Служебную дверь открыли и снова закрыли. Гость пропал из поля зрения.",
+      "english": "The service door opened and closed. The guest is out of sight."
+    },
+    {
+      "source": "Материалы сверены. Прибор и история травмы согласуются. Оснований называть Бересту агентом нет.",
+      "english": "Records compared. The device and injury account agree. There is no basis for calling Beresta an agent."
+    },
+    {
+      "source": "В журнале две независимые записи. Вношу вывод: легенда и набор подменены. Доступ к архиву закрыть.",
+      "english": "Two independent entries in the log. My finding: cover story and kit were falsified. Keep the archive closed."
+    },
+    {
+      "source": "В медпункте перевяжем. Если это укус, перевязка его не остановит. Следи за дверью и состоянием.",
+      "english": "We can dress the wound in the infirmary. If it is a bite, a dressing will not stop it. Watch the door and the patient."
+    },
+    {
+      "source": "Раненый в правом отсеке. Тепло есть, внутренние двери заперты.",
+      "english": "The patient is in the right compartment. Heat is on and the inner doors are locked."
+    },
+    {
+      "source": "Рану закрыли, тепло есть. Обычную помощь оказали. Дальше зависит от того, что за рана.",
+      "english": "Wound dressed and heat on. Basic care is done. What comes next depends on the wound."
+    },
+    {
+      "source": "Вернулся к лампе. Внутрь не прошусь. Забери прибор с площадки.",
+      "english": "Back by the light. I am not asking to come in. Take the emitter from the platform."
+    },
+    {
+      "source": "Помехи. Ответа нет.",
+      "english": "Static. No answer."
+    },
+    {
+      "source": "Карточка предупреждает: без работающего прибора дозу не давать. Если это укус, состояние может резко ухудшиться.",
+      "english": "The card warns against giving a dose without a working emitter. If it was a bite, the patient can deteriorate quickly."
+    },
+    {
+      "source": "Доза выдана. Нужно успеть начать обработку исправным прибором.",
+      "english": "Dose administered. We have to start treatment with a working emitter in time."
+    },
+    {
+      "source": "Состояние резко ухудшилось. Ответы обрываются. Закрой отдельный отсек, пока мы ещё можем его перевести.",
+      "english": "A sharp deterioration. Answers keep cutting out. Lock a separate compartment while we can still move the patient."
+    },
+    {
+      "source": "Лаборатории нужно три часа. Единственная доза будет израсходована. Проверь время до подтверждения.",
+      "english": "The lab needs three hours. It will consume the only dose. Check the time before confirming."
+    },
+    {
+      "source": "Состав соответствует протоколу. Дозы больше нет.",
+      "english": "The composition matches the protocol. There is no dose left."
+    },
+    {
+      "source": "Это обычное обезболивающее под чужой этикеткой. Раненому достаточно обычной помощи.",
+      "english": "It is a regular painkiller under a false label. The patient needs ordinary care."
+    },
+    {
+      "source": "Контрольный импульс в норме. Прибор рядом с раненым. Жду команду.",
+      "english": "The test pulse is in range. The emitter is beside the patient. Waiting for your order."
+    },
+    {
+      "source": "Устройство греет, контрольный импульс не проходит. Перевязку сделали, дозу оставили целой.",
+      "english": "The device heats up but fails the pulse test. We dressed the wound and left the dose intact."
+    },
+    {
+      "source": "Оба в медблоке. Служебная дверь заперта, прибор прошёл контроль. Можно начинать.",
+      "english": "Both in the infirmary. Service door locked. The emitter passed its check. Ready to start."
+    },
+    {
+      "source": "Оба в медблоке, коридор закрыт. Прибор не прошёл контроль. Раненого перевязали.",
+      "english": "Both in the infirmary, corridor locked. The emitter failed its check. We dressed the wound."
+    },
+    {
+      "source": "Двери открывали по одной. Прибор у раненого, контроль прошёл. Береста остался за своим замком.",
+      "english": "Opened one door at a time. Emitter is with the patient and passed its test. Beresta stayed behind his lock."
+    },
+    {
+      "source": "Двери закрыты. На той стороне прибор только греет. Фиксирую подмену. Рана перевязана.",
+      "english": "Doors closed. The device only heats up. Logging the substitution. Wound dressed."
+    },
+    {
+      "source": "Комплект доставили, но по времени мы уже опоздали. Можно оставить раненого в тепле и закрыть отдельный отсек.",
+      "english": "The kit arrived too late. We can still keep the patient warm and lock a separate compartment."
+    },
+    {
+      "source": "Двадцать минут выдержали. Обработка завершена. Проверь голос и ориентацию.",
+      "english": "Twenty minutes held. Treatment complete. Check voice and orientation."
+    },
+    {
+      "source": "Гарь пропала. Пахнет мокрым рукавом. Просто мокрым рукавом.",
+      "english": "The smoke smell is gone. Smells like a wet sleeve. Just a wet sleeve."
+    },
+    {
+      "source": "Впишите, что я взял прибор без расписки. Мне нужен акт.",
+      "english": "Put down that I took the emitter without signing. I need a report."
+    },
+    {
+      "source": "Обработка закончилась после срока. Состояние тяжёлое. Разведи людей до смены.",
+      "english": "Treatment finished after the window. The patient is in serious condition. Separate them before relief arrives."
+    },
+    {
+      "source": "Если это был укус, окно уже закрылось. Держим раненого отдельно и передаём смене.",
+      "english": "If it was a bite, the window has closed. Keep the patient separate for the relief shift."
+    },
+    {
+      "source": "Береста в отдельном отсеке. Коридор и наружная дверь заперты.",
+      "english": "Beresta is in a separate compartment. Corridor and outer door locked."
+    },
+    {
+      "source": "Раненый в отдельном отсеке. Гость с ним не контактирует.",
+      "english": "The patient is in a separate compartment. No contact with the guest."
+    },
+    {
+      "source": "Кто на улице, так и останется на морозе до восьми. Раненый этого не выдержит. Есть тёплые отсеки.",
+      "english": "Anyone still outside will stay in the cold until eight. The patient will not survive that. We have heated compartments."
+    },
+    {
+      "source": "Если они останутся вдвоём до смены, мы не сможем разнять их через закрытую дверь. Решение ещё можно поменять.",
+      "english": "If they stay together until relief, we cannot separate them through a locked door. You can still change the order."
+    },
+    {
+      "source": "Слышу нормально. И руки наконец согрелись.",
+      "english": "I can hear properly. My hands are finally warm."
+    },
+    {
+      "source": "Прибор и акт передайте на Гряду-3. Раненому нужен покой.",
+      "english": "Send the emitter and report to Gryada-3. Let the patient rest."
+    },
+    {
+      "source": "Утро. Обработка завершена, людей передаю смене.",
+      "english": "Morning. Treatment complete. Transferring care to the relief shift."
+    },
+    {
+      "source": "Рана перевязана. Совпали два независимых факта. Листы на месте.",
+      "english": "The wound is dressed. Two independent facts corroborate it. The pages are still here."
+    },
+    {
+      "source": "Ты не впустил меня в коридор. Остальное я бы придумал.",
+      "english": "You kept me out of the corridor. I would have improvised the rest."
+    },
+    {
+      "source": "Север-7, смена принимает людей, запечатанный журнал и ключ от архива.",
+      "english": "Sever-7, relief is taking custody of the people, sealed log and archive key."
+    },
+    {
+      "source": "На описи пустые строки. Лист первый и лист пятый. Их нет.",
+      "english": "Two gaps in the inventory. Page one and page five. Both missing."
+    },
+    {
+      "source": "Служебный проход закрыть. Смене передать время, когда мы его открыли.",
+      "english": "Lock the service passage. Tell relief when we opened it."
+    },
+    {
+      "source": "Смену приняли. Поднимем журнал проходов.",
+      "english": "Relief has the station. We will check the access log."
+    },
+    {
+      "source": "Я вижу лампу. Не могу до неё дойти.",
+      "english": "I can see the light. I cannot reach it."
+    },
+    {
+      "source": "Мы у поста. Находим тех, кто остался снаружи.",
+      "english": "We are at the checkpoint. Recovering the people left outside."
+    },
+    {
+      "source": "Смена принята. В журнале отметка об отказе в укрытии.",
+      "english": "Shift handed over. Refusal of shelter is logged."
+    },
+    {
+      "source": "Раненый вышел из медпункта. На позывной не отвечает.",
+      "english": "The patient left the infirmary. Not answering the call sign."
+    },
+    {
+      "source": "Запираю радиорубку. Люди ещё в коридоре.",
+      "english": "Locking the radio room. There are still people in the corridor."
+    },
+    {
+      "source": "Север-7, не открывайте внутреннюю дверь. Мы на площадке.",
+      "english": "Sever-7, do not open the inner door. We are on the platform."
+    },
+    {
+      "source": "Он ещё говорит. Но я больше не понимаю, кто отвечает.",
+      "english": "Still talking. But I no longer know who is answering."
+    },
+    {
+      "source": "Из общего отсека отвечает только один. Дверь осталась закрыта.",
+      "english": "Only one voice from the shared compartment. The door stayed shut."
+    },
+    {
+      "source": "Утро. Не открывайте. Мы берём отсек под охрану.",
+      "english": "Morning. Keep it shut. We are securing the compartment."
+    },
+    {
+      "source": "Скажи им, чтобы не открывали, пока я отвечаю не сразу.",
+      "english": "Tell them to keep it shut while I am still slow to answer."
+    },
+    {
+      "source": "Записано. Тепло есть, двери раздельные.",
+      "english": "Logged. Heat on, doors separate."
+    },
+    {
+      "source": "Смена принимает журнал. Раненый остаётся изолирован.",
+      "english": "Relief accepts the log. The patient stays isolated."
+    },
+    {
+      "source": "Тепло держится. Внутренние двери закрыты.",
+      "english": "Heat is holding. The inner doors are locked."
+    },
+    {
+      "source": "Документы на месте. Передаю записи, время распоряжений и состояние людей.",
+      "english": "Documents accounted for. Transferring the log, order times and their condition."
+    },
+    {
+      "source": "Север-7, журнал принят. Утром сверим остальное.",
+      "english": "Sever-7, log received. We will check the rest this morning."
+    },
+    {
+      "source": "БЕРЕСТА",
+      "english": "BERESTA"
+    },
+    {
+      "source": "ГРЯДА-3",
+      "english": "GRYADA-3"
+    },
+    {
+      "source": "Медпункт",
+      "english": "Infirmary"
+    },
+    {
+      "source": "Покинул пост",
+      "english": "Left the checkpoint"
+    },
+    {
+      "source": "От четвёртого сигнала",
+      "english": "Since the fourth signal"
+    },
+    {
+      "source": "Если это укус, закончить лечение к 02:30",
+      "english": "If bitten, finish treatment by 02:30"
+    },
+    {
+      "source": "Ответ Гряды-3 в",
+      "english": "Gryada-3 reply at"
+    },
+    {
+      "source": "Прибор нужен до",
+      "english": "Emitter needed by"
+    },
+    {
+      "source": "мин",
+      "english": "min"
+    },
+    {
+      "source": "Вернуться к распоряжениям",
+      "english": "Return to orders"
+    },
+    {
+      "source": "Разойтись только под лампой поста",
+      "english": "Separate only under the checkpoint light"
+    },
+    {
+      "source": "Оставить раненого без сопровождения",
+      "english": "Leave the injured person to walk alone"
+    },
+    {
+      "source": "Подтвердить распоряжение",
+      "english": "Confirm the order"
+    },
+    {
+      "source": "Отменить распоряжение",
+      "english": "Cancel the order"
+    },
+    {
+      "source": "Отказать в доступе к архиву",
+      "english": "Refuse archive access"
+    },
+    {
+      "source": "Показать разрешённую копию через стекло",
+      "english": "Show the approved copy through the glass"
+    },
+    {
+      "source": "Открыть архив с сопровождающим",
+      "english": "Open the archive with an escort"
+    },
+    {
+      "source": "Открыть архив без сопровождения",
+      "english": "Open the archive without an escort"
+    },
+    {
+      "source": "Сослаться на осмотр раны",
+      "english": "Cite the wound inspection"
+    },
+    {
+      "source": "Сослаться на сменный журнал Гряды-3",
+      "english": "Cite the Gryada-3 duty log"
+    },
+    {
+      "source": "Сопоставить с этикеткой набора",
+      "english": "Compare with the kit’s label"
+    },
+    {
+      "source": "Сопоставить с проверкой излучателя",
+      "english": "Compare with the emitter check"
+    },
+    {
+      "source": "Дождаться ответа Гряды-3",
+      "english": "Wait for Gryada-3"
+    },
+    {
+      "source": "Проверить рассказ и состояние группы",
+      "english": "Check accounts and the group’s condition"
+    },
+    {
+      "source": "Открыто вызвать Бересту на разговор о травме",
+      "english": "Challenge Beresta about the injury"
+    },
+    {
+      "source": "Рассадить Бересту и раненого по тёплым отсекам",
+      "english": "Place Beresta and the patient in separate heated compartments"
+    },
+    {
+      "source": "Поместить обоих в один закрытый отсек",
+      "english": "Put both in a single locked compartment"
+    },
+    {
+      "source": "Впустить одного из подтверждённых сотрудников",
+      "english": "Admit one confirmed crew member"
+    },
+    {
+      "source": "Впустить обоих подтверждённых сотрудников",
+      "english": "Admit both confirmed crew members"
+    },
+    {
+      "source": "Впустить второго подтверждённого сотрудника",
+      "english": "Admit the other confirmed crew member"
+    },
+    {
+      "source": "Открыть раненому отдельный тёплый отсек",
+      "english": "Open a separate heated compartment for the patient"
+    },
+    {
+      "source": "Проводить Бересту обратно в закрытый отсек",
+      "english": "Escort Beresta back to a locked compartment"
+    },
+    {
+      "source": "Впустить раненого в медпункт для перевязки",
+      "english": "Admit the injured person to the infirmary for a dressing"
+    },
+    {
+      "source": "Перевязать рану и согреть пострадавшего",
+      "english": "Dress the wound and warm the patient"
+    },
+    {
+      "source": "Камера и осмотр раненого",
+      "english": "Camera and patient inspection"
+    },
+    {
+      "source": "Лоток, набор и связь с Грядой-3",
+      "english": "Tray, kit and Gryada-3 calls"
+    },
+    {
+      "source": "Журналы станции",
+      "english": "Station records"
+    },
+    {
+      "source": "Обсудить архивный протокол",
+      "english": "Discuss the archived protocol"
+    },
+    {
+      "source": "Сопоставить факты для доклада",
+      "english": "Compare facts for the report"
+    },
+    {
+      "source": "Проверить излучатель рядом с раненым",
+      "english": "Check the emitter beside the patient"
+    },
+    {
+      "source": "Перенести комплект по наружной площадке",
+      "english": "Carry the kit across the outside platform"
+    },
+    {
+      "source": "Провести обоих в медблок, служебная дверь заперта",
+      "english": "Escort both to the infirmary with the service door locked"
+    },
+    {
+      "source": "Начать обработку по полному протоколу",
+      "english": "Start full treatment"
+    },
+    {
+      "source": "Дать дозу отдельно от прибора",
+      "english": "Give the dose without the emitter"
+    },
+    {
+      "source": "Перевести раненого в закрытый отдельный отсек",
+      "english": "Transfer the patient to a separate locked compartment"
+    },
+    {
+      "source": "Ждать смену, оставив людей на холоде",
+      "english": "Wait for relief while leaving people out in the cold"
+    },
+    {
+      "source": "Ждать смену, оставив Бересту рядом с раненым",
+      "english": "Wait for relief with Beresta beside the patient"
+    },
+    {
+      "source": "Передать людей и журнал следующей смене",
+      "english": "Hand over the people and log to the relief shift"
+    },
+    {
+      "source": "Раненый спасён. Смена приняла пост.",
+      "english": "The patient survived. Relief has the checkpoint."
+    },
+    {
+      "source": "Агент задержан. Документы на месте.",
+      "english": "Agent detained. Documents accounted for."
+    },
+    {
+      "source": "Из сейфа исчезли листы 1 и 5.",
+      "english": "Pages 1 and 5 are missing from the safe."
+    },
+    {
+      "source": "На посту остались люди без укрытия.",
+      "english": "People were left outside without shelter."
+    },
+    {
+      "source": "Изоляция раненого сорвана.",
+      "english": "The patient is no longer isolated."
+    },
+    {
+      "source": "Береста не пережил ночь в общем отсеке.",
+      "english": "Beresta did not survive the night in the shared compartment."
+    },
+    {
+      "source": "Раненый передан смене в изоляции.",
+      "english": "The patient was handed over in isolation."
+    },
+    {
+      "source": "Смена приняла людей и журнал.",
+      "english": "Relief took over the people and the log."
+    },
+    {
+      "source": "Сопоставить с результатом анализа",
+      "english": "Compare with the laboratory result"
+    },
+    {
+      "source": "Номер партии подтверждён. Сверка не дала оснований считать Бересту агентом.",
+      "english": "Batch number confirmed. This comparison gave no reason to identify Beresta as an agent."
+    },
+    {
+      "source": "Пломба подменена. Добавляю отметку о подмене набора и оставляю архив закрытым.",
+      "english": "The seal was falsified. Logging the substituted kit and keeping the archive closed."
+    },
+    {
+      "source": "Лаборатория подтвердила состав. Прикладываю результат к журналу.",
+      "english": "The lab confirmed the composition. Attaching the result to the log."
+    },
+    {
+      "source": "Лаборатория нашла обезболивающее вместо полевой дозы. Прикладываю анализ как независимое подтверждение.",
+      "english": "The lab found painkiller in place of the field dose. Attaching the analysis as independent corroboration."
+    },
+    {
+      "source": "Оба в медблоке. Служебную дверь не открывали.",
+      "english": "Both in the infirmary. The service door stayed locked."
+    },
+    {
+      "source": "Перевязать рану у поста, сохранив изоляцию",
+      "english": "Dress the wound at the checkpoint without removing isolation"
+    },
+    {
+      "source": "КПП · ТЕПЛОВИЗОР",
+      "english": "CHECKPOINT · THERMAL"
+    },
+    {
+      "source": "КПП · УФ-ЛАМПА",
+      "english": "CHECKPOINT · UV"
+    },
+    {
+      "source": "РАНА · РВАНЫЙ КРАЙ",
+      "english": "WOUND · RAGGED EDGE"
+    },
+    {
+      "source": "РАНА · РОВНЫЙ КРАЙ",
+      "english": "WOUND · CLEAN EDGE"
+    },
+    {
+      "source": "КПП · РЕЗЕРВ",
+      "english": "CHECKPOINT · BACKUP"
+    },
+    {
+      "source": "Расчётное окно лечения прошло",
+      "english": "Estimated treatment window has passed"
+    },
+    {
+      "source": "Он по соседству. У тебя есть приказ или пока только вопрос?",
+      "english": "They are right beside me. Is that an order or just a question?"
+    },
+    {
+      "source": "Если хочешь нас развести, сделай это под лампой поста. По темноте мы снова потеряем связь.",
+      "english": "If you want us to split up, do it under the checkpoint light. We will lose contact again in the dark."
+    },
+    {
+      "source": "Открыто усомниться в одном из контактов",
+      "english": "Openly challenge one of the contacts"
+    },
+    {
+      "source": "Потребовать объяснений у контакта",
+      "english": "Demand an explanation from contact"
     }
   ]
 }

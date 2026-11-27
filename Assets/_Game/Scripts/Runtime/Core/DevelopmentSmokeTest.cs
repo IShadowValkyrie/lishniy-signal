@@ -19,6 +19,7 @@ namespace Signal.Core
         private bool drawersOnly;
         private bool navigationOnly;
         private bool powerOnly;
+        private bool berestaOnly;
         private GameLanguage originalLanguage;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -37,11 +38,13 @@ namespace Signal.Core
             if(flag<0){flag=Array.IndexOf(args,"-signal-navigation-output");navigationOnly=flag>=0;}
             bool powerOnly=false;
             if(flag<0){flag=Array.IndexOf(args,"-signal-power-output");powerOnly=flag>=0;}
+            bool berestaOnly=false;
+            if(flag<0){flag=Array.IndexOf(args,"-signal-beresta-output");berestaOnly=flag>=0;}
             if (flag < 0 || flag + 1 >= args.Length) return;
             var runner = new GameObject("[Development smoke test]").AddComponent<DevelopmentSmokeTest>();
             DontDestroyOnLoad(runner.gameObject);
             runner.detailsOnly=detailsOnly;runner.ambientOnly=ambientOnly;runner.drawersOnly=drawersOnly;runner.navigationOnly=navigationOnly;
-            runner.powerOnly=powerOnly;
+            runner.powerOnly=powerOnly;runner.berestaOnly=berestaOnly;
             runner.output = Path.GetFullPath(args[flag + 1]);
             Directory.CreateDirectory(runner.output);
         }
@@ -52,6 +55,7 @@ namespace Signal.Core
             yield return WaitFor(() => StationDirector.Instance != null);
             var app = StationDirector.Instance;
             app.UI.AcceptPhysicalInput=false;originalLanguage=app.Preferences.Language;app.Preferences.SetLanguage(GameLanguage.Russian);
+            if(berestaOnly){yield return CheckBerestaPlayer(app);yield break;}
             if(powerOnly){yield return CheckPowerPlayer(app);yield break;}
             if(ambientOnly){yield return CheckAmbientPlayer(app);yield break;}
             if(detailsOnly)
