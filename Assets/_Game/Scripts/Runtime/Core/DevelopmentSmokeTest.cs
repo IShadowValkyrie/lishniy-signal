@@ -67,6 +67,8 @@ namespace Signal.Core
                 if(navigationOnly){yield return CheckNavigation(app);yield break;}
                 if(drawersOnly){yield return DrawerChecks.Run(app,Require,Capture,CaptureRoomView);Finish(true,"Drawer labels and interactions passed in RU and EN");yield break;}
                 yield return CheckRestrictedRecords(app);
+                yield return CheckDeskCdPlayer(app);
+                yield return CheckMonitorOrder(app);
                 yield return Capture("window-three-sections");
                 yield return CaptureRoomView("artist-writing-mat",new Vector3(.34f,2.35f,.25f),new Vector3(.34f,1.115f,.65f));
                 yield return CaptureRoomView("artist-writing-mat-detail",new Vector3(-.18f,1.49f,.13f),new Vector3(-.18f,1.115f,.48f));
@@ -430,7 +432,7 @@ namespace Signal.Core
         {
             Require(app.CurrentRoom.Communications.SpeakingSlot==-1,"Last speaker stayed highlighted after prologue");
             yield return Click("Связь");yield return new WaitForSecondsRealtime(1.2f);
-            Require(app.CurrentRoom.WorldCamera.transform.position.x<-.5f,"Left communications focus failed");
+            Require(app.CurrentRoom.WorldCamera.transform.position.x>.5f,"Right communications focus failed");
             var shortcut=app.CurrentRoom.transform.Find("Instruments/Radio terminal/Audit shortcut");
             var point=app.CurrentRoom.WorldCamera.WorldToScreenPoint(shortcut.position);
             Require(Physics.Raycast(app.CurrentRoom.WorldCamera.ScreenPointToRay(point),out var hit,8) && hit.collider.GetComponentInParent<StationInteractable>().action==RoomAction.OpenAudit,"Monitor audit shortcut is occluded");
@@ -480,11 +482,11 @@ namespace Signal.Core
             yield return Capture("comms-working-noise");app.CurrentRoom.Radio.Tune(true);
             yield return Click("Карта");yield return new WaitForSecondsRealtime(1.2f);
             var map=app.CurrentRoom.transform.Find("Instruments/Map terminal");
-            Require(map.localPosition.x>0&&app.CurrentRoom.WorldCamera.transform.position.x>.5f,"Map focus did not reach the right monitor");
+            Require(map.localPosition.x<0&&app.CurrentRoom.WorldCamera.transform.position.x<-.5f,"Map focus did not reach the left monitor");
             Require(map.Find("Base annotation")==null&&!map.Find("Screen footer").gameObject.activeSelf,"Old map labels overlay the artist map");
             var mapMaterial=map.GetComponentInChildren<MonitorSurface>().GetComponent<Renderer>().sharedMaterial;
             var artistMap=Resources.Load<Texture2D>(MonitorTextureFactory.ArtistMapResource);
-            Require(artistMap!=null&&mapMaterial.mainTexture==artistMap,"Artist map is not bound to the right monitor");
+            Require(artistMap!=null&&mapMaterial.mainTexture==artistMap,"Artist map is not bound to the left monitor");
             Require(artistMap.width*3==artistMap.height*4,"Artist map aspect differs from the screen");
             Require(mapMaterial.GetFloat("_SignalMode")==0 && !mapMaterial.HasProperty("_Contact0"),"Map must not expose received people or position uniforms");
             yield return Capture("map-base");
@@ -631,6 +633,108 @@ namespace Signal.Core
             Destroy(patch);
             Require(changed<before.Length*.002f,"Station monitor flickered during radio silence: "+changed+" pixels");
             Debug.Log("SIGNAL STABLE DISPLAY: "+changed+" changed pixels / "+before.Length);
+        }
+
+        private IEnumerator CheckMonitorOrder(StationDirector app)
+        {
+            var room=app.CurrentRoom;
+            var map=room.transform.Find("Instruments/Map terminal");
+            var audit=room.transform.Find("Instruments/Radio terminal");
+            Require(map.localPosition.x<0&&audit.localPosition.x>0,"Map/audit order does not match PU-01 and PU-03");
+            var artwork=map.GetComponentInChildren<MonitorSurface>().GetComponent<Renderer>().sharedMaterial.mainTexture;
+            Require(artwork==Resources.Load<Texture2D>(MonitorTextureFactory.ArtistMapResource),"PU-01 lost its artist map");
+            foreach(var screen in new[]{map,audit})
+            {
+                room.SnapToDesk();
+                Physics.SyncTransforms();
+                var center=screen.GetComponentInChildren<MonitorSurface>().transform.position;
+                var ray=new Ray(room.WorldCamera.transform.position,center-room.WorldCamera.transform.position);
+                Require(Physics.Raycast(ray,out var hit,8,RoomInteractionGeometry.RaycastMask),"Monitor cannot be pointed at");
+                var control=hit.collider.GetComponentInParent<StationInteractable>();
+                Require(control!=null&&control.action==(screen==map?RoomAction.FocusMap:RoomAction.FocusCommunications),
+                    "Monitor picking reached a different instrument");
+                room.Activate(control);
+                var rig=room.WorldCamera.GetComponent<StationCameraRig>();
+                yield return WaitFor(()=>rig.IsSettled);
+                Require(room.WorldCamera.transform.position.x*(screen==map?-1f:1f)>.5f,
+                    "Monitor inspection moved to the other display");
+            }
+            room.ReturnToDesk();
+            yield return WaitFor(()=>room.WorldCamera.GetComponent<StationCameraRig>().IsSettled);
+        }
+
+        private IEnumerator CheckDeskCdPlayer(StationDirector app)
+        {
+            var room=app.CurrentRoom;
+            var device=room.transform.Find("Instruments/Desk CD player");
+            Require(device!=null&&device.GetComponentsInChildren<MeshFilter>().Length>=8,"Baked CD player missing");
+            var hit=device.GetComponent<StationInteractable>();
+            Require(device.Find("CD insert title").GetComponent<Renderer>().localBounds.size.x<.119f,
+                "CD booklet title overflows its case");
+            Require(device.Find("Compact disc marking").GetComponent<Renderer>().localBounds.size.x<.108f,
+                "CD player face lettering overflows its fascia");
+            room.SnapToDesk();
+            var camera=room.WorldCamera;
+            yield return CaptureRoomView("cd-player-desk",camera.transform.position,camera.transform.position+camera.transform.forward);
+            Physics.SyncTransforms();
+            Vector3 front=device.TransformPoint(new Vector3(.04f,.092f,-.10f));
+            var ray=new Ray(camera.transform.position,front-camera.transform.position);
+            Require(Physics.Raycast(ray,out var contact,8,RoomInteractionGeometry.RaycastMask)&&
+                contact.collider.GetComponentInParent<StationInteractable>()==hit,"CD player is blocked by desk clutter");
+            room.Activate(hit);
+            Require(room.CurrentFocus=="cd-player","CD player click did not open its inspection view");
+            var rig=camera.GetComponent<StationCameraRig>();
+            yield return WaitFor(()=>rig.IsSettled);
+            yield return CaptureRoomView("cd-player-close",camera.transform.position,camera.transform.position+camera.transform.forward);
+            yield return CaptureRoomView("cd-player-rear",device.TransformPoint(new Vector3(.38f,.27f,.49f)),
+                device.TransformPoint(new Vector3(.025f,.06f,.055f)));
+
+            var music=room.MusicPlayer;
+            var speaker=device.GetComponentInChildren<AudioSource>();
+            Require(music.TrackCount==10&&!music.Playing&&speaker.spatialBlend==1,"CD must start silent with ten spatial tracks");
+            var play=device.Find("CD play and stop").GetComponent<StationInteractable>();
+            var next=device.Find("CD next track").GetComponent<StationInteractable>();
+            foreach(var control in new[]{play,next,device.Find("CD volume control").GetComponent<StationInteractable>()})
+            {
+                var buttonRay=new Ray(camera.transform.position,control.transform.position-camera.transform.position);
+                Require(Physics.Raycast(buttonRay,out var buttonHit,8,RoomInteractionGeometry.RaycastMask)&&
+                    buttonHit.collider.GetComponentInParent<StationInteractable>()==control,"A CD control cannot be clicked");
+            }
+            float tuning=room.Radio.FrequencyMhz;
+            room.Activate(play);
+            yield return WaitFor(()=>speaker.isPlaying);
+            for(int track=1;track<=10;track++)
+            {
+                Require(music.TrackNumber==track&&speaker.clip.channels==1&&speaker.clip.loadType==AudioClipLoadType.Streaming&&
+                    speaker.clip.length>30,"Missing or incorrectly imported CD clip "+track);
+                if(track<10)room.Activate(next);
+            }
+            yield return WaitFor(()=>speaker.isPlaying);
+            speaker.timeSamples=speaker.clip.samples-speaker.clip.frequency/3;
+            yield return WaitFor(()=>music.TrackNumber==1);
+            Require(room.Radio.FrequencyMhz==tuning,"CD player retuned emergency communications");
+            app.ToggleQuietPause();
+            yield return null;
+            yield return null;
+            Require(!speaker.isPlaying&&music.Playing,"Quiet pause stopped the CD selection");
+            app.ToggleQuietPause();
+            yield return WaitFor(()=>speaker.isPlaying);
+            Require(music.StepVolume(1)&&Mathf.Approximately(music.Volume,.5f),"CD volume failed to change");
+            room.Activate(next);
+            yield return CaptureRoomView("cd-player-playing",camera.transform.position,camera.transform.position+camera.transform.forward);
+            Require(app.Saves.Save(),"Could not save CD player inspection");
+            app.Saves.Repository.Reload();
+            var save=app.Saves.Repository.Latest;
+            Require(save?.focus=="cd-player"&&save.cdPlaying&&save.cdTrack==1&&Mathf.Approximately(save.cdVolume,.5f),
+                "Saved CD player state was rejected");
+            room.Activate(play);
+            Require(!music.Playing&&!speaker.isPlaying,"CD stop did not mute output");
+            music.Restore(save);
+            yield return WaitFor(()=>speaker.isPlaying);
+            Require(music.TrackNumber==2&&Mathf.Approximately(music.Volume,.5f),"CD settings did not restore");
+            room.Activate(play);
+            room.ReturnToDesk();
+            yield return WaitFor(()=>rig.IsSettled);
         }
 
         private IEnumerator CaptureRadio(string name) => CaptureRoomView(name,new Vector3(-.95f,1.4f,.46f),new Vector3(-.95f,1.23f,.95f));
@@ -806,7 +910,7 @@ namespace Signal.Core
             Require(wires.GetComponentsInChildren<MeshFilter>().Length==2,"Wiring must use two meshes rather than per-segment renderers");
             var instruments=app.CurrentRoom.transform.Find("Instruments");
             var center=instruments.Find("Security terminal");
-            var left=instruments.Find("Radio terminal");var right=instruments.Find("Map terminal");
+            var left=instruments.Find("Map terminal");var right=instruments.Find("Radio terminal");
             Require(Vector3.Distance(center.TransformPoint(new Vector3(-.47f,0,-.295f)),left.TransformPoint(new Vector3(.47f,0,-.295f)))<.002f,"Left front corner is not joined to center monitor");
             Require(Vector3.Distance(center.TransformPoint(new Vector3(.47f,0,-.295f)),right.TransformPoint(new Vector3(-.47f,0,-.295f)))<.002f,"Right front corner is not joined to center monitor");
             var screen=center.Find("Display").GetComponent<MeshFilter>().sharedMesh.bounds.size;
