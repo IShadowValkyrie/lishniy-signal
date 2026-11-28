@@ -11,7 +11,7 @@ namespace Signal.Room
         public static readonly Vector2 PanoramaOffset = new Vector2(-0.0976021f, -0.6072927f);
         public const float PanoramaAspect = 2.9357923f;
         public bool HasIndependentMoon => sky!=null && sky.GetFloat("_EmbeddedMoon")<.5f;
-        public const float ArtistPanoramaAspect=3924f/1200f;
+
         public static bool ApplyArtistPanorama(Material material,Texture2D supplied=null,Texture2D later=null)
         {
             var image=supplied!=null?supplied:Resources.Load<Texture2D>("Textures/background_2");if(image==null)return false;
@@ -22,7 +22,7 @@ namespace Signal.Room
             float centerY=(.5f-PanoramaOffset.y)/PanoramaTiling.y;
             material.mainTexture=image;material.mainTextureScale=new Vector2(scaleX,scaleY);
             material.mainTextureOffset=new Vector2(-.042f,.66f-centerY*scaleY);
-            material.SetFloat("_PanoramaAspect",ArtistPanoramaAspect);material.SetFloat("_EmbeddedMoon",1);
+            material.SetFloat("_PanoramaAspect",(float)image.width/image.height);material.SetFloat("_EmbeddedMoon",1);
             return true;
         }
         public float ElapsedHours { get; private set; }
