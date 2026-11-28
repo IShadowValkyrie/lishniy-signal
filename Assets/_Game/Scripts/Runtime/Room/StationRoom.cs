@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using Signal.Core;
+using Signal.Audio;
 using Signal.Persistence;
 using Signal.Communications;
 using UnityEngine;
@@ -38,6 +39,7 @@ namespace Signal.Room
         public TransmissionLog Communications { get; } = new TransmissionLog();
         public string CurrentFocus { get; private set; } = "desk";
         public bool ReceiverOn => receiverOn;
+        public DeskMusicPlayer MusicPlayer { get; private set; }
         public StationRadioDisplay Radio { get; private set; }
         public StationNightSky NightSky { get; private set; }
         public StationSignalDisplay Signals { get; private set; }
@@ -49,8 +51,20 @@ namespace Signal.Room
             else StationLighting.Configure(transform,director.Settings);
             ArticulatedDeskLamp.Prepare(transform,ownedAssets);
             StationMonitorHousing.Prepare(transform,ownedAssets);
+            var instruments=transform.Find("Instruments");
+            if(instruments.Find("Desk CD player")==null)
+            {
+                var player=Resources.Load<GameObject>("Props/DeskCdPlayer");
+                if(player!=null)Instantiate(player,instruments,false).name="Desk CD player";
+            }
             DeskDrawers.Prepare(transform,ownedAssets);
             foreach(var drawer in GetComponentsInChildren<StationDrawer>())drawer.Initialize(director);
+            var cdPlayer=instruments.Find("Desk CD player");
+            if(cdPlayer!=null)
+            {
+                MusicPlayer=cdPlayer.gameObject.AddComponent<DeskMusicPlayer>();
+                MusicPlayer.Initialize(director,this);
+            }
             WorldCamera = GetComponentInChildren<Camera>();
             rig = WorldCamera.GetComponent<StationCameraRig>();
             rig.Initialize(director);
@@ -177,6 +191,13 @@ namespace Signal.Room
                 hovered = target; app.UI.SetTooltip(target == null ? null : target.displayName, target == null ? null : target.prompt);
             }
             if(target!=null && target.action==RoomAction.TuneFrequency && Mathf.Abs(Input.mouseScrollDelta.y)>.01f){if(Radio.StepFrequency(Input.mouseScrollDelta.y>0?1:-1))app.Sound.PlayClick();}
+            if(target!=null&&target.action==RoomAction.CdVolume&&CurrentFocus=="cd-player"&&
+                Mathf.Abs(Input.mouseScrollDelta.y)>.01f&&MusicPlayer!=null&&
+                MusicPlayer.StepVolume(Input.mouseScrollDelta.y>0?1:-1))
+            {
+                app.Sound.PlayClick();
+                app.UI.SetTooltip(target.displayName,target.prompt);
+            }
             if (target != null && Input.GetMouseButtonDown(0)) Activate(target);
         }
 
@@ -253,6 +274,15 @@ namespace Signal.Room
                 case RoomAction.OpenAudit: Focus("communications"); app.UI.ToggleAudit(); break;
                 case RoomAction.TuneFrequency: Radio.Tune(!Radio.IsEmergency); app.Sound.PlayRetune(); break;
                 case RoomAction.FocusRadio: Focus("radio"); break;
+                case RoomAction.FocusCdPlayer:
+                case RoomAction.CdVolume: Focus("cd-player"); break;
+                case RoomAction.ToggleCdMusic:
+                case RoomAction.NextCdTrack:
+                    if(CurrentFocus!="cd-player"){Focus("cd-player");break;}
+                    if(action==RoomAction.ToggleCdMusic)MusicPlayer?.Toggle();else MusicPlayer?.NextTrack();
+                    if(hovered!=null)app.UI.SetTooltip(hovered.displayName,hovered.prompt);
+                    app.Saves.Save();
+                    break;
                 case RoomAction.FocusJournal: Focus("journal"); break;
                 case RoomAction.PreviousDossier: OpenOrTurnJournal(-1); break;
                 case RoomAction.NextDossier: OpenOrTurnJournal(1); break;
@@ -279,6 +309,7 @@ namespace Signal.Room
             foreach(var drawer in GetComponentsInChildren<StationDrawer>())
                 if(drawer.focusId=="drawer-left")save.leftDrawer=drawer.IsOpen;else save.rightDrawer=drawer.IsOpen;
             Communications.Capture(save);
+            MusicPlayer?.Capture(save);
         }
         public void Restore(ShiftSnapshot save)
         {
@@ -288,6 +319,7 @@ namespace Signal.Room
             Journal.RestoreSpread(save.spread);Drawing.RestoreInk(save.ink);
             foreach(var drawer in GetComponentsInChildren<StationDrawer>())drawer.Restore(drawer.focusId=="drawer-left"?save.leftDrawer:save.rightDrawer);
             Signals.SnapRestoredState();
+            MusicPlayer?.Restore(save);
             CurrentFocus=save.introCompleted?save.focus:"desk";journalFocused=CurrentFocus=="journal";rig.RestoreFocus(CurrentFocus);
         }
         private void DiscoverConsultant(){app.Discoveries.ObserveConsultant();}

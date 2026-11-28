@@ -209,9 +209,9 @@ namespace Signal.Room
                 float angle=15f*Mathf.Deg2Rad, halfWidth=.94f*.9f*.5f, halfDepth=.59f*.9f*.5f;
                 float sideX=halfWidth*(1+Mathf.Cos(angle))+halfDepth*Mathf.Sin(angle);
                 float sideZ=1.67f-halfDepth+halfDepth*Mathf.Cos(angle)-halfWidth*Mathf.Sin(angle);
-                monitor.localPosition=new Vector3(i==1?0:(1-i)*sideX,1.6045f,i==1?1.67f:sideZ);
+                monitor.localPosition=new Vector3(i==1?0:(i-1)*sideX,1.6045f,i==1?1.67f:sideZ);
                 monitor.localScale=Vector3.one*.9f;
-                monitor.localRotation=Quaternion.Euler(0,(1-i)*15f,0);
+                monitor.localRotation=Quaternion.Euler(0,(i-1)*15f,0);
             }
             Radio(b,g);PowerConsole(b,g);Lamp(b,g);
         }
