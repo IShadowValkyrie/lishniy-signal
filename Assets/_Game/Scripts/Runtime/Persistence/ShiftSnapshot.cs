@@ -24,6 +24,9 @@ namespace Signal.Persistence
         public bool emergency,manualFrequency;
         public float frequency=164.25f;
         public bool leftDrawer,rightDrawer;
+        public bool hasCdSettings,cdPlaying;
+        public int cdTrack,cdSample;
+        public float cdVolume=.45f;
         public SavedInk[] ink=Array.Empty<SavedInk>();
     }
 }
