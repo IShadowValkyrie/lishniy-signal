@@ -5,6 +5,9 @@ namespace Signal.Room
     public static class MonitorTextureFactory
     {
         public const string ArtistMapResource = "Art/StationMap";
+        public const string GateCameraResource = "Art/GateCamera";
+        // A 4:3 crop of the supplied artwork, inside the screenshot border and brush cursor.
+        public static readonly Rect GateCameraUv = new Rect(15f/1051, 30f/788, 972f/1051, 729f/788);
 
         private static readonly Vector2[] MapNodes =
         {
@@ -21,13 +24,19 @@ namespace Signal.Room
             const int width = 512, height = 384;
             var texture = new Texture2D(width, height, TextureFormat.RGB24, false) { name = "CRT display " + variant, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             var pixels = new Color[width * height];
-            var source = variant < 2 ? Resources.Load<Texture2D>(variant == 0 ? "Art/MountainRelief" : "Art/GateCamera") : null;
+            var source = variant < 2 ? Resources.Load<Texture2D>(variant == 0 ? "Art/MountainRelief" : GateCameraResource) : null;
             for (int y = 0; y < height; y++) for (int x = 0; x < width; x++)
             {
                 Color c = new Color(.025f,.055f,.075f);
                 if(source != null)
                 {
-                    c = source.GetPixelBilinear((float)x/(width-1),(float)y/(height-1));
+                    float u = (float)x/(width-1), v = (float)y/(height-1);
+                    if(variant == 1)
+                    {
+                        u = GateCameraUv.x + u * GateCameraUv.width;
+                        v = GateCameraUv.y + v * GateCameraUv.height;
+                    }
+                    c = source.GetPixelBilinear(u,v);
                     if(variant == 0) c = Color.Lerp(new Color(.025f,.055f,.08f),c,.62f);
                 }
                 else if(variant!=2 && (x % 32 == 0 || y % 32 == 0)) c = new Color(.04f,.085f,.10f);

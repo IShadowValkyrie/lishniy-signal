@@ -3071,6 +3071,126 @@
     {
       "source": "Потребовать объяснений у контакта",
       "english": "Demand an explanation from contact"
+    },
+    {
+      "source": "Два сигнала называют одно имя. Пока различаю их по номерам.",
+      "english": "Two signals claim the same name. I’ll use their channel numbers for now."
+    },
+    {
+      "source": "У ворот два тёплых отсека. Сначала размещу группы раздельно.",
+      "english": "There are two heated bays at the gate. I’ll keep the groups apart first."
+    },
+    {
+      "source": "Оба спутника узнают своего человека. Нужно сверить, что произошло до бури.",
+      "english": "Both companions recognize the person with them. I need to check what happened before the storm."
+    },
+    {
+      "source": "Виктор подтвердил номер блока Б-418. У мачты сняли маячок целиком.",
+      "english": "Viktor confirmed battery pack B-418. The whole beacon was removed from the mast."
+    },
+    {
+      "source": "Спутник контакта {H} описал снятый маячок. Сверю описание с рассказом у мачты.",
+      "english": "Contact {H}’s companion described the removed beacon. I’ll compare that with the account from the mast."
+    },
+    {
+      "source": "Виктору перевязали колено. Обрывок ярлыка застрял под повязкой.",
+      "english": "Viktor’s knee was bandaged. A piece of the label caught under the dressing."
+    },
+    {
+      "source": "У контакта {H} нашли большой фонарь и обрывок ярлыка. Сверю, кто и когда их передавал.",
+      "english": "They found the large flashlight and a torn label with contact {H}. I’ll check who passed them over and when."
+    },
+    {
+      "source": "Илья видел закрытый контейнер с красной полосой ещё до общего выхода.",
+      "english": "Ilya saw the closed container with the red stripe before the group set out."
+    },
+    {
+      "source": "Анна описала три камня в контейнере. Важно, когда их переложили и когда Илья видел коробку.",
+      "english": "Anna described three stones in the container. I need to compare when they were moved with when Ilya saw the box."
+    },
+    {
+      "source": "Камера связывает номер канала с человеком у ворот. Личность ещё предстоит проверить.",
+      "english": "The camera links a channel number to a person at the gate. I still need to verify who they are."
+    },
+    {
+      "source": "Для ремонта нужен один человек у генератора и один у теплотрассы. Остальные ждут за закрытой перегородкой. Маршруты можно проверить по камере до начала работ.",
+      "english": "Repairs need one person at the generator and one at the heating line. The others wait behind the closed partition. I can check the routes on camera before starting work."
+    },
+    {
+      "source": "Есть переносной резерв. Он даст людям тепло, а полный запуск можно передать следующей смене.",
+      "english": "Portable backup is available. It will keep everyone warm so the next shift can handle the full restart."
+    },
+    {
+      "source": "Один ремонтник свернул к проходу другой группы. Калитки пока заперты, группы можно отозвать.",
+      "english": "One repair worker turned toward the other group’s passage. The gates are still locked, so I can recall them."
+    },
+    {
+      "source": "Камера показала открытую перегородку. Сначала нужно разделить людей в укрытии.",
+      "english": "The camera showed the partition open. I need to separate the people in the shelter first."
+    },
+    {
+      "source": "Переносной резерв подключён. Люди в тепле, непроверенные контакты разделены.",
+      "english": "Portable backup is connected. Everyone has heat and the unverified contacts are separated."
+    },
+    {
+      "source": "На аварийной частоте четыре сигнала. Начинаю перекличку по номерам.",
+      "english": "There are four signals on the emergency frequency. I’m starting roll call by channel number."
+    },
+    {
+      "source": "Группа разделилась. Раненый остался с Берестой, двое ждут под скалой.",
+      "english": "The group split up. Beresta stayed with the injured person, and two people are waiting below the rock."
+    },
+    {
+      "source": "Все добрались до поста. Местный резерв держит тепло и двери. Раненого нужно убрать с порога.",
+      "english": "Everyone reached the post. Local backup keeps the doors and heating working. I need to get the injured person inside."
+    },
+    {
+      "source": "На ране следы зубов. Если это укус с изгиба, обработку нужно закончить к 02:30.",
+      "english": "There are tooth marks around the wound. If this is the bite from the bend, treatment needs to finish by 02:30."
+    },
+    {
+      "source": "При осмотре нашли порез. По самой ране виновного не определить.",
+      "english": "The examination found a cut. The wound alone can’t tell me who caused it."
+    },
+    {
+      "source": "Гряда-3 сверяет полевой прибор с описью медпункта. Доклад обещали через десять минут.",
+      "english": "Gryada-3 is checking the field device against the infirmary inventory. They expect to report back in ten minutes."
+    },
+    {
+      "source": "Гряда-3 подтвердила номер излучателя. В описи прибора нет, расписки тоже.",
+      "english": "Gryada-3 confirmed the emitter’s serial number. The device is missing from inventory and no receipt was filed."
+    },
+    {
+      "source": "Гряда-3 сообщила, что их излучатель на месте. Номера прибора с нашего поста в их описи нет.",
+      "english": "Gryada-3 reported that their emitter is accounted for. The serial number of the device at our post is absent from their inventory."
+    },
+    {
+      "source": "Береста попросил копию протокола для акта. По его словам, для помощи она не нужна.",
+      "english": "Beresta asked for a copy of the protocol for his report. He says he can treat the injury without it."
+    },
+    {
+      "source": "Береста просит оригинал протокола и план служебного коридора. Запишу это отдельно от просьбы о помощи.",
+      "english": "Beresta is asking for the original protocol and a map of the service corridor. I’ll log that separately from the request for help."
+    },
+    {
+      "source": "Обработка завершена. Проверю, как раненый говорит и ориентируется.",
+      "english": "Treatment is complete. I’ll check the injured person’s speech and orientation."
+    },
+    {
+      "source": "Заметки дежурного",
+      "english": "Duty notes"
+    },
+    {
+      "source": "Переговоры",
+      "english": "Transmissions"
+    },
+    {
+      "source": "Короткие записи по уже полученным сведениям.",
+      "english": "A short summary of the information received so far."
+    },
+    {
+      "source": "Пока записывать нечего. Заметки появятся после переговоров.",
+      "english": "No notes yet. They’ll appear as the conversations progress."
     }
   ]
 }

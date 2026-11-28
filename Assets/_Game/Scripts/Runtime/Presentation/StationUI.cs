@@ -193,7 +193,7 @@ namespace Signal.Presentation
         }
         private void BuildAudit()
         {
-            auditPanel=new TransmissionLogPanel(app.CurrentRoom.Communications,screens,pointer.Register,ToggleAudit,auditState);
+            auditPanel=new TransmissionLogPanel(app.CurrentRoom.Communications,screens,pointer.Register,ToggleAudit,auditState,app.Investigation);
         }
 
         private VisualElement Modal(string title, string description)
