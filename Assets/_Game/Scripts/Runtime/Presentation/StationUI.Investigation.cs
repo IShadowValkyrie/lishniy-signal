@@ -21,7 +21,7 @@ namespace Signal.Presentation
         }
         public void RefreshInvestigation()
         {
-            if(app.IsPaused||IsAuditOpen)return;
+            if(app.PauseState==PauseMode.Menu||IsAuditOpen)return;
             if(currentView=="Room"&&app.Investigation!=null&&app.Investigation.State.outcome==0)
             {BuildRoomDialogue();return;}
             if(currentView=="Room"||currentView=="Investigation"||currentView=="Ending")ShowInvestigation();
@@ -46,7 +46,7 @@ namespace Signal.Presentation
                 dialogueSpeech=Label(dialogueSpeechRow,"","radio-speech");dialogueSpeech.name="investigation-speech";
                 var next=Button(dialogueSpeechRow,"Далее →",()=>
                 {
-                    if(app.IsPaused||app.IsOverlayOpen||IsAuditOpen||currentView!="Room"||
+                    if(app.PauseState==PauseMode.Menu||app.IsOverlayOpen||IsAuditOpen||currentView!="Room"||
                         app.CurrentRoom.CurrentFocus=="journal"||!app.CurrentRoom.ReceiverOn||
                         !app.CurrentRoom.Radio.OnGroupFrequency)return;
                     app.Investigation?.Next();
@@ -85,7 +85,8 @@ namespace Signal.Presentation
                 }
                 return;
             }
-            if(!model.State.started){dialoguePanel.style.display=DisplayStyle.None;return;}
+            if(!model.State.started&&!app.IsQuietPaused)
+            {dialoguePanel.style.display=DisplayStyle.None;return;}
             dialogueSource.text=Localization.Text("ДЕЖУРНЫЙ · ВЫБЕРИТЕ ОТВЕТ");dialogueSource.style.display=DisplayStyle.Flex;
             if(model.AtGate||model.HasBeresta)
             {
@@ -105,7 +106,7 @@ namespace Signal.Presentation
             {
                 var c=choice;var button=Button(dialogueChoices,model.Render(c.Text),()=>
                 {
-                    if(app.IsPaused||app.IsOverlayOpen||IsAuditOpen||currentView!="Room"||
+                    if(app.PauseState==PauseMode.Menu||app.IsOverlayOpen||IsAuditOpen||currentView!="Room"||
                         app.CurrentRoom.CurrentFocus=="journal"||!app.CurrentRoom.ReceiverOn||
                         !app.CurrentRoom.Radio.OnGroupFrequency)return;
                     if(c.Id=="repairCamera"){app.CurrentRoom.Focus("camera");return;}

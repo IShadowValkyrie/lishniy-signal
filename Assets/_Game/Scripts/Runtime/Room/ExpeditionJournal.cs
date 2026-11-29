@@ -103,7 +103,7 @@ namespace Signal.Room
             if(CurrentPage==LastSpread)
             {
                 portraitMaterial.mainTexture=secretPortrait;portraitMaterial.mainTextureScale=Vector2.one;portraitMaterial.mainTextureOffset=Vector2.zero;
-                string[] secret={Localization.Text("ВКЛЕЙКА / БЕЗ НОМЕРА"),Localization.Text("Особый консультант"),Localization.Text("В списке экспедиции не значится."),Localization.Text("Запись на обороте:\n«Совпадение? Вряд ли». "),Localization.Text("← НАЗАД К ДОСЬЕ"),Localization.Text("СОВЕРШЕННО НЕСЕКРЕТНО\n\nЭтот человек знает,\nпочему здесь четыре сигнала.\n\nНо пока ничего не объясняет."),Localization.Text("ПРИМЕЧАНИЕ ДЕЖУРНОГО\n\nФотографию не выбрасывать.\n\nНа всякий случай."),Localization.Text("КОНЕЦ БЛОКНОТА")};
+                string[] secret={Localization.Text("ВКЛЕЙКА / БЕЗ НОМЕРА"),Localization.Text("Особый консультант"),Localization.Text("В списке экспедиции не значится."),Localization.Text("Совпадение? Вряд ли."),Localization.Text("← НАЗАД К ДОСЬЕ"),Localization.Text("СОВЕРШЕННО НЕСЕКРЕТНО\n\nЭтот человек знает,\nпочему здесь четыре сигнала.\n\nНо пока ничего не объясняет."),Localization.Text("ПРИМЕЧАНИЕ ДЕЖУРНОГО\n\nФотографию не выбрасывать.\n\nНа всякий случай."),Localization.Text("КОНЕЦ БЛОКНОТА")};
                 for(int i=0;i<labels.Count;i++)labels[i].text=secret[i];labels[4].text=previous;labels[7].text=folio;FormatSections(true);return;
             }
             portraitMaterial.mainTexture=personnelPortraits;portraitMaterial.mainTextureScale=new Vector2(1f/3f,1);

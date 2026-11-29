@@ -61,13 +61,13 @@ namespace Signal.Presentation
             var top=new VisualElement{name="ending-top"};stage.Add(top);
             bool second=model.State.queue.Length==0||model.State.index>=(model.State.queue.Length+1)/2;
             Label(top,model.HasBeresta?(BerestaEndingIndex(model.State)+1).ToString("00")+" / 03":second?"02 / 02":"01 / 02","ending-counter");
-            Button(top,"Ⅱ   Пауза",app.TogglePause);
+            Button(top,app.IsQuietPaused?"▶   Продолжить":"Ⅱ   Пауза",app.TogglePause);
             var caption=new VisualElement{name="ending-caption"};stage.Add(caption);
             if(model.Current!=null)
             {
                 Label(caption,model.SpeakerName(model.Current),"ending-source");
                 Label(caption,model.Render(model.Current.text),"ending-copy");
-                if(model.HasBeresta)Button(caption,"Далее →",()=>{if(!app.IsPaused)model.Next();}).name="ending-next";
+                Button(caption,"Далее →",()=>{if(app.PauseState!=PauseMode.Menu)model.Next();}).name="ending-next";
             }
             else
             {

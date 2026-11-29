@@ -171,10 +171,13 @@ namespace Signal.Core
                 UI.RefreshInvestigation();Saves.Save();
             }
         }
-        public void CompleteIntro()
+        public void CompleteIntro(bool keepQuietPause=false)
         {
             if (Stage != AppStage.Intro) return;
-            IntroCompleted = true; PauseState = PauseMode.None; Time.timeScale = 1; IsOverlayOpen = false;
+            IntroCompleted = true;
+            PauseState = keepQuietPause && IsQuietPaused ? PauseMode.Quiet : PauseMode.None;
+            Time.timeScale = IsQuietPaused ? 0 : 1;
+            IsOverlayOpen = false;
             Stage = AppStage.Room; CurrentRoom.SnapToDesk(); UI.ShowRoom(); Notify();Saves.Save();
         }
         public void TickInvestigation(float delta)
@@ -186,7 +189,7 @@ namespace Signal.Core
             if(!UI.IsEndingVisible&&(!CurrentRoom.ReceiverOn||!CurrentRoom.Radio.OnGroupFrequency))return;
             if(!Investigation.State.started)
             {var choices=Investigation.Choices();if(choices.Count>0)choices[0].Select();return;}
-            Investigation.AdvanceSpeech(delta);
+            if(!Preferences.ManualDialogue)Investigation.AdvanceSpeech(delta);
         }
         private bool CanPause => !busy && (Stage == AppStage.Room || Stage == AppStage.Intro);
         private void ShowActiveView() { if (Stage == AppStage.Intro) UI.ShowIntro(); else if(InvestigationOpen)UI.ShowInvestigation();else UI.ShowRoom(); }
@@ -199,7 +202,7 @@ namespace Signal.Core
         public void ToggleQuietPause()
         {
             // Middle mouse never dismisses a modal or interrupts scene loading/arrival.
-            if(!CanPause || IsOverlayOpen)return;
+            if(!CanPause || PauseState==PauseMode.Menu || (IsOverlayOpen&&!UI.IsEndingVisible))return;
             SetPause(IsQuietPaused?PauseMode.None:PauseMode.Quiet);
         }
         private void SetPause(PauseMode mode)

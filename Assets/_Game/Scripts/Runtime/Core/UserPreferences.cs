@@ -8,6 +8,7 @@ namespace Signal.Core
         public float Volume { get; private set; }
         public float Sensitivity { get; private set; }
         public bool ReducedMotion { get; private set; }
+        public bool ManualDialogue { get; private set; }
         public bool Fullscreen { get; private set; }
         public GameLanguage Language { get; private set; }
 
@@ -18,6 +19,7 @@ namespace Signal.Core
             Volume = Mathf.Clamp01(PlayerPrefs.GetFloat("signal.volume", .65f));
             Sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat("signal.sensitivity", .8f), .2f, 2f);
             ReducedMotion = PlayerPrefs.GetInt("signal.reducedMotion", 0) == 1;
+            ManualDialogue = PlayerPrefs.GetInt("signal.manualDialogue", 0) == 1;
             Fullscreen = PlayerPrefs.GetInt("signal.fullscreen", 1) == 1;
         }
 
@@ -29,6 +31,7 @@ namespace Signal.Core
         public void SetVolume(float value) { Volume = Mathf.Clamp01(value); Save(); }
         public void SetSensitivity(float value) { Sensitivity = Mathf.Clamp(value, .2f, 2f); Save(); }
         public void SetReducedMotion(bool value) { ReducedMotion = value; Save(); }
+        public void SetManualDialogue(bool value) { ManualDialogue = value; Save(); Flush(); }
         public void SetFullscreen(bool value)
         {
             Fullscreen = value;
@@ -56,6 +59,7 @@ namespace Signal.Core
             PlayerPrefs.SetFloat("signal.volume", Volume);
             PlayerPrefs.SetFloat("signal.sensitivity", Sensitivity);
             PlayerPrefs.SetInt("signal.reducedMotion", ReducedMotion ? 1 : 0);
+            PlayerPrefs.SetInt("signal.manualDialogue", ManualDialogue ? 1 : 0);
             PlayerPrefs.SetInt("signal.fullscreen", Fullscreen ? 1 : 0);
             dirty=true;
         }

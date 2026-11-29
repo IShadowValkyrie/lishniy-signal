@@ -11,7 +11,7 @@ namespace Signal.Presentation
         private readonly StationDirector app;
         private readonly VisualElement curtain, subtitle, jump;
         private readonly Label speaker, body, index;
-        private readonly Button next;
+        private readonly Button next, nextTransition;
         private float previousCurtain = -1;
         public IntroPanel(StationDirector app, VisualElement parent, Action<Button,Action> register)
         {
@@ -24,6 +24,7 @@ namespace Signal.Presentation
             AddButton(actions,"В меню",app.ReturnToTitle,register);
             AddButton(actions,app.IsQuietPaused?"▶   Продолжить":"Ⅱ   Пауза",app.TogglePause,register);
             AddButton(actions,"Пропустить вступление",app.Intro.Skip,register);
+            nextTransition=AddButton(actions,"Далее  →",app.Intro.Next,register);
             if(app.IsQuietPaused)Label(view,"ВРЕМЯ ОСТАНОВЛЕНО · СКМ — ПРОДОЛЖИТЬ","quiet-pause");
             jump=new VisualElement {name="intro-time-jump",pickingMode=PickingMode.Ignore};view.Add(jump);
             Label(jump,"СЕВЕР-7 / НОЧНАЯ СМЕНА","intro-kicker");Label(jump,"Два часа спустя","intro-jump-title");
@@ -49,11 +50,13 @@ namespace Signal.Presentation
             var beat=app.Intro.Beat;if(beat==null)return;
             bool timeJump=beat.kind=="jump", line=beat.kind=="line";
             jump.style.display=timeJump?DisplayStyle.Flex:DisplayStyle.None;
-            subtitle.style.display=line&&!string.IsNullOrEmpty(beat.text)?DisplayStyle.Flex:DisplayStyle.None;
+            bool hasText=line&&!string.IsNullOrEmpty(beat.text);
+            subtitle.style.display=hasText?DisplayStyle.Flex:DisplayStyle.None;
             speaker.text=Localization.Text(beat.speaker);
             index.text=beat.speaker=="ГОЛОС"?Localization.Text("СИГНАЛ ")+(app.Intro.CurrentSignalSlot+1).ToString("00"):beat.speaker=="ДЕЖУРНЫЙ"?Localization.Text("ПЕРЕДАЧА / СЕВЕР-7"):Localization.Text("ПРИЁМ");
             body.text=Localization.Text(beat.text);
-            next.style.display=line?DisplayStyle.Flex:DisplayStyle.None;next.SetEnabled(!app.IsPaused);
+            nextTransition.style.display=app.IsQuietPaused&&!hasText?DisplayStyle.Flex:DisplayStyle.None;
+            next.style.display=hasText?DisplayStyle.Flex:DisplayStyle.None;
         }
         public void Tick()
         {

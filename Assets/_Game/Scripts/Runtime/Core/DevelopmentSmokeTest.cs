@@ -293,7 +293,7 @@ namespace Signal.Core
             yield return CaptureRadio("intro-radio-working");
             app.ToggleQuietPause();
             int index = app.Intro.BeatIndex; float elapsed = app.Intro.BeatElapsed;
-            app.Intro.Next(); yield return new WaitForSecondsRealtime(.7f);
+            yield return new WaitForSecondsRealtime(.7f);
             Require(app.IsQuietPaused && app.Intro.BeatIndex == index && Mathf.Abs(app.Intro.BeatElapsed - elapsed) < .001f, "Quiet pause did not freeze subtitle timeline");
             yield return Capture("intro-02-quiet-pause");
             var introRoot=app.UI.GetComponent<UIDocument>().rootVisualElement;
@@ -313,8 +313,12 @@ namespace Signal.Core
             app.Intro.Next(); app.ToggleQuietPause();
             yield return new WaitForSecondsRealtime(.25f);
             Require(app.Intro.BeatIndex == index, "Pending next line advanced on a pause boundary");
-            yield return Click("▶   Продолжить");yield return null;yield return null;
-            Require(app.Intro.BeatIndex > index, "Pending next line did not resume after quiet pause");
+            yield return Click("Далее  →");
+            Require(app.IsQuietPaused && app.Intro.BeatIndex == index+1, "Next did not advance one beat while paused");
+            yield return new WaitForSecondsRealtime(.7f);
+            Require(app.Intro.BeatIndex == index+1 && app.Intro.BeatElapsed == 0, "Manual advance restarted the paused timeline");
+            yield return Click("▶   Продолжить");
+            yield return WaitFor(() => app.Intro.Beat?.kind == "line");
             bool full = Array.IndexOf(Environment.GetCommandLineArgs(), "-signal-full-intro") >= 0;
             if (!full)
             {
@@ -883,7 +887,7 @@ namespace Signal.Core
             }
             yield return new WaitForEndOfFrame();
             var root=StationDirector.Instance.UI.GetComponent<UIDocument>().rootVisualElement;
-            var button=root.Query<Button>().ToList().Find(b=>b.text==Localization.Text(caption)||b.tooltip==Localization.Text(caption));
+            var button=root.Query<Button>().ToList().Find(b=>b.resolvedStyle.display!=DisplayStyle.None&&(b.text==Localization.Text(caption)||b.tooltip==Localization.Text(caption)));
             Require(button!=null,"Button missing: "+caption);
             var origin=RuntimePanelUtils.ScreenToPanel(root.panel,Vector2.zero);
             var edge=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(Screen.width,Screen.height));

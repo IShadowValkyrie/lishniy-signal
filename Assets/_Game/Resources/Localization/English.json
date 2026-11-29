@@ -649,8 +649,8 @@
       "english": "BEFORE SHIFT\n\n01  POWER\n02  COMMS\n03  LOG"
     },
     {
-      "source": "Запись на обороте:\n«Совпадение? Вряд ли». ",
-      "english": "Written on the back:\n“A coincidence? Unlikely.” "
+      "source": "Совпадение? Вряд ли.",
+      "english": "A coincidence? Unlikely."
     },
     {
       "source": "СОВЕРШЕННО НЕСЕКРЕТНО\n\nЭтот человек знает,\nпочему здесь четыре сигнала.\n\nНо пока ничего не объясняет.",
@@ -3191,6 +3191,10 @@
     {
       "source": "Пока записывать нечего. Заметки появятся после переговоров.",
       "english": "No notes yet. They’ll appear as the conversations progress."
+    },
+    {
+      "source": "Ручное перелистывание реплик",
+      "english": "Advance dialogue manually"
     }
   ]
 }

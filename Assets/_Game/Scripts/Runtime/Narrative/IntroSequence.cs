@@ -31,7 +31,7 @@ namespace Signal.Narrative
         private Coroutine routine;
         private IntroScript script;
         private IntroRoomPresentation roomPresentation;
-        private bool next;
+        private bool next, nextWhilePaused;
         private readonly int[] arrivalOrder = { 0, 1, 2, 3 };
         public int CurrentSignalSlot { get; private set; } = -1;
         public int CurrentSpeakerSlot { get; private set; } = -1;
@@ -68,7 +68,7 @@ namespace Signal.Narrative
             for (int i = start; i < script.beats.Length; i++)
             {
                 bool restored=resuming&&i==start;
-                BeatIndex = i; BeatElapsed = restored?Mathf.Min(elapsed,script.beats[i].seconds):0; next = false; Beat = script.beats[i];
+                BeatIndex = i; BeatElapsed = restored?Mathf.Min(elapsed,script.beats[i].seconds):0; next = nextWhilePaused = false; Beat = script.beats[i];
                 if(restored)Curtain=curtain;
                 CurrentSignalSlot = Beat.phase == "emergency" && Beat.signals > 0 ? arrivalOrder[Beat.signals - 1] : -1;
                 CurrentSpeakerSlot=SpeakerSlot(Beat);
@@ -83,24 +83,29 @@ namespace Signal.Narrative
                 if (!restored && Beat.kind == "scan") app.Sound.PlayRetune();
                 else if (!restored && Beat.kind == "line" && Beat.speaker != "ДЕЖУРНЫЙ") app.Sound.PlayClick();
                 Changed?.Invoke();
-                while (BeatElapsed < Beat.seconds && !next)
+                bool line = Beat.kind == "line";
+                while (!next && (BeatElapsed < Beat.seconds || (line && app.Preferences.ManualDialogue)))
                 {
                     if (!app.IsPaused)
                     {
-                        BeatElapsed += Time.unscaledDeltaTime;
+                        BeatElapsed = Mathf.Min(Beat.seconds, BeatElapsed + Time.unscaledDeltaTime);
                         float target = Beat.kind == "jump" ? 1 : 0;
                         Curtain = Mathf.MoveTowards(Curtain, target, Time.unscaledDeltaTime / .7f);
                     }
                     yield return null;
                 }
-                // A pause arriving on the final frame of a line must also freeze the next beat.
-                while (app.IsPaused) yield return null;
+                // Only a fresh click during quiet pause can cross a paused beat boundary.
+                while (app.IsPaused && !(app.IsQuietPaused && nextWhilePaused)) yield return null;
             }
-            routine = null; Finish();
+            routine = null; Finish(keepQuietPause:true);
         }
         public void Next()
         {
-            if (Running && !app.IsPaused && Beat != null && Beat.kind == "line") next = true;
+            if (!Running || Beat == null || app.IsOverlayOpen) return;
+            if (app.IsPaused && !app.IsQuietPaused) return;
+            if (Beat.kind != "line" && !app.IsQuietPaused) return;
+            next = true;
+            nextWhilePaused = app.IsQuietPaused;
         }
         public void Skip()
         {
@@ -131,13 +136,13 @@ namespace Signal.Narrative
             if(speaker.StartsWith("КРЕМЕНЬ",StringComparison.Ordinal))return 2;
             return -1;
         }
-        private void Finish()
+        private void Finish(bool keepQuietPause=false)
         {
             Curtain = 0; Beat = null; CurrentSpeakerSlot=-1;
             app.CurrentRoom.Communications.EndSpeech();
             if (roomPresentation != null) roomPresentation.SetFinalState();
             app.Sound.SetNarrativeMix(.28f, 0);
-            app.CompleteIntro();
+            app.CompleteIntro(keepQuietPause);
         }
         public void Cancel()
         {

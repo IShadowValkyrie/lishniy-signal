@@ -245,6 +245,10 @@ namespace Signal.Presentation
             SettingSlider(panel,"Чувствительность обзора","Поворот камеры при удержании правой кнопки мыши",.2f,2,app.Preferences.Sensitivity,app.Preferences.SetSensitivity,false);
             var motion=new Toggle{text=Localization.Text("Уменьшить движение камеры"),value=app.Preferences.ReducedMotion};panel.Add(motion);
             motion.RegisterValueChangedCallback(e=>app.Preferences.SetReducedMotion(e.newValue));
+            var manualDialogue=new Toggle{text=Localization.Text("Ручное перелистывание реплик"),value=app.Preferences.ManualDialogue};
+            panel.Add(manualDialogue);
+            AddVisibleCheckmark(manualDialogue);
+            manualDialogue.RegisterValueChangedCallback(e=>app.Preferences.SetManualDialogue(e.newValue));
             Divider(panel);Label(panel,"03  /  ЭКРАН","section-caption");
             var fullscreen=new Toggle{text=Localization.Text("Полноэкранный режим"),value=app.Preferences.Fullscreen};panel.Add(fullscreen);
             fullscreen.RegisterValueChangedCallback(e=>app.Preferences.SetFullscreen(e.newValue));
@@ -257,6 +261,17 @@ namespace Signal.Presentation
             english.EnableInClassList("language-selected",app.Preferences.Language==GameLanguage.English);
             Label(panel,"Изменения сохраняются автоматически","setting-help");
             Button(panel,"ГОТОВО  →",app.CloseSettings,true);
+        }
+        private static VisualElement AddVisibleCheckmark(Toggle toggle)
+        {
+            var checkmark=toggle.Q<VisualElement>(className:"unity-toggle__checkmark");
+            if(checkmark==null)return null;
+            var mark=new VisualElement { pickingMode=PickingMode.Ignore };
+            mark.AddToClassList("setting-checkmark");
+            checkmark.Add(mark);
+            mark.style.display=toggle.value?DisplayStyle.Flex:DisplayStyle.None;
+            toggle.RegisterValueChangedCallback(e=>mark.style.display=e.newValue?DisplayStyle.Flex:DisplayStyle.None);
+            return mark;
         }
         public void ShowDiscoveries()
         {
