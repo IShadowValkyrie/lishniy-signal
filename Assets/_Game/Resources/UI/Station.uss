@@ -5,8 +5,9 @@
 .splash-word { font-size: 58px; -unity-font-style: bold; color: rgb(228, 227, 207); }
 .splash-caption { font-size: 25px; color: rgb(99, 162, 157); margin-top: 14px; }
 .splash-small { font-size: 13px; color: rgb(102, 114, 113); margin-top: 80px; }
-#title-panel { position: absolute; left: 0; top: 0; bottom: 0; width: 740px; padding-left: 100px; padding-right: 85px; padding-top: 120px; background-color: rgba(7, 14, 17, 0.88); }
+#title-panel { position: absolute; left: 0; top: 0; bottom: 0; width: 740px; padding-left: 100px; padding-right: 85px; padding-top: 120px; background-color: rgba(5, 10, 12, 0.92); }
 .eyebrow { font-size: 16px; letter-spacing: 4px; color: rgb(116, 171, 163); margin-bottom: 42px; }
+.game-title-logo { width: 500px; height: 294px; flex-shrink: 0; align-self: flex-start; }
 .game-title { font-size: 88px; -unity-font-style: bold; letter-spacing: 2px; color: rgb(236, 233, 213); white-space: normal; }
 .tagline { font-size: 21px; color: rgb(161, 175, 171); margin-top: 28px; margin-bottom: 70px; }
 .menu-actions { width: 480px; }

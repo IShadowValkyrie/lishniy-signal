@@ -115,7 +115,13 @@ namespace Signal.Presentation
             Clear();
             var panel = new VisualElement { name = "title-panel" }; screens.Add(panel);
             Label(panel, app.Settings.teamName.ToUpperInvariant(), "eyebrow");
-            Label(panel, Localization.Text(app.Settings.gameTitle).Replace(" ", "\n"), "game-title");
+            var titleTexture=Resources.Load<Texture2D>("Art/TitleLogo");
+            if(Localization.Language==GameLanguage.Russian&&titleTexture!=null)
+            {
+                var logo=new Image {name="title-logo",image=titleTexture,scaleMode=ScaleMode.ScaleToFit,pickingMode=PickingMode.Ignore};
+                logo.AddToClassList("game-title-logo");panel.Add(logo);
+            }
+            else Label(panel, Localization.Text(app.Settings.gameTitle).Replace(" ", "\n"), "game-title");
             Label(panel, "Три сотрудника. Четыре сигнала.", "tagline");
             var buttons = new VisualElement(); buttons.AddToClassList("menu-actions"); panel.Add(buttons);
             if(app.Saves.Repository.HasSave)Button(buttons,"ПРОДОЛЖИТЬ     →",app.ContinueShift,true);
