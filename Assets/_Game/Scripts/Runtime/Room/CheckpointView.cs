@@ -43,7 +43,8 @@ namespace Signal.Room
                 return;
             }
             var quad=GameObject.CreatePrimitive(PrimitiveType.Quad);quad.name="Checkpoint single illustrated frame";quad.layer=30;quad.transform.SetParent(set,false);
-            const float distance=10f,fieldOfView=48f;float height=2*distance*Mathf.Tan(fieldOfView*.5f*Mathf.Deg2Rad)*.75f;
+            const float distance=10f,fieldOfView=48f;
+            float height=2*distance*Mathf.Tan(fieldOfView*.5f*Mathf.Deg2Rad);
             quad.transform.localPosition=Vector3.zero;quad.transform.localScale=new Vector3(height*4f/3f,height,1);
             Object.Destroy(quad.GetComponent<Collider>());
             artMaterial=new Material(illustrationShader){name="Checkpoint illustration"};artMaterial.mainTexture=art;
