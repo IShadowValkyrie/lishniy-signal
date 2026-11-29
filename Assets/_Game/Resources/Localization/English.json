@@ -3199,6 +3199,10 @@
     {
       "source": "Мониторы выключены · разговор приостановлен",
       "english": "Monitors off · conversation paused"
+    },
+    {
+      "source": "Передышка · осмотрите станцию. Включите радио, когда будете готовы продолжить.",
+      "english": "Take a breather · explore the station. Turn on the radio when you are ready to continue."
     }
   ]
 }

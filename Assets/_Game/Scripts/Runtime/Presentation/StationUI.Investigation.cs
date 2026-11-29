@@ -65,7 +65,9 @@ namespace Signal.Presentation
             dialogueMonitorsOn=app.CurrentRoom.MonitorsOn;
             if(!dialogueReceiving)
             {
-                dialogueStatus.text=Localization.Text(!app.CurrentRoom.MonitorsOn?"Мониторы выключены · разговор приостановлен":"Нет приёма · включите радио и настройте 156,800 МГц в аварийном диапазоне.");
+                if(!model.State.started&&!app.CurrentRoom.ReceiverOn)
+                    dialogueStatus.text=Localization.Text("Передышка · осмотрите станцию. Включите радио, когда будете готовы продолжить.");
+                else dialogueStatus.text=Localization.Text(!app.CurrentRoom.MonitorsOn?"Мониторы выключены · разговор приостановлен":"Нет приёма · включите радио и настройте 156,800 МГц в аварийном диапазоне.");
                 dialogueStatus.style.display=DisplayStyle.Flex;return;
             }
             // Both speech and pending answers must leave the notebook footer accessible.

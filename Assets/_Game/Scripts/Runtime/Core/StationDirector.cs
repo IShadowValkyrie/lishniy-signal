@@ -174,6 +174,8 @@ namespace Signal.Core
         public void CompleteIntro(bool keepQuietPause=false)
         {
             if (Stage != AppStage.Intro) return;
+            // Give the player time to inspect the station before starting the investigation.
+            CurrentRoom.SetReceiverPower(false);
             IntroCompleted = true;
             PauseState = keepQuietPause && IsQuietPaused ? PauseMode.Quiet : PauseMode.None;
             Time.timeScale = IsQuietPaused ? 0 : 1;

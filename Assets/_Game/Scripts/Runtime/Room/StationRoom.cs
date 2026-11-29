@@ -38,6 +38,11 @@ namespace Signal.Room
         public JournalDrawing Drawing { get; private set; }
         public TransmissionLog Communications { get; } = new TransmissionLog();
         public string CurrentFocus { get; private set; } = "desk";
+        public void SetReceiverPower(bool enabled)
+        {
+            receiverOn=enabled;
+            app.Sound.SetReceiver(enabled);
+        }
         public bool ReceiverOn => receiverOn;
         public bool MonitorsOn => monitorsOn;
         public bool DialogueReceiving => monitorsOn && receiverOn && Radio.OnGroupFrequency;
@@ -291,7 +296,7 @@ namespace Signal.Room
                 case RoomAction.ToggleLamp: lampOn = !lampOn; visualStateDirty = true; break;
                 case RoomAction.ToggleMonitors: monitorsOn = !monitorsOn; visualStateDirty = true; app.Sound.PlayPower(); break;
                 case RoomAction.ToggleExterior: exteriorOn = !exteriorOn; visualStateDirty = true; break;
-                case RoomAction.ToggleReceiver: receiverOn = !receiverOn; app.Sound.SetReceiver(receiverOn); break;
+                case RoomAction.ToggleReceiver: SetReceiverPower(!receiverOn); break;
             }
         }
 
