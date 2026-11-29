@@ -3195,6 +3195,10 @@
     {
       "source": "Ручное перелистывание реплик",
       "english": "Advance dialogue manually"
+    },
+    {
+      "source": "Мониторы выключены · разговор приостановлен",
+      "english": "Monitors off · conversation paused"
     }
   ]
 }

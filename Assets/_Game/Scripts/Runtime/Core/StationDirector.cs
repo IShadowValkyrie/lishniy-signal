@@ -186,7 +186,7 @@ namespace Signal.Core
             if(IsOverlayOpen&&!UI.IsEndingVisible)return;
             // Dossier reading and the log hold the current line without changing the room's pause mode.
             if(CurrentRoom.CurrentFocus=="journal"&&!UI.IsEndingVisible)return;
-            if(!UI.IsEndingVisible&&(!CurrentRoom.ReceiverOn||!CurrentRoom.Radio.OnGroupFrequency))return;
+            if(!UI.IsEndingVisible&&!CurrentRoom.DialogueReceiving)return;
             if(!Investigation.State.started)
             {var choices=Investigation.Choices();if(choices.Count>0)choices[0].Select();return;}
             if(!Preferences.ManualDialogue)Investigation.AdvanceSpeech(delta);

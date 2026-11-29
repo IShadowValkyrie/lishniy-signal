@@ -8,7 +8,7 @@ namespace Signal.Presentation
     public sealed partial class StationUI
     {
         public bool IsEndingVisible=>currentView=="Ending";
-        private bool dialogueReceiving;
+        private bool dialogueReceiving, dialogueMonitorsOn;
         private bool dialogueBuilt;
         private VisualElement dialoguePanel, dialogueSpeechRow;
         private Label dialogueSource, dialogueSpeech, dialogueStatus;
@@ -47,8 +47,7 @@ namespace Signal.Presentation
                 var next=Button(dialogueSpeechRow,"Далее →",()=>
                 {
                     if(app.PauseState==PauseMode.Menu||app.IsOverlayOpen||IsAuditOpen||currentView!="Room"||
-                        app.CurrentRoom.CurrentFocus=="journal"||!app.CurrentRoom.ReceiverOn||
-                        !app.CurrentRoom.Radio.OnGroupFrequency)return;
+                        app.CurrentRoom.CurrentFocus=="journal"||!app.CurrentRoom.DialogueReceiving)return;
                     app.Investigation?.Next();
                 });next.name="investigation-next";
                 dialogueStatus=Label(dialoguePanel,"","radio-status");
@@ -62,10 +61,11 @@ namespace Signal.Presentation
             dialogueSource.style.display=DisplayStyle.None;dialogueSpeechRow.style.display=DisplayStyle.None;
             dialogueStatus.style.display=DisplayStyle.None;dialogueChoices.style.display=DisplayStyle.None;
             dialogueBuilt=true;
-            dialogueReceiving=app.CurrentRoom.ReceiverOn&&app.CurrentRoom.Radio.OnGroupFrequency;
+            dialogueReceiving=app.CurrentRoom.DialogueReceiving;
+            dialogueMonitorsOn=app.CurrentRoom.MonitorsOn;
             if(!dialogueReceiving)
             {
-                dialogueStatus.text=Localization.Text("Нет приёма · включите радио и настройте 156,800 МГц в аварийном диапазоне.");
+                dialogueStatus.text=Localization.Text(!app.CurrentRoom.MonitorsOn?"Мониторы выключены · разговор приостановлен":"Нет приёма · включите радио и настройте 156,800 МГц в аварийном диапазоне.");
                 dialogueStatus.style.display=DisplayStyle.Flex;return;
             }
             // Both speech and pending answers must leave the notebook footer accessible.
@@ -107,8 +107,7 @@ namespace Signal.Presentation
                 var c=choice;var button=Button(dialogueChoices,model.Render(c.Text),()=>
                 {
                     if(app.PauseState==PauseMode.Menu||app.IsOverlayOpen||IsAuditOpen||currentView!="Room"||
-                        app.CurrentRoom.CurrentFocus=="journal"||!app.CurrentRoom.ReceiverOn||
-                        !app.CurrentRoom.Radio.OnGroupFrequency)return;
+                        app.CurrentRoom.CurrentFocus=="journal"||!app.CurrentRoom.DialogueReceiving)return;
                     if(c.Id=="repairCamera"){app.CurrentRoom.Focus("camera");return;}
                     if(c.Id=="thermal"||c.Id=="uv"||c.Id=="smile"||c.Id=="wound")
                         app.CurrentRoom.Focus("camera");
@@ -120,8 +119,8 @@ namespace Signal.Presentation
         private void TickRoomDialogue()
         {
             if(currentView!="Room"||!app.IntroCompleted||app.Investigation==null||IsAuditOpen)return;
-            bool receiving=app.CurrentRoom.ReceiverOn&&app.CurrentRoom.Radio.OnGroupFrequency;
-            if(!dialogueBuilt||receiving!=dialogueReceiving)BuildRoomDialogue();
+            bool receiving=app.CurrentRoom.DialogueReceiving;
+            if(!dialogueBuilt||receiving!=dialogueReceiving||app.CurrentRoom.MonitorsOn!=dialogueMonitorsOn)BuildRoomDialogue();
         }
     }
 }

@@ -199,7 +199,7 @@ namespace Signal.Audio
                 else {source.UnPause();pendingSince=Time.unscaledTime;}
             }
             if(pause)return;
-            bool onRadio=app.Investigation?.Current!=null&&room.ReceiverOn&&room.Radio.OnGroupFrequency&&
+            bool onRadio=app.Investigation?.Current!=null&&room.DialogueReceiving&&
                 !app.UI.IsAuditOpen&&room.CurrentFocus!="journal";
             duck=Mathf.MoveTowards(duck,onRadio?.20f:1f,Time.unscaledDeltaTime*(onRadio?7f:2f));
             source.volume=app.Preferences.Volume*volume*duck*.82f;

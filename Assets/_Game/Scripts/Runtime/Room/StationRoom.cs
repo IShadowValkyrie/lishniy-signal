@@ -39,6 +39,8 @@ namespace Signal.Room
         public TransmissionLog Communications { get; } = new TransmissionLog();
         public string CurrentFocus { get; private set; } = "desk";
         public bool ReceiverOn => receiverOn;
+        public bool MonitorsOn => monitorsOn;
+        public bool DialogueReceiving => monitorsOn && receiverOn && Radio.OnGroupFrequency;
         public DeskMusicPlayer MusicPlayer { get; private set; }
         public StationRadioDisplay Radio { get; private set; }
         public StationNightSky NightSky { get; private set; }
