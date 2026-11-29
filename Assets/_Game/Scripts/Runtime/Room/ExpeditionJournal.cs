@@ -112,7 +112,12 @@ namespace Signal.Room
             for(int i=0;i<labels.Count;i++)labels[i].text=text[i];
             labels[4].text=previous;labels[7].text=folio;
 
-            portraitMaterial.mainTextureOffset=new Vector2(CurrentPage/3f,0);
+            // Anna's cutout extends 17 pixels into the third atlas cell.
+            // Leave a small transparent margin before Viktor's portrait.
+            const float viktorLeftInset=24f/2172f;
+            float portraitInset=CurrentPage==2?viktorLeftInset:0f;
+            portraitMaterial.mainTextureScale=new Vector2(1f/3f-portraitInset,1);
+            portraitMaterial.mainTextureOffset=new Vector2(CurrentPage/3f+portraitInset,0);
             FormatSections(false);
         }
         private void FormatSections(bool secret)
