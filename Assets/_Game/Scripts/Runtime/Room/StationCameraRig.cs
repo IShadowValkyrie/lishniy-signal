@@ -40,6 +40,12 @@ namespace Signal.Room
             titleView = false; controlled = false; yaw = pitch = 0; blend = 3;
             switch (id)
             {
+                case "monitor-note":
+                    var note=app.CurrentRoom.transform.Find("Instruments/Security terminal/Useful monitor note");
+                    if(note==null){DeskView();break;}
+                    targetLook=note.position;
+                    targetPosition=note.position-note.forward*.34f;
+                    break;
                 case "map": targetPosition = new Vector3(-.65f, 1.68f, .48f); targetLook = new Vector3(-1, 1.53f, 1.5f); break;
                 case "camera": targetPosition = new Vector3(0, 1.64f, .45f); targetLook = new Vector3(0, 1.6f, 1.4f); break;
                 case "communications": targetPosition=new Vector3(.79f,1.68f,.5f); targetLook=new Vector3(.91f,1.66f,1.4f); break;

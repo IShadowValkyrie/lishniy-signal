@@ -96,6 +96,7 @@ namespace Signal.Room
             switches = GetComponentsInChildren<StationToggleVisual>();
             CommunicationsTerminal.Prepare(this);
             RoomInspectionDetails.Prepare(this);
+            MonitorNote.Prepare(transform);
             RestrictedRoomDetails.Prepare(transform,ownedAssets);
             StationWallShelves.Prepare(transform,ownedAssets);
             StationMemoryProps.Prepare(transform,ownedAssets);
@@ -278,6 +279,7 @@ namespace Signal.Room
                 case RoomAction.FocusZonePlan: Focus("zone-plan"); break;
                 case RoomAction.FocusMap: Focus("map"); break;
                 case RoomAction.FocusCamera: Focus("camera"); break;
+                case RoomAction.FocusMonitorNote: Focus("monitor-note"); break;
                 case RoomAction.FocusCommunications: Focus("communications"); break;
                 case RoomAction.OpenAudit: Focus("communications"); app.UI.ToggleAudit(); break;
                 case RoomAction.TuneFrequency: Radio.Tune(!Radio.IsEmergency); app.Sound.PlayRetune(); break;
