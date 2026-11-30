@@ -31,8 +31,8 @@ namespace Signal.Room
         public void Initialize()
         {
             if(entries!=null)return;
-            var source=Resources.Load<TextAsset>("Settings/ExpeditionDossiers");
-            entries=JsonUtility.FromJson<Catalogue>(source.text).people;
+            var source=StoryAsset.Read("Settings/ExpeditionDossiers");
+            entries=JsonUtility.FromJson<Catalogue>(source).people;
             font=Resources.Load<Font>("Fonts/DejaVuSansMono");
             pageMaterial=new Material(leftPage.GetComponent<Renderer>().sharedMaterial){name="Dossier ivory stock",color=new Color(.90f,.87f,.77f)};
             leftPage.GetComponent<Renderer>().sharedMaterial=pageMaterial;rightPage.GetComponent<Renderer>().sharedMaterial=pageMaterial;

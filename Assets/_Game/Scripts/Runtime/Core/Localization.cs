@@ -26,8 +26,8 @@ namespace Signal.Core
             if(english==null)
             {
                 english=new Dictionary<string,string>(StringComparer.Ordinal);
-                var asset=Resources.Load<TextAsset>("Localization/English");
-                if(asset!=null)foreach(var entry in JsonUtility.FromJson<Catalogue>(asset.text).entries)english.Add(entry.source,entry.english);
+                var sourceJson=StoryAsset.Read("Localization/English");
+                foreach(var entry in JsonUtility.FromJson<Catalogue>(sourceJson).entries)english.Add(entry.source,entry.english);
             }
             return english.TryGetValue(source,out var value)?value:source;
         }

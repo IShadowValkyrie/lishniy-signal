@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using UnityEngine;
 using Object=UnityEngine.Object;
@@ -49,3 +50,5 @@ namespace Signal.Core
         }
     }
 }
+
+#endif

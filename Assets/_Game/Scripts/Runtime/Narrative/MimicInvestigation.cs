@@ -38,10 +38,10 @@ namespace Signal.Narrative
         private static string scriptHash;
         public static string ScriptHash
         {
-            get{if(scriptHash==null)using(var hash=System.Security.Cryptography.SHA256.Create())scriptHash=Convert.ToBase64String(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(Resources.Load<TextAsset>("Settings/MimicScript").text)));return scriptHash;}
+            get{if(scriptHash==null)using(var hash=System.Security.Cryptography.SHA256.Create())scriptHash=Convert.ToBase64String(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(StoryAsset.Read("Settings/MimicScript"))));return scriptHash;}
         }
         public static Dictionary<string,MimicLine> Lines
-        {get{if(lines==null){lines=new Dictionary<string,MimicLine>();foreach(var l in JsonUtility.FromJson<MimicScript>(Resources.Load<TextAsset>("Settings/MimicScript").text).lines)lines.Add(l.id,l);}return lines;}}
+        {get{if(lines==null){lines=new Dictionary<string,MimicLine>();foreach(var l in JsonUtility.FromJson<MimicScript>(StoryAsset.Read("Settings/MimicScript")).lines)lines.Add(l.id,l);}return lines;}}
         public MimicInvestigation(TransmissionLog log,int seed,UnknownIdentity unknown=UnknownIdentity.Mimic)
         {this.log=log;var random=new System.Random(seed);var slots=new[]{0,1,2,3};for(int i=3;i>0;i--){int j=random.Next(i+1),t=slots[i];slots[i]=slots[j];slots[j]=t;}State=new MimicState{identity=random.Next(3),swap=random.Next(2),slots=slots,scriptHash=ScriptHash};if(unknown!=UnknownIdentity.Mimic)InitializeBeresta(unknown,random.Next(3));}
         public MimicInvestigation(TransmissionLog log,MimicState saved)

@@ -250,6 +250,7 @@ namespace Signal.Presentation
             Divider(panel);Label(panel,"02  /  УПРАВЛЕНИЕ И КАМЕРА","section-caption");
             SettingSlider(panel,"Чувствительность обзора","Поворот камеры при удержании правой кнопки мыши",.2f,2,app.Preferences.Sensitivity,app.Preferences.SetSensitivity,false);
             var motion=new Toggle{text=Localization.Text("Уменьшить движение камеры"),value=app.Preferences.ReducedMotion};panel.Add(motion);
+            AddVisibleCheckmark(motion);
             motion.RegisterValueChangedCallback(e=>app.Preferences.SetReducedMotion(e.newValue));
             var manualDialogue=new Toggle{text=Localization.Text("Ручное перелистывание реплик"),value=app.Preferences.ManualDialogue};
             panel.Add(manualDialogue);
@@ -257,7 +258,14 @@ namespace Signal.Presentation
             manualDialogue.RegisterValueChangedCallback(e=>app.Preferences.SetManualDialogue(e.newValue));
             Divider(panel);Label(panel,"03  /  ЭКРАН","section-caption");
             var fullscreen=new Toggle{text=Localization.Text("Полноэкранный режим"),value=app.Preferences.Fullscreen};panel.Add(fullscreen);
+            var fullscreenMark=AddVisibleCheckmark(fullscreen);
             fullscreen.RegisterValueChangedCallback(e=>app.Preferences.SetFullscreen(e.newValue));
+            fullscreen.schedule.Execute(() =>
+            {
+                bool active=app.Preferences.Fullscreen;
+                fullscreen.SetValueWithoutNotify(active);
+                if(fullscreenMark!=null)fullscreenMark.style.display=active?DisplayStyle.Flex:DisplayStyle.None;
+            }).Every(200);
             Divider(panel);Label(panel,"04  /  ЯЗЫК","section-caption");
             Label(panel,"Язык интерфейса и текста игры","setting-help");
             var languages=new VisualElement();languages.AddToClassList("language-options");panel.Add(languages);
@@ -365,6 +373,9 @@ namespace Signal.Presentation
 
         private void Update()
         {
+            app.Preferences.UpdateDisplay();
+            if(AcceptPhysicalInput && Input.GetKeyDown(KeyCode.F11))
+                app.Preferences.SetFullscreen(!app.Preferences.Fullscreen);
             UpdateViewport();
             introPanel?.Tick();
             TickRoomDialogue();

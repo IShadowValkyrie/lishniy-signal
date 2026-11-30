@@ -15,15 +15,17 @@ namespace Signal.Persistence
         public void Initialize(StationDirector director)
         {
             app=director;
-            var args=Environment.GetCommandLineArgs();int flag=Array.IndexOf(args,"-signal-save-profile");
             string folder=Application.persistentDataPath;
             if(Application.isEditor)folder=Path.Combine(folder,"Editor");
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            var args=Environment.GetCommandLineArgs();int flag=Array.IndexOf(args,"-signal-save-profile");
             int smoke=Array.IndexOf(args,"-signal-smoke-output");
             if(smoke<0)smoke=Array.IndexOf(args,"-signal-ambient-output");
             if(smoke<0)smoke=Array.IndexOf(args,"-signal-power-output");
             if(smoke<0)smoke=Array.IndexOf(args,"-signal-beresta-output");
             if(smoke>=0&&smoke+1<args.Length)folder=Path.Combine(Path.GetFullPath(args[smoke+1]),"SaveProfile");
             if(flag>=0&&flag+1<args.Length)folder=Path.GetFullPath(args[flag+1]);
+#endif
             Repository=new ShiftSaveRepository(Path.Combine(folder,"shift-v1.json"));
             nextSave=Time.unscaledTime+15;
         }

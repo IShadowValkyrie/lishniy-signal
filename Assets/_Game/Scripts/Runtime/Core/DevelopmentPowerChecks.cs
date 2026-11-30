@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Collections;
 using System.Linq;
@@ -84,3 +85,5 @@ namespace Signal.Core
         }
     }
 }
+
+#endif

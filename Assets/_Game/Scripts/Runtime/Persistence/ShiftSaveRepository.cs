@@ -1,3 +1,4 @@
+using Signal.Core;
 using System;
 using System.IO;
 using System.IO.Compression;
@@ -24,7 +25,7 @@ namespace Signal.Persistence
             {
                 if(scriptHash==null)
                 {
-                    string source=Resources.Load<TextAsset>("Settings/IntroScript").text;
+                    string source=StoryAsset.Read("Settings/IntroScript");
                     beats=JsonUtility.FromJson<Signal.Narrative.IntroScript>(source).beats;
                     using(var hash=SHA256.Create())scriptHash=Convert.ToBase64String(hash.ComputeHash(Encoding.UTF8.GetBytes(source)));
                 }

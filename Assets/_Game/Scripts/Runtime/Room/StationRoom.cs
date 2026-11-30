@@ -42,6 +42,7 @@ namespace Signal.Room
         {
             receiverOn=enabled;
             app.Sound.SetReceiver(enabled);
+            Radio?.SetReceiverPower(enabled);
         }
         public bool ReceiverOn => receiverOn;
         public bool MonitorsOn => monitorsOn;
@@ -322,7 +323,7 @@ namespace Signal.Room
         {
             lampOn=save.lamp;monitorsOn=save.monitors;exteriorOn=save.exterior;receiverOn=save.receiver;
             Powered=monitorsOn;powerBlend=monitorsOn?1:0;previousPowerBlend=powerBlend;UpdateVisuals(true);
-            Radio.Restore(save.emergency,save.frequency,save.manualFrequency);app.Sound.SetReceiver(receiverOn);
+            Radio.Restore(save.emergency,save.frequency,save.manualFrequency);SetReceiverPower(receiverOn);
             Journal.RestoreSpread(save.spread);Drawing.RestoreInk(save.ink);
             foreach(var drawer in GetComponentsInChildren<StationDrawer>())drawer.Restore(drawer.focusId=="drawer-left"?save.leftDrawer:save.rightDrawer);
             Signals.SnapRestoredState();

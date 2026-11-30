@@ -154,6 +154,7 @@ namespace Signal.Core
         }
         private static UnknownIdentity SelectUnknown(int seed)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             var args=Environment.GetCommandLineArgs();
             int flag=Array.IndexOf(args,"-signal-scenario");
             if(flag>=0&&flag+1<args.Length&&Enum.TryParse(args[flag+1],true,out UnknownIdentity requested)&&Enum.IsDefined(typeof(UnknownIdentity),requested))
@@ -161,6 +162,7 @@ namespace Signal.Core
             // Existing capture and smoke workflows exercise known Mimic routes.
             if(Array.Exists(args,arg=>arg.StartsWith("-signal-",StringComparison.Ordinal)&&arg.EndsWith("-output",StringComparison.Ordinal)))
                 return UnknownIdentity.Mimic;
+#endif
             return (UnknownIdentity)new System.Random(seed^0x2e4134b).Next(3);
         }
         private void InvestigationChanged()
@@ -295,6 +297,7 @@ namespace Signal.Core
         private void OnDestroy()
         {
             if (Instance != this) return;
+            Preferences?.CloseDisplay();
             Preferences?.Flush();
             if(Intro!=null)Intro.Cancel();
             if(Discoveries!=null){Discoveries.Found-=UI.ShowDiscoveryToast;Discoveries.CipherFound-=UI.ShowCipherDiscoveryToast;Discoveries.Dispose();}

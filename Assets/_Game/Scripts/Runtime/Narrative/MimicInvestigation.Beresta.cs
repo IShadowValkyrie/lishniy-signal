@@ -47,7 +47,7 @@ namespace Signal.Narrative
             get
             {
                 if(berestaScript!=null)return berestaScript;
-                var json=Resources.Load<TextAsset>("Settings/BerestaScript").text;
+                var json=StoryAsset.Read("Settings/BerestaScript");
                 using(var hash=SHA256.Create())berestaHash=Convert.ToBase64String(hash.ComputeHash(Encoding.UTF8.GetBytes(json)));
                 berestaScript=JsonUtility.FromJson<BerestaScript>(json);
                 if(berestaScript.version!=1)throw new InvalidOperationException("Unsupported Beresta story data");

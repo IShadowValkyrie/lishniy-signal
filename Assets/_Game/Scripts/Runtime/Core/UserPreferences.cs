@@ -5,6 +5,11 @@ namespace Signal.Core
     public sealed class UserPreferences
     {
         private bool dirty;
+        private bool? pendingFullscreen;
+        private float nextDisplayPoll;
+#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+        private LinuxWindowFullscreen linuxWindow;
+#endif
         public float Volume { get; private set; }
         public float Sensitivity { get; private set; }
         public bool ReducedMotion { get; private set; }
@@ -20,7 +25,8 @@ namespace Signal.Core
             Sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat("signal.sensitivity", .8f), .2f, 2f);
             ReducedMotion = PlayerPrefs.GetInt("signal.reducedMotion", 0) == 1;
             ManualDialogue = PlayerPrefs.GetInt("signal.manualDialogue", 0) == 1;
-            Fullscreen = PlayerPrefs.GetInt("signal.fullscreen", 1) == 1;
+            Fullscreen = Screen.fullScreen;
+            pendingFullscreen = PlayerPrefs.GetInt("signal.fullscreen", 1) == 1;
         }
 
         public void SetLanguage(GameLanguage language)
@@ -34,17 +40,59 @@ namespace Signal.Core
         public void SetManualDialogue(bool value) { ManualDialogue = value; Save(); Flush(); }
         public void SetFullscreen(bool value)
         {
-            Fullscreen = value;
-            ApplyDisplay();
-            Save();
+            if (Application.isEditor) return;
+            pendingFullscreen = value;
+            PollDisplay();
         }
 
         public void ApplyDisplay()
         {
             if (Application.isEditor) return;
-            if (Fullscreen)
-                Screen.SetResolution(Screen.currentResolution.width, Screen.currentResolution.height, FullScreenMode.FullScreenWindow);
-            else Screen.SetResolution(1440, 900, FullScreenMode.Windowed);
+#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+            linuxWindow = LinuxWindowFullscreen.Open();
+#endif
+            PollDisplay();
+        }
+
+        public void UpdateDisplay()
+        {
+            if (Application.isEditor || Time.unscaledTime < nextDisplayPoll) return;
+            PollDisplay();
+        }
+
+        private void PollDisplay()
+        {
+            nextDisplayPoll = Time.unscaledTime + .2f;
+            bool actual = Screen.fullScreen;
+#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+            if (linuxWindow != null && !linuxWindow.TryRead(out actual)) return;
+#endif
+            if (Fullscreen != actual)
+            {
+                Fullscreen = actual;
+                Save();
+            }
+
+            if (!pendingFullscreen.HasValue) return;
+            bool requested = pendingFullscreen.Value;
+            pendingFullscreen = null;
+            if (actual == requested) return;
+#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+            if (linuxWindow != null)
+            {
+                linuxWindow.Set(requested);
+                return;
+            }
+#endif
+            Screen.fullScreenMode = requested ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+        }
+
+        public void CloseDisplay()
+        {
+#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+            linuxWindow?.Dispose();
+            linuxWindow = null;
+#endif
         }
 
         public void Flush()

@@ -13,7 +13,11 @@ namespace Signal.Room
         public string Frequency => FrequencyMhz.ToString("0.000",CultureInfo.InvariantCulture)+" MHz";
         public bool IsManual { get; private set; }
         public bool IsEmergency { get; private set; }
-        private Transform needle, tuningKnob;
+        private Transform needle, tuningKnob, powerKnob, volumeFace, volumeMark;
+        private Quaternion powerKnobRest, volumeFaceRest, volumeMarkRest;
+        private Vector3 volumeMarkOffset;
+        private float receiverPower, receiverTarget;
+        private float tuningPosition, tuningTarget;
         private Material tuningMarkMaterial;
         private readonly TextMesh[] divisions = new TextMesh[5];
         public void Initialize(StationRoom room)
@@ -25,7 +29,53 @@ namespace Signal.Room
                 if(scale!=null)for(int i=0;i<5;i++)divisions[i]=scale.Find("Dial label "+i)?.GetComponent<TextMesh>();
             }
             if(needle!=null)CreateTuningControl(needle.parent);
+            powerKnob=room.transform.Find("Instruments/Radio receiver/Power and volume");
+            if(powerKnob==null)
+            {
+                foreach(var item in room.GetComponentsInChildren<Transform>())
+                    if(item.name=="Power and volume"){powerKnob=item;break;}
+            }
+            if(powerKnob!=null)
+            {
+                powerKnobRest=powerKnob.localRotation;
+                volumeFace=powerKnob.parent.Find("Volume dial face");
+                volumeMark=powerKnob.parent.Find("Volume dial mark");
+                if(volumeFace!=null)volumeFaceRest=volumeFace.localRotation;
+                if(volumeMark!=null)
+                {
+                    volumeMarkOffset=volumeMark.localPosition-powerKnob.localPosition;
+                    volumeMarkRest=volumeMark.localRotation;
+                }
+            }
+            receiverPower=receiverTarget=room.ReceiverOn?1:0;
             Tune(false);
+            tuningPosition=tuningTarget;
+            ApplyTuningPose();
+        }
+        public void SetReceiverPower(bool on)
+        {
+            receiverTarget=on?1:0;
+        }
+        private void Update()
+        {
+            receiverPower=Mathf.MoveTowards(receiverPower,receiverTarget,Time.unscaledDeltaTime*5f);
+            if(powerKnob!=null)
+            {
+                float angle=Mathf.Lerp(-42,0,receiverPower);
+                var turn=Quaternion.AngleAxis(angle,powerKnobRest*Vector3.up);
+                powerKnob.localRotation=turn*powerKnobRest;
+                if(volumeFace!=null)volumeFace.localRotation=turn*volumeFaceRest;
+                if(volumeMark!=null)
+                {
+                    volumeMark.localPosition=powerKnob.localPosition+turn*volumeMarkOffset;
+                    volumeMark.localRotation=turn*volumeMarkRest;
+                }
+            }
+            if(tuningPosition!=tuningTarget)
+            {
+                tuningPosition=Mathf.MoveTowards(tuningPosition,tuningTarget,Time.unscaledDeltaTime*1.6f);
+                ApplyTuningPose();
+            }
         }
         public void Tune(bool emergency)
         {
@@ -46,9 +96,17 @@ namespace Signal.Room
         }
         private void UpdateTuningPose()
         {
-            float t=(FrequencyMhz-(IsEmergency?151:161))/10;
-            if(needle!=null){var p=needle.localPosition;p.x=Mathf.Lerp(-.145f,.143f,t);needle.localPosition=p;}
-            if(tuningKnob!=null)tuningKnob.localRotation=Quaternion.Euler(0,0,-270*t);
+            tuningTarget=Mathf.Clamp01((FrequencyMhz-(IsEmergency?151:161))/10);
+        }
+        private void ApplyTuningPose()
+        {
+            if(needle!=null)
+            {
+                var position=needle.localPosition;
+                position.x=Mathf.Lerp(-.145f,.143f,tuningPosition);
+                needle.localPosition=position;
+            }
+            if(tuningKnob!=null)tuningKnob.localRotation=Quaternion.Euler(0,0,-270*tuningPosition);
         }
         private void CreateTuningControl(Transform receiver)
         {
@@ -59,6 +117,7 @@ namespace Signal.Room
             Material metal=receiver.Find("Receiver body").GetComponent<Renderer>().sharedMaterial;
             var root=new GameObject("Frequency tuning knob");root.transform.SetParent(receiver,false);
             root.transform.localPosition=new Vector3(.25f,.075f,-.218f);tuningKnob=root.transform;
+            root.layer=volume.gameObject.layer;
             var collider=root.AddComponent<BoxCollider>();collider.size=new Vector3(.09f,.09f,.05f);
             var control=root.AddComponent<StationInteractable>();control.action=RoomAction.TuneFrequency;
             control.displayName="Настройка частоты";control.prompt="Колесо — частота · ЛКМ — переключить диапазон";

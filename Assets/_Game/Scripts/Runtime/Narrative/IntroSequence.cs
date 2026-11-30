@@ -39,7 +39,7 @@ namespace Signal.Narrative
         public void Initialize(StationDirector director)
         {
             app = director;
-            script = JsonUtility.FromJson<IntroScript>(Resources.Load<TextAsset>("Settings/IntroScript").text);
+            script = JsonUtility.FromJson<IntroScript>(StoryAsset.Read("Settings/IntroScript"));
             if (script.beats.Length == 0) throw new InvalidOperationException("Intro script is empty");
         }
         public void Begin()

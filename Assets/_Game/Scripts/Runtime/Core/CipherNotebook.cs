@@ -21,9 +21,7 @@ namespace Signal.Core
             if(!catalogues.TryGetValue(language,out var catalogue))
             {
                 string resource=language==GameLanguage.English?"Settings/SecretNotebookEnglish":"Settings/SecretNotebook";
-                var asset=Resources.Load<TextAsset>(resource);
-                if(asset==null)throw new InvalidOperationException("Cipher notebook resource missing");
-                catalogue=JsonUtility.FromJson<Catalogue>(asset.text);
+                catalogue=JsonUtility.FromJson<Catalogue>(StoryAsset.Read(resource));
                 if(catalogue.version!=1||catalogue.pages==null||catalogue.pages.Length!=4)throw new InvalidOperationException("Invalid cipher notebook catalogue");
                 catalogues.Add(language,catalogue);
             }

@@ -87,7 +87,8 @@ namespace Signal.Presentation
                 }
                 return;
             }
-            if(!model.State.started&&!app.IsQuietPaused)
+            // Leave the physical player buttons clear, then restore the same pending choices at the desk.
+            if((!model.State.started&&!app.IsQuietPaused)||app.CurrentRoom.CurrentFocus=="cd-player")
             {dialoguePanel.style.display=DisplayStyle.None;return;}
             dialogueSource.text=Localization.Text("ДЕЖУРНЫЙ · ВЫБЕРИТЕ ОТВЕТ");dialogueSource.style.display=DisplayStyle.Flex;
             if(model.AtGate||model.HasBeresta)

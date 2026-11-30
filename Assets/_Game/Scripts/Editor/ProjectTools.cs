@@ -144,9 +144,7 @@ namespace Signal.Editor
         [MenuItem("Лишний сигнал/Собрать Linux для игры")]
         public static void BuildLinuxRelease()
         {
-            ConfigureLeanRelease();
-            ValidateProject();
-            Build(BuildTarget.StandaloneLinux64, "Builds/Release/Linux/LishniySignal.x86_64", BuildOptions.CleanBuildCache);
+            BuildPublicRelease(BuildTarget.StandaloneLinux64, "Builds/Release/Linux", "LishniySignal.x86_64");
         }
         // Isolated experiments restore settings even when a build fails.
         public static void BuildLeanBaseline() { BuildLeanExperiment(ManagedStrippingLevel.Disabled,"Baseline"); }
@@ -165,11 +163,48 @@ namespace Signal.Editor
         public static void BuildOptimizationProbe() { Build(BuildTarget.StandaloneLinux64, "Builds/Linux/LishniySignal.x86_64", BuildOptions.Development | BuildOptions.CleanBuildCache); }
         [MenuItem("Лишний сигнал/Собрать Windows-прототип")]
         public static void BuildWindows() { Build(BuildTarget.StandaloneWindows64, "Builds/Windows/LishniySignal.exe"); }
+        [MenuItem("Лишний сигнал/Собрать Windows для игры")]
         public static void BuildWindowsRelease()
         {
-            ConfigureLeanRelease();
+            BuildPublicRelease(BuildTarget.StandaloneWindows64, "Builds/Release/Windows", "LishniySignal.exe");
+        }
+        private static void BuildPublicRelease(BuildTarget target, string directory, string executable)
+        {
             ValidateProject();
-            Build(BuildTarget.StandaloneWindows64, "Builds/Windows/LishniySignal.exe", BuildOptions.CleanBuildCache);
+            var standalone = NamedBuildTarget.Standalone;
+            var previousBackend = PlayerSettings.GetScriptingBackend(standalone);
+            var previousStripping = PlayerSettings.GetManagedStrippingLevel(standalone);
+            string staging = directory + ".staging-" + Guid.NewGuid().ToString("N");
+            try
+            {
+                PlayerSettings.SetScriptingBackend(standalone, ScriptingImplementation.IL2CPP);
+                ConfigureLeanRelease();
+                ReleaseStoryAssets.WithPackedAssets(() =>
+                    Build(target, Path.Combine(staging, executable), BuildOptions.None));
+                foreach (string folder in Directory.GetDirectories(staging, "*_BackUpThisFolder_ButDontShipItWithYourGame", SearchOption.AllDirectories))
+                    Directory.Delete(folder, true);
+                foreach (string folder in Directory.GetDirectories(staging, "*_BurstDebugInformation_DoNotShip", SearchOption.AllDirectories))
+                    Directory.Delete(folder, true);
+                foreach (string file in Directory.GetFiles(staging, "*", SearchOption.AllDirectories))
+                    if (Path.GetExtension(file) is ".pdb" or ".debug") File.Delete(file);
+                string previous = staging + ".previous";
+                if (Directory.Exists(directory)) Directory.Move(directory, previous);
+                try { Directory.Move(staging, directory); }
+                catch
+                {
+                    if (Directory.Exists(previous)) Directory.Move(previous, directory);
+                    throw;
+                }
+                if (Directory.Exists(previous)) Directory.Delete(previous, true);
+                Debug.Log("SIGNAL: IL2CPP release ready: " + Path.Combine(directory, executable));
+            }
+            finally
+            {
+                PlayerSettings.SetScriptingBackend(standalone, previousBackend);
+                PlayerSettings.SetManagedStrippingLevel(standalone, previousStripping);
+                AssetDatabase.SaveAssets();
+                if (Directory.Exists(staging)) Directory.Delete(staging, true);
+            }
         }
         public static void ConfigureLeanRelease()
         {
